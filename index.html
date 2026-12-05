@@ -289,21 +289,21 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- ==================== LOGIN SCREEN ==================== -->
-  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 scene-bg-login overflow-y-auto">
-    <div class="w-full max-w-md diablo-panel parchment-safe rounded-2xl my-auto">
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 scene-bg-login overflow-y-auto">
+    <div class="w-full max-w-md diablo-panel rounded-2xl my-auto" style="padding: 32px 26px 34px 26px;">
       <div class="text-center mb-4">
         <div class="w-20 h-20 mx-auto rounded-2xl f-slot p-2 flex items-center justify-center overflow-hidden mb-2.5">
           <img id="loginHeroImg" src="" alt="성기사" class="w-16 h-16 object-contain" />
         </div>
-        <div class="text-[10px] font-black tracking-[0.22em] text-amber-800 uppercase mb-0.5">✦ BRIGHT FANTASY ADVENTURE ✦</div>
+        <div class="text-[10px] font-black tracking-[0.2em] text-amber-800 uppercase mb-0.5">✦ BRIGHT FANTASY ADVENTURE ✦</div>
         <h1 class="fantasy-title text-2xl sm:text-3xl font-black text-amber-950 tracking-wide">워즈 퀘스트</h1>
         <p class="text-xs text-amber-950/75 mt-1 font-bold">초1~중3 영단어 판타지 액션 RPG</p>
       </div>
 
-      <!-- Auth Mode Tabs -->
+      <!-- Auth Mode Tabs (Compact responsive labels, zero frame overlap!) -->
       <div class="grid grid-cols-2 gap-1.5 bg-amber-100/80 p-1.5 rounded-xl border-2 border-amber-500/50 mb-3.5">
-        <button id="tabLogin" class="py-2 rounded-lg text-xs font-black fantasy-btn-gold">ID / 비밀번호 로그인</button>
-        <button id="tabRegister" class="py-2 f-btn-wood text-xs font-black">신규 회원가입</button>
+        <button id="tabLogin" class="py-2 px-2 rounded-lg text-[clamp(11px,3vw,13px)] font-black fantasy-btn-gold whitespace-nowrap">ID 로그인</button>
+        <button id="tabRegister" class="py-2 px-2 f-btn-wood text-[clamp(11px,3vw,13px)] font-black whitespace-nowrap">신규 회원가입</button>
       </div>
 
       <!-- ID / PW Form -->
@@ -321,7 +321,7 @@
           <input id="authNickInput" type="text" placeholder="예: 빛의기사, 민수" class="w-full px-3 py-2.5 rounded-xl f-input text-sm font-bold focus:outline-none" />
         </div>
         <div id="authError" class="hidden text-xs font-black text-rose-900 bg-rose-100 border-2 border-rose-400 rounded-xl px-3 py-2"></div>
-        <button id="authSubmitBtn" class="w-full py-2.5 rounded-xl fantasy-btn-gold font-black text-sm transition">로그인하고 모험 시작</button>
+        <button id="authSubmitBtn" class="w-full py-2.5 px-3 rounded-xl fantasy-btn-gold font-black text-[clamp(12px,3.3vw,14px)] whitespace-nowrap transition">로그인하고 모험 시작</button>
       </div>
 
       <!-- Divider -->
@@ -331,15 +331,15 @@
         <div class="flex-1 h-px bg-amber-900/30"></div>
       </div>
 
-      <!-- Google Account Sign-In + Instant Guest Play -->
-      <div class="space-y-2">
-        <button id="googleLoginBtn" class="w-full py-2.5 px-4 rounded-xl f-btn-sky font-black text-sm flex items-center justify-center gap-2 transition">
-          <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-          <span>Google 계정으로 계속하기</span>
+      <!-- Honest Email Quick Login + Guest Play (Fantasy SVG Icons, Generous Bottom Margin!) -->
+      <div class="space-y-2 pb-1">
+        <button id="googleLoginBtn" class="w-full py-2.5 px-3 rounded-xl f-btn-sky font-black text-[clamp(11px,3.2vw,13px)] flex items-center justify-center gap-1.5 whitespace-nowrap transition">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span>이메일로 간편 로그인</span>
         </button>
-        <button id="guestPlayBtn" class="w-full py-2.5 px-4 rounded-xl f-btn-wood font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          <span>가입 없이 게스트로 바로 체험하기</span>
+        <button id="guestPlayBtn" class="w-full py-2.5 px-3 rounded-xl f-btn-wood font-black text-[clamp(11px,3.2vw,13px)] flex items-center justify-center gap-1.5 whitespace-nowrap transition">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V5l-8-3z"/></svg>
+          <span>게스트로 바로 체험하기</span>
         </button>
       </div>
 
@@ -351,18 +351,21 @@
     </div>
   </div>
 
-  <!-- Google Account Picker Modal (Bright Fantasy Parchment, Zero Developer Jargon!) -->
+  <!-- Email Quick Login Modal (Generous Safe Padding + Unified Korean Fantasy Title + Direct Local-Login Switch!) -->
   <div id="googleModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
-    <div class="w-full max-w-sm diablo-panel parchment-safe rounded-2xl shadow-2xl space-y-3">
+    <div class="w-full max-w-sm diablo-panel rounded-2xl shadow-2xl space-y-3" style="padding: 30px 26px 32px 26px;">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="fantasy-title text-base font-black text-amber-950">Google 계정 로그인</h3>
-        <button id="closeGoogleModal" class="px-2.5 py-1 f-btn-crimson text-xs font-black">✕</button>
+        <h3 class="fantasy-title text-base sm:text-lg font-black text-amber-950">이메일 간편 로그인</h3>
+        <button id="closeGoogleModal" class="px-2.5 py-1 f-btn-crimson text-xs font-black shrink-0">✕</button>
       </div>
-      <p class="text-xs text-amber-950/80 font-bold leading-relaxed">Google 이메일을 입력하면 해당 계정 전용 영웅·진도·장비가 안전하게 저장됩니다.</p>
-      <div class="space-y-2.5">
+      <p class="text-xs text-amber-950/80 font-bold leading-relaxed">이메일 주소를 입력하면 해당 이메일 전용 영웅·진도·장비가 구글 시트에 자동 저장됩니다.</p>
+      <div class="space-y-2.5 pb-1">
         <input id="googleEmailInput" type="email" placeholder="예: myname@gmail.com" class="w-full px-3 py-2.5 rounded-xl f-input text-xs font-bold" />
-        <div id="googleModalErr" class="hidden text-xs font-black text-rose-800 bg-rose-100 border border-rose-400 rounded-lg px-2.5 py-1.5"></div>
-        <button id="confirmGoogleEmailBtn" class="w-full py-2.5 rounded-xl fantasy-btn-gold text-xs font-black">입력한 이메일로 모험 시작</button>
+        <div id="googleModalErr" class="hidden text-xs font-black text-rose-900 bg-rose-100 border-2 border-rose-400 rounded-xl px-3 py-2 space-y-2">
+          <div id="googleModalErrText"></div>
+          <button id="switchToLocalLoginBtn" type="button" class="hidden w-full py-1.5 px-3 rounded-lg f-btn-sky text-[11px] font-black">ID / 비밀번호 로그인으로 이동</button>
+        </div>
+        <button id="confirmGoogleEmailBtn" class="w-full py-2.5 px-3 rounded-xl fantasy-btn-gold text-[clamp(11px,3.2vw,13px)] font-black whitespace-nowrap">입력한 이메일로 모험 시작</button>
       </div>
     </div>
   </div>
@@ -890,7 +893,7 @@
     }
 
     // Google Apps Script Web App URL (설정 모달에서 입력하거나 여기에 직접 기입하면 즉시 클라우드 동기화)
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxPjoMHMabu7QdFsXPcx1HB2LblnCu2UxRqcaMEcLcm8Mu9eJfAvKv6GJHci2DGJMMo/exec';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbw7QTSHV9ps-xsZFMTVErJo8VJu7me9Mo3xD_7DYE-i0ncesl7aAwUjl3-oOWxxgjm-/exec';
 
     let lastCloudSyncInfo = { ok: null, msg: '아직 동기화 전', at: '' };
 
@@ -901,20 +904,7 @@
 
     function updateCloudStatusUI() {
       const url = getActiveGasUrl();
-      const box = document.getElementById('cloudStatusBox');
-      if (box) {
-        if (!url) {
-          box.innerHTML = '🟠 <b>로컬 전용 모드</b> (현재 기기 브라우저에만 저장 중)<br/>구글 시트 DB에 기록하려면 아래에 Apps Script 웹앱 URL을 입력하고 저장하세요.';
-        } else if (lastCloudSyncInfo.ok === true) {
-          box.innerHTML = `🟢 <b>구글 시트 DB 연결됨</b> (${lastCloudSyncInfo.at})<br/>${lastCloudSyncInfo.msg}`;
-        } else if (lastCloudSyncInfo.ok === false) {
-          box.innerHTML = `🔴 <b>동기화 오류</b> (${lastCloudSyncInfo.at})<br/>${lastCloudSyncInfo.msg}`;
-        } else {
-          box.innerHTML = '🟡 <b>구글 시트 URL 설정됨</b> — 연결 테스트 또는 저장을 눌러 확인하세요.';
-        }
       }
-
-    }
 
     async function syncUserToCloud(action, extra = {}) {
       const url = getActiveGasUrl();
@@ -1014,6 +1004,7 @@
         applyCloudUserToLocal(res.user);
       } else if (res && res.ok && res.updated_at) {
         currentUser.updated_at = res.updated_at;
+        if (res.session_token) currentUser.session_token = res.session_token;
         const db2 = getUsersDB();
         db2[currentUser.user_id] = currentUser;
         saveUsersDB(db2);
@@ -1068,12 +1059,7 @@
           ? 'fs-tab px-3.5 py-1.5 fantasy-btn-gold text-xs font-black ring-2 ring-amber-400 scale-[1.03] whitespace-nowrap'
           : 'fs-tab px-3.5 py-1.5 f-btn-wood text-xs font-black opacity-75 hover:opacity-100 whitespace-nowrap';
       });
-      document.querySelectorAll('#previewMotionBtns .pm-btn').forEach(btn => {
-        const on = btn.dataset.pm === previewMotion;
-        btn.className = on
-          ? 'pm-btn px-2.5 py-1 rounded-lg text-[10px] font-black fantasy-btn-gold'
-          : 'pm-btn px-3 py-1 f-btn-wood text-[10px] font-black';
-      });
+      
       // Motion preview removed
     }
 
@@ -2320,11 +2306,21 @@
     document.getElementById('closeGoogleModal').addEventListener('click', () => {
       document.getElementById('googleModal').classList.add('hidden');
     });
+    document.getElementById('switchToLocalLoginBtn').addEventListener('click', (e) => {
+      const prefill = e.currentTarget.dataset.prefill || '';
+      document.getElementById('googleModal').classList.add('hidden');
+      document.getElementById('tabLogin').click();
+      if (prefill) document.getElementById('authIdInput').value = prefill;
+      document.getElementById('authPwInput').focus();
+    });
     document.getElementById('confirmGoogleEmailBtn').addEventListener('click', async () => {
       const email = document.getElementById('googleEmailInput').value.trim().toLowerCase();
       const errEl = document.getElementById('googleModalErr');
+      const errTxt = document.getElementById('googleModalErrText');
+      const swBtn = document.getElementById('switchToLocalLoginBtn');
       if (!email || !email.includes('@')) {
-        errEl.textContent = '올바른 이메일 주소를 입력해 주세요.';
+        errTxt.textContent = '올바른 이메일 주소를 입력해 주세요.';
+        swBtn.classList.add('hidden');
         errEl.classList.remove('hidden');
         return;
       }
@@ -2338,7 +2334,9 @@
         saveUsersDB(db);
         return finishLogin(cloudRes.user);
       } else if (cloudRes && cloudRes.ok === false && cloudRes.error) {
-        errEl.textContent = cloudRes.error;
+        errTxt.textContent = cloudRes.error;
+        swBtn.classList.toggle('hidden', !cloudRes.conflict_local);
+        swBtn.dataset.prefill = name;
         errEl.classList.remove('hidden');
         return;
       }
@@ -2381,10 +2379,7 @@
       document.getElementById('loginScreen').classList.remove('hidden');
     });
 
-    document.getElementById('mapChangeHeroBtn').addEventListener('click', () => {
-      if (!currentUser) return;
-      openFullHeroSelect(currentUser.hero_class);
-    });
+    // mapChangeHeroBtn consolidated into top header nav
 
     document.getElementById('stageGrid').addEventListener('click', (e) => {
       const b = e.target.closest('.start-lv-btn');
@@ -2485,8 +2480,7 @@
       }
     });
 
-    const _qcb = document.getElementById('quickConfirmHeroBtn'); if (_qcb) _qcb.addEventListener('click', () => document.getElementById('confirmHeroSelectBtn').click());
-    document.getElementById('confirmHeroSelectBtn').addEventListener('click', () => {
+        document.getElementById('confirmHeroSelectBtn').addEventListener('click', () => {
       if (!currentUser) return;
       const chosen = HERO_ORDER[selectHeroIdx];
       currentUser.hero_class = chosen;
@@ -2732,6 +2726,11 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
+    (function initHeroPortraitsNow(){
+      const lImg = document.getElementById('loginHeroImg'); if (lImg) lImg.src = HERO_PORTRAIT_SRC;
+      const dImg = document.getElementById('diabloHeroPortrait'); if (dImg) dImg.src = HERO_PORTRAIT_SRC;
+      const mImg = document.getElementById('mapActiveHeroImg'); if (mImg) mImg.src = HERO_PORTRAIT_SRC;
+    })();
     window.onload = () => {
       document.getElementById('loginHeroImg').src = HERO_PORTRAIT_SRC;
       document.getElementById('diabloHeroPortrait').src = HERO_PORTRAIT_SRC;

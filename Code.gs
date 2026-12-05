@@ -1,16 +1,19 @@
 /**
  * =========================================================================
- * 워즈 퀘스트 v22 — Google Sheets + Apps Script 통합 백엔드 (Code.gs v4)
+ * 워즈 퀘스트 v23 — Google Sheets + Apps Script 통합 백엔드 (Code.gs v4.1)
  * =========================================================================
- * [보안 및 동기화 아키텍처]
+ * [핵심 기능 및 보안]
  * 1. GET  : 초1~중3 9레벨 영단어 조회 (학년별 중복 허용) / ?action=ping 연결 확인
  * 2. POST :
  *    - ping            : 백엔드 상태 확인
- *    - register        : 신규 회원가입 (SHA-256 해시 + 세션 토큰 발급)
- *    - login           : 일반(local) 계정 전용 로그인 (Google 계정 비밀번호 우회 차단)
- *    - google_login    : Google 계정 로그인 (기존 local 계정 탈취 차단 + ID 토큰 검증 지원)
- *    - get_user        : 구글 시트 users 탭 최신 데이터 조회 (관리자 수정 즉시 반영)
- *    - save_user_state : 세션 토큰 검증 + updated_at 낙관적 잠금(관리자 DB 수정 보호)
+ *    - register        : 신규 회원가입 (SHA-256 해시 + 멀티 기기 세션 토큰 발급)
+ *    - login           : 일반(local) 계정 전용 로그인 (Google/이메일 계정 우회 차단)
+ *    - google_login    : 이메일 간편 로그인 (구버전 마이그레이션 계정 자동 복구 + 비밀번호 계정 보호)
+ *    - get_user        : 세션 토큰 엄격 검증(빈 토큰 우회 차단) + 레거시 행 토큰 자동 발급
+ *    - save_user_state : 멀티 기기 세션 토큰(최대 3대) 검증 + updated_at 낙관적 잠금
+ * 3. onEdit(e) 단순 트리거 :
+ *    - 관리자가 구글 시트 users 탭(6~14열: 영웅·골드·레벨·인벤토리 등)을 직접 수정하면
+ *      16열(updated_at)을 자동으로 현재 시각으로 갱신해 학생 기기가 관리자 수정을 덮어쓰지 못하게 보호!
  *
  * [배포 방법]
  * 1. '초등 영단어 횡스크롤 게임 DB' -> [확장 프로그램] -> [Apps Script]
@@ -23,6 +26,8 @@
 const GRADE_SHEETS = ['grade_1', 'grade_2', 'grade_3', 'grade_4', 'grade_5', 'grade_6', 'grade_7', 'grade_8', 'grade_9'];
 const SHEET_USERS = 'users';
 const SHEET_LOGS = 'play_logs';
+const DEFAULT_HERO = 'knight';
+const MAX_ACTIVE_TOKENS = 3;
 
 const WORD_HEADERS = ['id', 'grade', 'word', 'meaning', 'category'];
 const USER_HEADERS = [
@@ -34,6 +39,20 @@ const USER_HEADERS = [
 ];
 const LOG_HEADERS = ['timestamp', 'user_id', 'display_name', 'event', 'hero_class', 'unlocked_level', 'cleared_levels', 'gold'];
 
+// Simple Trigger: Auto-stamp updated_at (col 16) whenever Admin edits users sheet cols 6~14!
+function onEdit(e) {
+  try {
+    if (!e || !e.range) return;
+    const sh = e.range.getSheet();
+    if (!sh || sh.getName() !== SHEET_USERS) return;
+    const row = e.range.getRow();
+    const col = e.range.getColumn();
+    if (row >= 2 && col >= 6 && col <= 14) {
+      sh.getRange(row, 16).setValue(new Date().toISOString());
+    }
+  } catch (err) {}
+}
+
 function getOrCreateSheet_(ss, name, headers) {
   let sh = ss.getSheetByName(name);
   if (!sh) {
@@ -41,7 +60,6 @@ function getOrCreateSheet_(ss, name, headers) {
     sh.getRange(1, 1, 1, headers.length).setValues([headers]);
     sh.setFrozenRows(1);
   } else if (sh.getLastColumn() < headers.length) {
-    // Auto-migrate legacy v3 users sheet to include session_token column
     sh.getRange(1, 1, 1, headers.length).setValues([headers]);
   }
   return sh;
@@ -58,6 +76,27 @@ function findUserRow_(sh, uid) {
   return cell ? cell.getRow() : -1;
 }
 
+function parseTokens_(raw) {
+  return String(raw || '').split(',').map(s => s.trim()).filter(Boolean);
+}
+
+function issueAndStoreToken_(sh, rowNum, existingRaw) {
+  const newTok = Utilities.getUuid();
+  const toks = parseTokens_(existingRaw);
+  toks.push(newTok);
+  const trimmed = toks.slice(-MAX_ACTIVE_TOKENS);
+  sh.getRange(rowNum, 17).setValue(trimmed.join(','));
+  return newTok;
+}
+
+function isTokenValid_(existingRaw, reqTok) {
+  const toks = parseTokens_(existingRaw);
+  if (!toks.length) return false;
+  const t = String(reqTok || '').trim();
+  if (!t) return false;
+  return toks.indexOf(t) >= 0;
+}
+
 function appendLog_(ss, uid, displayName, eventName, heroClass, unlockedLv, clearedArr, gold) {
   const sh = getOrCreateSheet_(ss, SHEET_LOGS, LOG_HEADERS);
   sh.appendRow([
@@ -65,7 +104,7 @@ function appendLog_(ss, uid, displayName, eventName, heroClass, unlockedLv, clea
     String(uid || ''),
     String(displayName || ''),
     String(eventName || ''),
-    String(heroClass || 'archer'),
+    String(heroClass || DEFAULT_HERO),
     Number(unlockedLv || 1),
     JSON.stringify(Array.isArray(clearedArr) ? clearedArr : []),
     Number(gold || 0)
@@ -86,7 +125,6 @@ function readGradeWords_(ss) {
       const word = String(row[2] || '').trim();
       const meaning = String(row[3] || '').trim();
       if (!word || !meaning) return;
-      // Deduplicate only within the same grade so higher grades keep distinct meanings
       const key = gradeNum + ':' + word.toLowerCase();
       if (seenPerGrade[key]) return;
       seenPerGrade[key] = true;
@@ -119,7 +157,7 @@ function sanitizeGold_(val, fallback) {
 }
 
 function verifyGoogleIdToken_(idToken, expectedEmail) {
-  if (!idToken) return true; // Optional when running without OAuth client
+  if (!idToken) return false;
   try {
     const resp = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken), { muteHttpExceptions: true });
     if (resp.getResponseCode() !== 200) return false;
@@ -130,14 +168,14 @@ function verifyGoogleIdToken_(idToken, expectedEmail) {
   }
 }
 
-function rowToUser_(r, includeToken) {
-  const hc = String(r[5] || 'archer');
+function rowToUser_(r, issuedToken) {
+  const hc = String(r[5] || DEFAULT_HERO);
   const defaultEqByClass = {
     knight: { weapon: 'knight_weapon_01', armor: null, helm: null, cape: null, pet: null },
     archer: { weapon: 'archer_weapon_01', armor: null, helm: null, cape: null, pet: null },
     mage:   { weapon: 'mage_weapon_01',   armor: null, helm: null, cape: null, pet: null }
   };
-  const defEq = defaultEqByClass[hc] || defaultEqByClass.archer;
+  const defEq = defaultEqByClass[hc] || defaultEqByClass[DEFAULT_HERO];
   const parsedEq = safeParse_(r[11], defEq);
   const u = {
     user_id: String(r[0] || ''),
@@ -156,7 +194,7 @@ function rowToUser_(r, includeToken) {
     created_at: String(r[14] || ''),
     updated_at: String(r[15] || '')
   };
-  if (includeToken && r[16]) u.session_token = String(r[16]);
+  if (issuedToken) u.session_token = String(issuedToken);
   return u;
 }
 
@@ -179,21 +217,26 @@ function handleUserAuthAndSync_(ss, payload) {
 
   if (action === 'get_user') {
     if (!existingRow) return { ok: false, not_found: true, error: 'DB에 등록되지 않은 사용자입니다.' };
-    // Ensure legacy rows receive a session token if requested with matching token or empty token
-    const sheetTok = String(existingRow[16] || '');
-    const reqTok = String(payload.session_token || '');
-    if (sheetTok && reqTok && sheetTok !== reqTok) {
-      return { ok: false, error: '세션이 만료되었습니다. 다시 로그인해 주세요.' };
+    const existingToks = parseTokens_(existingRow[16]);
+    const reqTok = String(payload.session_token || '').trim();
+    // Strict token verification: if row already has tokens, empty or mismatched reqTok is rejected!
+    if (existingToks.length > 0) {
+      if (!reqTok || existingToks.indexOf(reqTok) < 0) {
+        return { ok: false, auth_error: true, error: '세션이 만료되었습니다. 다시 로그인해 주세요.' };
+      }
+      return { ok: true, user: rowToUser_(existingRow, reqTok) };
     }
-    return { ok: true, user: rowToUser_(existingRow, !sheetTok) };
+    // Legacy row with empty session_token -> issue & bind a new token immediately!
+    const boundTok = issueAndStoreToken_(sh, foundRow, '');
+    return { ok: true, user: rowToUser_(existingRow, boundTok) };
   }
 
   if (action === 'register') {
     if (existingRow) return { ok: false, error: '이미 존재하는 아이디입니다.' };
     const pwHash = String(payload.password_hash || '').trim();
     if (!pwHash) return { ok: false, error: '비밀번호가 필요합니다.' };
-    const hc = String(payload.hero_class || 'archer');
-    const defEq = defaultEqByClass[hc] || defaultEqByClass.archer;
+    const hc = String(payload.hero_class || DEFAULT_HERO);
+    const defEq = defaultEqByClass[hc] || defaultEqByClass[DEFAULT_HERO];
     const token = Utilities.getUuid();
     const newRow = [
       uid,
@@ -216,35 +259,35 @@ function handleUserAuthAndSync_(ss, payload) {
     ];
     sh.appendRow(newRow);
     appendLog_(ss, uid, newRow[2], 'register', hc, 1, [], newRow[7]);
-    return { ok: true, user: rowToUser_(newRow, true) };
+    return { ok: true, user: rowToUser_(newRow, token) };
   }
 
   if (action === 'login') {
     if (!existingRow) return { ok: false, error: '존재하지 않는 아이디입니다.' };
-    // P0 Security Fix: Block Google accounts from logging in via local password form!
     if (String(existingRow[1]) !== 'local') {
-      return { ok: false, error: 'Google 계정으로 가입된 아이디입니다. Google 로그인을 이용해 주세요.' };
+      return { ok: false, error: '이메일 간편 로그인으로 가입된 계정입니다. 이메일 간편 로그인을 이용해 주세요.' };
     }
-    const storedHash = String(existingRow[3] || '');
-    const inputHash = String(payload.password_hash || '');
-    if (!storedHash || storedHash !== inputHash) {
+    const storedHash = String(existingRow[3] || '').trim();
+    const inputHash = String(payload.password_hash || '').trim();
+    if (!storedHash) {
+      return { ok: false, error: '비밀번호가 설정되지 않은 기존 계정입니다. 이메일 간편 로그인을 이용해 주세요.' };
+    }
+    if (storedHash !== inputHash) {
       return { ok: false, error: '비밀번호가 일치하지 않습니다.' };
     }
-    const token = Utilities.getUuid();
-    sh.getRange(foundRow, 17).setValue(token);
-    existingRow[16] = token;
-    return { ok: true, user: rowToUser_(existingRow, true) };
+    const token = issueAndStoreToken_(sh, foundRow, existingRow[16]);
+    return { ok: true, user: rowToUser_(existingRow, token) };
   }
 
   if (action === 'google_login') {
     const email = String(payload.email || '').trim().toLowerCase();
     if (!email || email.indexOf('@') < 1) return { ok: false, error: '올바른 이메일이 필요합니다.' };
     if (payload.id_token && !verifyGoogleIdToken_(payload.id_token, email)) {
-      return { ok: false, error: 'Google 인증 토큰 검증에 실패했습니다.' };
+      return { ok: false, error: '인증 토큰 검증에 실패했습니다.' };
     }
     if (!existingRow) {
-      const hc = String(payload.hero_class || 'archer');
-      const defEq = defaultEqByClass[hc] || defaultEqByClass.archer;
+      const hc = String(payload.hero_class || DEFAULT_HERO);
+      const defEq = defaultEqByClass[hc] || defaultEqByClass[DEFAULT_HERO];
       const token = Utilities.getUuid();
       const newRow = [
         uid,
@@ -266,45 +309,57 @@ function handleUserAuthAndSync_(ss, payload) {
         token
       ];
       sh.appendRow(newRow);
-      appendLog_(ss, uid, newRow[2], 'google_register', hc, 1, [], 250);
-      return { ok: true, user: rowToUser_(newRow, true), is_new: true };
+      appendLog_(ss, uid, newRow[2], 'email_register', hc, 1, [], 250);
+      return { ok: true, user: rowToUser_(newRow, token), is_new: true };
     }
-    // P0 Security Fix: Never allow google_login to hijack an existing local password account!
-    if (String(existingRow[1]) !== 'google') {
-      return { ok: false, error: '이미 일반 비밀번호 계정으로 등록된 아이디입니다.' };
+
+    // Legacy Migration Unlock: If an old v3.1 offline-pushed account has auth_provider='local'
+    // with EMPTY password_hash (e.g. google_shade3342@gmail.com), auto-migrate it cleanly to 'google'!
+    const prov = String(existingRow[1] || '');
+    const storedHash = String(existingRow[3] || '').trim();
+    if (prov !== 'google') {
+      if (storedHash === '' && (uid.indexOf('google_') === 0 || String(existingRow[4] || '').toLowerCase() === email)) {
+        sh.getRange(foundRow, 2).setValue('google');
+        sh.getRange(foundRow, 5).setValue(email);
+        existingRow[1] = 'google';
+        existingRow[4] = email;
+      } else {
+        return { ok: false, conflict_local: true, error: '이미 비밀번호가 설정된 일반 계정입니다. ID / 비밀번호 로그인을 이용해 주세요.' };
+      }
     }
-    const token = Utilities.getUuid();
-    sh.getRange(foundRow, 17).setValue(token);
-    existingRow[16] = token;
-    return { ok: true, user: rowToUser_(existingRow, true), is_new: false };
+    const token = issueAndStoreToken_(sh, foundRow, existingRow[16]);
+    return { ok: true, user: rowToUser_(existingRow, token), is_new: false };
   }
 
   if (action === 'save_user_state') {
     if (!existingRow) {
       return { ok: false, error: '등록되지 않은 계정입니다. 먼저 로그인해 주세요.' };
     }
-    // P0 Security Fix: Verify session_token (allow legacy rows with empty token to bind once)
-    const sheetTok = String(existingRow[16] || '');
-    const reqTok = String(payload.session_token || '');
-    if (sheetTok && sheetTok !== reqTok) {
-      return { ok: false, auth_error: true, error: '세션 인증에 실패했습니다. 다시 로그인해 주세요.' };
+    const existingToks = parseTokens_(existingRow[16]);
+    const reqTok = String(payload.session_token || '').trim();
+    let boundTok = null;
+    if (existingToks.length > 0) {
+      if (!isTokenValid_(existingRow[16], reqTok)) {
+        return { ok: false, auth_error: true, error: '세션 인증에 실패했습니다. 다시 로그인해 주세요.' };
+      }
+    } else {
+      // Bind a real token to legacy row on first authenticated save
+      boundTok = issueAndStoreToken_(sh, foundRow, '');
     }
 
-    // P1 Admin-Edit Protection (Optimistic Locking):
-    // If the sheet's updated_at is newer than the client's last known updated_at,
-    // an admin edited the sheet directly -> return server state instead of overwriting!
+    // Admin-Edit Protection (Optimistic Locking, powered by onEdit trigger!)
     const sheetUpdated = String(existingRow[15] || '');
     const clientUpdated = String(payload.client_updated_at || '');
     if (sheetUpdated && clientUpdated && sheetUpdated !== clientUpdated) {
       const sTime = Date.parse(sheetUpdated);
       const cTime = Date.parse(clientUpdated);
       if (!isNaN(sTime) && !isNaN(cTime) && sTime > cTime + 1000) {
-        return { ok: true, conflict: true, user: rowToUser_(existingRow, false) };
+        return { ok: true, conflict: true, user: rowToUser_(existingRow, boundTok || reqTok) };
       }
     }
 
-    const hc = String(payload.hero_class || existingRow[5] || 'archer');
-    const defEq = defaultEqByClass[hc] || defaultEqByClass.archer;
+    const hc = String(payload.hero_class || existingRow[5] || DEFAULT_HERO);
+    const defEq = defaultEqByClass[hc] || defaultEqByClass[DEFAULT_HERO];
     const eqObj = (payload.equipped && typeof payload.equipped === 'object' && Object.keys(payload.equipped).length)
       ? payload.equipped
       : defEq;
@@ -329,7 +384,9 @@ function handleUserAuthAndSync_(ss, payload) {
     if (ev.indexOf('hero_selected') === 0 || ev.indexOf('stage_clear') === 0 || ev.indexOf('shop_buy') === 0) {
       appendLog_(ss, uid, existingRow[2] || uid, ev, hc, unlocked, cleared, gold);
     }
-    return { ok: true, updated_at: now };
+    const resp = { ok: true, updated_at: now };
+    if (boundTok) resp.session_token = boundTok;
+    return resp;
   }
 
   return { ok: false, error: '지원하지 않는 요청입니다: ' + action };
@@ -344,12 +401,12 @@ function jsonResponse_(payload) {
 function doGet(e) {
   try {
     if (e && e.parameter && e.parameter.action === 'ping') {
-      return jsonResponse_({ ok: true, version: 'Code.gs v4 (Words Quest v22)', time: new Date().toISOString() });
+      return jsonResponse_({ ok: true, version: 'Code.gs v4.1 (Words Quest v23)', time: new Date().toISOString() });
     }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     return jsonResponse_({
       ok: true,
-      version: 'Code.gs v4 (Words Quest v22)',
+      version: 'Code.gs v4.1 (Words Quest v23)',
       words: readGradeWords_(ss),
       syncedAt: new Date().toISOString()
     });
@@ -367,7 +424,7 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
     if (body.action === 'ping') {
-      return jsonResponse_({ ok: true, version: 'Code.gs v4 (Words Quest v22)', time: new Date().toISOString() });
+      return jsonResponse_({ ok: true, version: 'Code.gs v4.1 (Words Quest v23)', time: new Date().toISOString() });
     }
     if (['get_user', 'register', 'login', 'google_login', 'save_user_state'].indexOf(body.action) >= 0) {
       return jsonResponse_(handleUserAuthAndSync_(ss, body));
