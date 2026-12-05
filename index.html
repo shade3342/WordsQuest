@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-  <title>워즈 퀘스트 v16 — 밝은 2D 판타지 리뉴얼 &amp; 신규 성기사 풀 모션</title>
+  <title>워즈 퀘스트 v17 — 밝은 2D 판타지 리뉴얼 &amp; 신규 성기사 풀 모션</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
@@ -186,6 +186,29 @@
       box-shadow: 0 4px 14px rgba(72, 42, 16, 0.22);
       color: #4a250b;
     }
+
+    body, button, div, span, p, h1, h2, h3 {
+      word-break: keep-all;
+    }
+    .shop-item-card {
+      background: linear-gradient(180deg, #fffdf5 0%, #f8ebd0 100%);
+      border: 2px solid #c9913b;
+      box-shadow: 0 3px 8px rgba(72, 42, 16, 0.16), inset 0 1px 0 rgba(255,255,255,0.9);
+      color: #3b2314;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .shop-item-card:hover {
+      transform: translateY(-1px);
+      border-color: #eab308;
+    }
+    .parchment-safe {
+      padding: 30px 36px !important;
+    }
+    @media (max-width: 640px) {
+      .parchment-safe {
+        padding: 26px 26px !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -267,25 +290,27 @@
 
   <!-- ==================== TOP HUD HEADER ==================== -->
   <header class="sticky top-0 z-30 fantasy-header">
-    <div class="max-w-5xl mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 border-2 border-amber-200 flex items-center justify-center font-black text-white text-xs shadow shrink-0">WQ</div>
-        <div class="min-w-0">
-          <div class="fantasy-title text-sm sm:text-base font-black text-amber-950 leading-tight truncate">워즈 퀘스트 v16</div>
-          <div id="userBadgeText" class="text-[11px] text-amber-900 font-extrabold truncate">로그인 필요</div>
+    <div class="max-w-5xl mx-auto px-3 py-2 space-y-2">
+      <!-- Row 1: App Title + User + Gold -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 border-2 border-amber-200 flex items-center justify-center font-black text-white text-xs shadow shrink-0">WQ</div>
+          <div class="min-w-0">
+            <div class="fantasy-title text-sm sm:text-base font-black text-amber-950 leading-tight truncate">워즈 퀘스트 v17</div>
+            <div id="userBadgeText" class="text-[11px] text-amber-900 font-extrabold truncate">로그인 필요</div>
+          </div>
         </div>
+        <div class="px-3 py-1 rounded-full bg-amber-100 border-2 border-amber-500 text-amber-950 text-xs font-black shadow-sm whitespace-nowrap shrink-0">🪙 <span id="hudGold">0</span>G</div>
       </div>
 
-      <div class="flex items-center gap-1.5 flex-wrap justify-end">
-        <div class="px-3 py-1 rounded-full bg-amber-100 border-2 border-amber-500 text-amber-950 text-xs font-black shadow-sm whitespace-nowrap shrink-0">🪙 <span id="hudGold">0</span>G</div>
-        <div id="headerMetaNav" class="flex items-center gap-1.5 flex-wrap justify-end">
-          <button id="openDiabloInvBtn" class="px-4 py-1.5 rounded-xl fantasy-btn-gold text-xs font-black whitespace-nowrap shrink-0">🎒 상점·인벤</button>
-          <button id="openHeroSelectBtn" class="px-4 py-1.5 rounded-xl f-btn-sky text-xs font-black whitespace-nowrap shrink-0">🎭 영웅 변경</button>
-          <button id="openStageMapBtn" class="px-4 py-1.5 rounded-xl f-btn-sky text-xs font-black whitespace-nowrap shrink-0">🗺️ 스테이지</button>
-          <button id="installAppBtn" class="px-4 py-1.5 rounded-xl fantasy-btn-gold text-xs font-black whitespace-nowrap shrink-0">📲 앱 설치</button>
-          <button id="openSettingsBtn" aria-label="설정" class="w-8 h-8 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-sm font-black border-2 border-amber-500 flex items-center justify-center shrink-0">⚙️</button>
-          <button id="logoutBtn" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-rose-100 text-rose-900 text-xs font-black border-2 border-amber-500/80 whitespace-nowrap shrink-0">로그아웃</button>
-        </div>
+      <!-- Row 2: Symmetric 3x2 Mobile Grid (Hidden during active battle!) -->
+      <div id="headerMetaNav" class="grid grid-cols-3 sm:flex sm:flex-wrap sm:justify-end gap-1.5">
+        <button id="openDiabloInvBtn" class="py-1.5 px-2 sm:px-4 rounded-xl fantasy-btn-gold text-[11px] sm:text-xs font-black whitespace-nowrap text-center">🎒 상점·인벤</button>
+        <button id="openHeroSelectBtn" class="py-1.5 px-2 sm:px-4 rounded-xl f-btn-sky text-[11px] sm:text-xs font-black whitespace-nowrap text-center">🎭 영웅 변경</button>
+        <button id="openStageMapBtn" class="py-1.5 px-2 sm:px-4 rounded-xl f-btn-sky text-[11px] sm:text-xs font-black whitespace-nowrap text-center">🗺️ 스테이지</button>
+        <button id="installAppBtn" class="py-1.5 px-2 sm:px-4 rounded-xl fantasy-btn-gold text-[11px] sm:text-xs font-black whitespace-nowrap text-center">📲 앱 설치</button>
+        <button id="openSettingsBtn" class="py-1.5 px-2 sm:px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] sm:text-xs font-black border-2 border-amber-500 whitespace-nowrap text-center">⚙️ 설정</button>
+        <button id="logoutBtn" class="py-1.5 px-2 sm:px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 text-[11px] sm:text-xs font-black border-2 border-rose-400 whitespace-nowrap text-center">로그아웃</button>
       </div>
     </div>
   </header>
@@ -296,66 +321,69 @@
         <!-- ==================== FULL-SIZE CHARACTER SELECTION SCREEN (1 HERO FULL-SIZE) ==================== -->
     <section id="viewHeroSelect" class="hidden">
       <div class="rounded-3xl overflow-hidden shadow-2xl border-4 border-amber-500/80 bg-amber-50/95">
-        <div class="px-5 py-3.5 bg-gradient-to-r from-amber-100 via-yellow-50 to-sky-100 border-b-2 border-amber-500/70 flex flex-wrap items-center justify-between gap-2">
+        <div class="px-4 py-3 bg-gradient-to-r from-amber-100 via-yellow-50 to-sky-100 border-b-2 border-amber-500/70 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="text-[11px] font-extrabold text-amber-800 uppercase tracking-wider">Hero Selection · 영웅 선택</div>
-            <h2 class="fantasy-title text-lg sm:text-2xl font-black text-amber-950">⚔️ 빛의 성소 — 출전 영웅 선택</h2>
+            <div class="text-[10px] font-black text-amber-800 uppercase tracking-wider">HERO SELECTION · 영웅 선택</div>
+            <h2 class="fantasy-title text-base sm:text-xl font-black text-amber-950">⚔️ 빛의 성소 — 출전 영웅 선택</h2>
           </div>
           <div class="flex items-center gap-1.5" id="fullSelectTabs">
-            <button data-pick="knight" class="fs-tab px-3 py-1.5 rounded-xl text-xs font-extrabold transition">⚔️ 성기사</button>
-            <button data-pick="archer" class="fs-tab px-3 py-1.5 rounded-xl text-xs font-extrabold transition">🏹 레인저</button>
-            <button data-pick="mage" class="fs-tab px-3 py-1.5 rounded-xl text-xs font-extrabold transition">🔮 대마도사</button>
+            <button data-pick="knight" class="fs-tab px-3 py-1.5 rounded-xl text-xs font-black transition">⚔️ 성기사</button>
+            <button data-pick="archer" class="fs-tab px-3 py-1.5 rounded-xl text-xs font-black transition">🏹 레인저</button>
+            <button data-pick="mage" class="fs-tab px-3 py-1.5 rounded-xl text-xs font-black transition">🔮 대마도사</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[540px]">
-          <!-- LEFT: Single Full-Size Hero on Bright Sunlit Marble Sanctuary Pedestal -->
-          <div id="fullHeroStage" class="lg:col-span-7 relative flex flex-col items-center justify-end p-6 overflow-hidden min-h-[460px] sm:min-h-[540px] scene-bg-hero rounded-l-2xl">
-            <div id="fullHeroAura" class="pointer-events-none absolute bottom-12 w-72 h-14 rounded-full blur-2xl opacity-70"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- LEFT: Single Full-Size Hero on Bright Sunlit Pedestal + Quick Confirm Bar on Mobile! -->
+          <div id="fullHeroStage" class="lg:col-span-7 relative flex flex-col items-center justify-end px-4 pt-4 pb-3 overflow-hidden min-h-[340px] sm:min-h-[500px] scene-bg-hero">
+            <div id="fullHeroAura" class="pointer-events-none absolute bottom-12 w-64 h-12 rounded-full blur-2xl opacity-70"></div>
 
-            <!-- Bright Gold Fantasy Prev / Next Arrows -->
-            <button id="heroPrevBtn" aria-label="이전 영웅" class="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-xl f-slot text-amber-900 text-xl font-black flex items-center justify-center shadow-lg transition active:scale-95">◀</button>
-            <button id="heroNextBtn" aria-label="다음 영웅" class="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-xl f-slot text-amber-900 text-xl font-black flex items-center justify-center shadow-lg transition active:scale-95">▶</button>
+            <!-- Edge-docked Prev / Next Arrows (do not cover character!) -->
+            <button id="heroPrevBtn" aria-label="이전 영웅" class="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-amber-50/90 hover:bg-amber-100 border-2 border-amber-500 text-amber-950 text-base font-black flex items-center justify-center shadow-lg transition active:scale-95">◀</button>
+            <button id="heroNextBtn" aria-label="다음 영웅" class="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-amber-50/90 hover:bg-amber-100 border-2 border-amber-500 text-amber-950 text-base font-black flex items-center justify-center shadow-lg transition active:scale-95">▶</button>
 
             <!-- Single Full-Size Character Image -->
-            <img id="fullHeroImg" src="" alt="선택된 영웅 풀사이즈" class="relative z-10 max-h-[410px] sm:max-h-[485px] w-auto object-contain drop-shadow-[0_14px_22px_rgba(64,40,12,0.45)] select-none transition-all duration-300" />
+            <img id="fullHeroImg" src="" alt="선택된 영웅 풀사이즈" class="relative z-10 max-h-[290px] sm:max-h-[450px] w-auto object-contain drop-shadow-[0_14px_22px_rgba(64,40,12,0.45)] select-none transition-all duration-300" />
 
             <!-- Counter pill -->
-            <div id="heroIndexPill" class="absolute top-4 left-4 z-20 px-3.5 py-1 rounded-full bg-amber-50/90 border-2 border-amber-500 text-xs font-black text-amber-950 shadow">1 / 3</div>
+            <div id="heroIndexPill" class="absolute top-3 left-3 z-20 px-3 py-0.5 rounded-full bg-amber-50/95 border-2 border-amber-500 text-xs font-black text-amber-950 shadow">1 / 3</div>
+
+            <!-- Mobile-First Quick Confirm CTA visible immediately without scrolling! -->
+            <button id="quickConfirmHeroBtn" class="lg:hidden relative z-20 mt-2 w-full max-w-xs py-2.5 px-5 rounded-xl fantasy-btn-gold fantasy-title font-black text-sm shadow-xl">✦ 이 영웅으로 모험 시작! ✦</button>
           </div>
 
-          <!-- RIGHT: Bright Parchment Hero Info + Live Motion Preview + Confirm -->
-          <div class="lg:col-span-5 diablo-panel parchment-safe flex flex-col justify-between gap-4">
-            <div class="space-y-3">
-              <div class="flex items-center gap-2">
-                <span id="fullHeroBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-black">🏹 레인저</span>
-                <span id="fullHeroRole" class="text-xs font-bold text-slate-400"></span>
+          <!-- RIGHT: Hero Info + Live Motion Preview + Confirm -->
+          <div class="lg:col-span-5 bg-[#fdf6e3] border-t-2 lg:border-t-0 lg:border-l-2 border-amber-500/70 p-4 sm:p-6 flex flex-col justify-between gap-3">
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="fullHeroBadge" class="px-2.5 py-0.5 rounded-full bg-amber-100 border-2 border-amber-500 text-amber-950 text-xs font-black">🏹 레인저</span>
+                <span id="fullHeroRole" class="text-xs font-extrabold text-amber-900/80"></span>
               </div>
-              <h3 id="fullHeroName" class="text-2xl sm:text-3xl font-black text-white leading-tight"></h3>
-              <p id="fullHeroDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+              <h3 id="fullHeroName" class="fantasy-title text-2xl font-black text-amber-950 leading-tight"></h3>
+              <p id="fullHeroDesc" class="text-xs sm:text-sm text-amber-900/90 leading-relaxed"></p>
 
               <div class="f-subbox p-3 space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-black text-amber-900">🎬 인게임 모션 &amp; 투사체 미리보기</span>
-                  <span id="previewMotionLabel" class="text-[10px] font-bold text-slate-400">IDLE</span>
+                  <span class="text-[11px] font-black text-amber-950">🎬 인게임 모션 &amp; 보이스 미리보기</span>
+                  <span id="previewMotionLabel" class="text-[10px] font-extrabold text-amber-800">IDLE</span>
                 </div>
-                <canvas id="heroPreviewCanvas" width="360" height="140" class="w-full h-[132px] rounded-xl bg-sky-100 border-2 border-amber-400/70"></canvas>
+                <canvas id="heroPreviewCanvas" width="360" height="140" class="w-full h-[126px] rounded-xl bg-sky-100 border-2 border-amber-400/70"></canvas>
                 <div id="previewMotionBtns" class="flex flex-wrap gap-1">
-                  <button data-pm="idle" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-extrabold bg-indigo-600 text-white">대기</button>
-                  <button data-pm="walk" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">걷기</button>
-                  <button data-pm="run" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">달리기</button>
-                  <button data-pm="attack1" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">일반공격</button>
-                  <button data-pm="ultimate" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">필살기</button>
-                  <button data-pm="hurt" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">피격</button>
-                  <button data-pm="death" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">사망</button>
-                  <button data-pm="victory" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300">승리</button>
+                  <button data-pm="idle" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-black">대기</button>
+                  <button data-pm="walk" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-black">걷기</button>
+                  <button data-pm="run" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-black">달리기</button>
+                  <button data-pm="attack1" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-black">일반공격</button>
+                  <button data-pm="ultimate" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-black">필살기</button>
+                  <button data-pm="hurt" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-black">피격</button>
+                  <button data-pm="death" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-black">사망</button>
+                  <button data-pm="victory" class="pm-btn px-2 py-1 rounded-lg text-[10px] font-black">승리</button>
                 </div>
               </div>
             </div>
 
-            <div class="space-y-2 pt-2">
-              <div id="fullHeroUltTag" class="text-[11px] font-extrabold text-amber-800/90 text-center"></div>
-              <button id="confirmHeroSelectBtn" class="w-full py-3.5 rounded-2xl fantasy-btn-gold fantasy-title font-black text-sm sm:text-base shadow-xl transition active:scale-[0.99]">✦ 이 영웅으로 모험 시작! ✦</button>
+            <div class="space-y-1.5 pt-1">
+              <div id="fullHeroUltTag" class="text-xs font-black text-amber-900 text-center"></div>
+              <button id="confirmHeroSelectBtn" class="w-full py-3 rounded-2xl fantasy-btn-gold fantasy-title font-black text-sm sm:text-base shadow-xl transition active:scale-[0.99]">✦ 이 영웅으로 모험 시작! ✦</button>
             </div>
           </div>
         </div>
@@ -370,14 +398,14 @@
             <img id="mapActiveHeroImg" src="" alt="출전 영웅" class="w-16 h-16 object-contain" />
           </div>
           <div>
-            <div class="text-[10px] font-black tracking-[0.2em] text-amber-400/90 uppercase">✦ ADVENTURER QUEST BOARD ✦</div>
+            <div class="text-[10px] font-black tracking-wider text-amber-800 uppercase">✦ 모험가 퀘스트 게시판</div>
             <h2 id="mapActiveHeroTitle" class="fantasy-title text-lg sm:text-xl font-black text-amber-950 mt-0.5">출전 영웅</h2>
             <p id="mapActiveHeroSub" class="text-xs text-amber-900/80 mt-0.5">학년(단계) 선택 화면에서는 영웅이 고정됩니다. 변경하려면 풀샷 영웅 선택 화면으로 이동하세요.</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span id="progressSummary" class="px-3 py-1.5 rounded-xl bg-amber-950/60 border border-amber-600/45 text-amber-900 font-bold"></span>
-          <button id="mapChangeHeroBtn" class="px-3.5 py-2 rounded-xl fantasy-btn-royal text-xs font-extrabold transition">🎭 풀샷 영웅 선택으로 변경</button>
+          <span id="progressSummary" class="px-3 py-1.5 rounded-xl bg-amber-100 border-2 border-amber-500 text-amber-950 font-black"></span>
+          <button id="mapChangeHeroBtn" class="px-5 py-2 rounded-xl f-btn-sky text-xs font-black transition whitespace-nowrap">🎭 영웅 변경</button>
         </div>
       </div>
 
@@ -390,27 +418,31 @@
 
     <!-- VIEW 2: 30FPS SIDE-SCROLLING BATTLE -->
     <section id="viewBattle" class="hidden space-y-3">
-      <!-- Battle Top Status Bar (Compact, Mobile-First, Zero Line-Wrap) -->
-      <div class="ribbon-pill rounded-2xl px-3.5 py-2.5 space-y-2">
-        <!-- Row 1: Level Badge + 1-Line Hearts + Wave/Boss -->
-        <div class="flex items-center justify-between gap-2">
-          <span id="battleLevelTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-indigo-600 text-white whitespace-nowrap shrink-0 shadow-sm">Lv.1 · 초1</span>
-          <div id="hpHearts" class="text-base leading-none tracking-tight whitespace-nowrap shrink-0">❤️❤️❤️</div>
-          <span id="battleWaveText" class="text-xs font-black text-amber-950 whitespace-nowrap shrink-0">WAVE 1 / 5</span>
-        </div>
-        <!-- Row 2: Ultimate Gauge + Action Controls (All 1-Line, High Contrast) -->
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 min-w-0 flex-1">
-            <span class="text-[11px] font-black text-amber-950 whitespace-nowrap shrink-0">필살기</span>
-            <div class="flex-1 max-w-[96px] h-2.5 rounded-full bg-amber-950/20 border border-amber-700/50 overflow-hidden">
-              <div id="ultBarFill" class="h-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all" style="width:0%"></div>
-            </div>
-            <button id="ultBtn" disabled class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-950/75 text-[11px] font-black border-2 border-amber-400 whitespace-nowrap shrink-0">정답 0/2</button>
+      <!-- Battle Top Status Bar (Compact, Zero Collision on 360px Mobile!) -->
+      <div class="ribbon-pill rounded-2xl px-3 py-2 space-y-1.5">
+        <!-- Row 1: Level Badge + 1-Line Hearts + Wave/Boss + Exit -->
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="battleLevelTag" class="px-2 py-0.5 rounded-full text-[11px] font-black bg-indigo-600 text-white whitespace-nowrap shrink-0">Lv.1 · 초1</span>
+            <div id="hpHearts" class="text-sm leading-none tracking-tight whitespace-nowrap shrink-0">❤️❤️❤️</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button id="bgmToggleBtn" class="px-2.5 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-black border-2 border-amber-500 whitespace-nowrap shrink-0">🎵 ON</button>
-            <button id="ttsBtn" class="px-3 py-1 rounded-xl f-btn-sky text-xs font-black whitespace-nowrap shrink-0">🔊 발음</button>
-            <button id="exitBattleBtn" class="px-3 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 text-xs font-black border-2 border-rose-500 whitespace-nowrap shrink-0 shadow-sm">✕ 나가기</button>
+            <span id="battleWaveText" class="text-[11px] font-black text-amber-950 whitespace-nowrap">WAVE 1 / 5</span>
+            <button id="exitBattleBtn" class="px-2.5 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-900 text-[11px] font-black border-2 border-rose-400 whitespace-nowrap">✕ 나가기</button>
+          </div>
+        </div>
+        <!-- Row 2: Ultimate Gauge + Clear BGM & TTS Controls (Spacious, Zero Overlap!) -->
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[11px] font-black text-amber-950 whitespace-nowrap">필살기</span>
+            <div class="w-14 sm:w-24 h-2.5 rounded-full bg-amber-950/20 border border-amber-700/50 overflow-hidden shrink-0">
+              <div id="ultBarFill" class="h-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all" style="width:0%"></div>
+            </div>
+            <button id="ultBtn" disabled class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-950/80 text-[11px] font-black border-2 border-amber-400 whitespace-nowrap shrink-0">정답 0/2</button>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="bgmToggleBtn" class="px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-black border-2 border-amber-500 whitespace-nowrap shrink-0">🎵 BGM ON</button>
+            <button id="ttsBtn" class="px-2.5 py-0.5 rounded-lg f-btn-sky text-[11px] font-black whitespace-nowrap shrink-0">🔊 발음</button>
           </div>
         </div>
       </div>
@@ -443,95 +475,112 @@
     </section>
   </main>
 
-  <!-- ==================== DIABLO-STYLE COSMETIC INVENTORY & SHOP MODAL ==================== -->
+  <!-- ==================== BRIGHT FANTASY COSMETIC INVENTORY & SHOP MODAL ==================== -->
   <div id="diabloModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-2 sm:p-4 scene-bg-inv">
-    <div class="w-full max-w-5xl max-h-[92vh] diablo-panel parchment-safe rounded-2xl flex flex-col gap-3 overflow-y-auto">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-900/60 pb-2.5">
-        <div>
-          <h2 class="diablo-title text-lg sm:text-xl font-black text-amber-800">HERO INVENTORY &amp; ARMORY</h2>
-          <p class="text-[11px] text-amber-900/80">✨ 모든 무기·갑옷·장신구는 <strong>인벤토리 장식용 코스메틱</strong>이며 전투 능력치 효과는 없습니다.</p>
+    <div class="w-full max-w-5xl max-h-[94vh] bg-[#fdf6e3] border-[3px] border-[#c9913b] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- STICKY TOP HEADER (Always visible while scrolling!) -->
+      <div class="shrink-0 px-4 py-3 bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-b-2 border-amber-500/70 flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h2 class="fantasy-title text-base sm:text-xl font-black text-amber-950 leading-tight">🎒 영웅 인벤토리 &amp; 장비 상점</h2>
+          <p class="text-[11px] text-amber-900/80 font-bold mt-0.5">모든 장비는 순수 수집·장식용 코스메틱입니다.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="px-3 py-1 rounded-lg bg-black/60 border border-amber-600/50 text-amber-800 text-xs font-black">🪙 <span id="invGold">0</span> G</span>
-          <button id="closeDiabloBtn" class="px-4 py-1.5 rounded-lg f-btn-sky text-xs font-black">닫기 ✕</button>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="px-3 py-1 rounded-full bg-amber-50 border-2 border-amber-500 text-amber-950 text-xs font-black shadow-sm whitespace-nowrap">🪙 <span id="invGold">0</span>G</div>
+          <button id="closeDiabloBtn" class="px-4 py-1.5 rounded-xl f-btn-sky text-xs font-black whitespace-nowrap">닫기 ✕</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Left: Diablo Paper-Doll Equipment Showcase -->
-        <div class="lg:col-span-5 rounded-xl bg-black/45 border border-amber-900/50 p-3.5 flex flex-col items-center">
-          <div class="text-xs font-extrabold text-amber-800 mb-3 tracking-wide">장착 중인 코스메틱 장비 (클릭 시 해제)</div>
+      <!-- SCROLLABLE BODY -->
+      <div class="flex-1 overflow-y-auto bag-scroll p-3.5 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- LEFT: Equipment Paper-Doll + Inspector -->
+        <div class="lg:col-span-5 flex flex-col gap-3">
+          <div class="bg-amber-100/75 border-2 border-amber-400/80 rounded-2xl p-3.5 flex flex-col items-center">
+            <div class="text-xs font-black text-amber-950 mb-3">장착 중인 코스메틱 장비 (클릭 시 정보·해제)</div>
 
-          <!-- Top Slot: Helm -->
-          <button data-eqslot="helm" class="eq-slot-btn diablo-slot w-20 h-20 rounded-xl p-1.5 flex flex-col items-center justify-center mb-3 relative">
-            <span class="text-[9px] text-amber-900/80 absolute top-1 left-1.5">투구</span>
-            <img id="eqImg_helm" src="" class="hidden w-14 h-14 object-contain" alt="투구" />
-            <span id="eqEmpty_helm" class="text-xs text-slate-600 font-bold">비어있음</span>
-          </button>
-
-          <!-- Middle Row: Weapon | Hero Portrait | Armor -->
-          <div class="flex items-center justify-center gap-3 w-full mb-3">
-            <button data-eqslot="weapon" class="eq-slot-btn diablo-slot w-20 h-28 rounded-xl p-1.5 flex flex-col items-center justify-center relative">
-              <span class="text-[9px] text-amber-900/80 absolute top-1 left-1.5">무기</span>
-              <img id="eqImg_weapon" src="" class="hidden w-14 h-20 object-contain" alt="무기" />
-              <span id="eqEmpty_weapon" class="text-xs text-slate-600 font-bold">비어있음</span>
-            </button>
-
-            <div class="w-32 h-36 rounded-2xl bg-gradient-to-b from-slate-900/90 to-black border border-amber-700/50 flex flex-col items-center justify-center p-2 shadow-inner">
-              <img id="diabloHeroPortrait" src="" alt="성기사 영웅" class="w-28 h-28 object-contain" />
-              <div id="diabloHeroName" class="text-[11px] font-black text-amber-900 mt-0.5"></div>
+            <!-- Top Slot: Helm -->
+            <div class="flex flex-col items-center mb-2">
+              <span class="text-[10px] font-black text-amber-950 bg-amber-200/90 px-2 py-0.5 rounded-full mb-1">투구</span>
+              <button data-eqslot="helm" class="eq-slot-btn shop-item-card w-20 h-20 rounded-xl flex items-center justify-center p-1.5 relative">
+                <img id="eqImg_helm" class="hidden max-w-full max-h-full object-contain" alt="투구" />
+                <span id="eqEmpty_helm" class="text-[11px] text-amber-900/50 font-extrabold">비어있음</span>
+              </button>
             </div>
 
-            <button data-eqslot="armor" class="eq-slot-btn diablo-slot w-20 h-28 rounded-xl p-1.5 flex flex-col items-center justify-center relative">
-              <span class="text-[9px] text-amber-900/80 absolute top-1 left-1.5">갑옷</span>
-              <img id="eqImg_armor" src="" class="hidden w-16 h-20 object-contain" alt="갑옷" />
-              <span id="eqEmpty_armor" class="text-xs text-slate-600 font-bold">비어있음</span>
-            </button>
+            <!-- Middle Row: Weapon | Hero Portrait | Armor -->
+            <div class="flex items-center justify-center gap-2.5 w-full my-1">
+              <div class="flex flex-col items-center">
+                <span class="text-[10px] font-black text-amber-950 bg-amber-200/90 px-2 py-0.5 rounded-full mb-1">무기</span>
+                <button data-eqslot="weapon" class="eq-slot-btn shop-item-card w-20 h-24 rounded-xl flex items-center justify-center p-1.5 relative">
+                  <img id="eqImg_weapon" class="hidden max-w-full max-h-full object-contain" alt="무기" />
+                  <span id="eqEmpty_weapon" class="text-[11px] text-amber-900/50 font-extrabold">비어있음</span>
+                </button>
+              </div>
+
+              <div class="flex-1 max-w-[140px] rounded-2xl bg-amber-50 border-2 border-amber-500 p-2 flex flex-col items-center justify-center shadow-inner">
+                <img id="diabloHeroPortrait" src="" alt="영웅" class="w-24 h-24 object-contain" />
+                <div id="diabloHeroName" class="text-[11px] font-black text-amber-950 mt-1 text-center leading-tight"></div>
+              </div>
+
+              <div class="flex flex-col items-center">
+                <span class="text-[10px] font-black text-amber-950 bg-amber-200/90 px-2 py-0.5 rounded-full mb-1">갑옷</span>
+                <button data-eqslot="armor" class="eq-slot-btn shop-item-card w-20 h-24 rounded-xl flex items-center justify-center p-1.5 relative">
+                  <img id="eqImg_armor" class="hidden max-w-full max-h-full object-contain" alt="갑옷" />
+                  <span id="eqEmpty_armor" class="text-[11px] text-amber-900/50 font-extrabold">비어있음</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom Row: Cape | Pet -->
+            <div class="flex items-center justify-center gap-5 mt-2">
+              <div class="flex flex-col items-center">
+                <span class="text-[10px] font-black text-amber-950 bg-amber-200/90 px-2 py-0.5 rounded-full mb-1">망토</span>
+                <button data-eqslot="cape" class="eq-slot-btn shop-item-card w-20 h-20 rounded-xl flex items-center justify-center p-1.5 relative">
+                  <img id="eqImg_cape" class="hidden max-w-full max-h-full object-contain" alt="망토" />
+                  <span id="eqEmpty_cape" class="text-[11px] text-amber-900/50 font-extrabold">비어있음</span>
+                </button>
+              </div>
+              <div class="flex flex-col items-center">
+                <span class="text-[10px] font-black text-amber-950 bg-amber-200/90 px-2 py-0.5 rounded-full mb-1">펫</span>
+                <button data-eqslot="pet" class="eq-slot-btn shop-item-card w-20 h-20 rounded-xl flex items-center justify-center p-1.5 relative">
+                  <img id="eqImg_pet" class="hidden max-w-full max-h-full object-contain" alt="펫" />
+                  <span id="eqEmpty_pet" class="text-[11px] text-amber-900/50 font-extrabold">비어있음</span>
+                </button>
+              </div>
+            </div>
           </div>
 
-          <!-- Bottom Row: Cape | Pet -->
-          <div class="flex items-center justify-center gap-4">
-            <button data-eqslot="cape" class="eq-slot-btn diablo-slot w-20 h-20 rounded-xl p-1.5 flex flex-col items-center justify-center relative">
-              <span class="text-[9px] text-amber-900/80 absolute top-1 left-1.5">망토</span>
-              <img id="eqImg_cape" src="" class="hidden w-14 h-14 object-contain" alt="망토" />
-              <span id="eqEmpty_cape" class="text-xs text-slate-600 font-bold">비어있음</span>
-            </button>
-            <button data-eqslot="pet" class="eq-slot-btn diablo-slot w-20 h-20 rounded-xl p-1.5 flex flex-col items-center justify-center relative">
-              <span class="text-[9px] text-amber-900/80 absolute top-1 left-1.5">펫</span>
-              <img id="eqImg_pet" src="" class="hidden w-14 h-14 object-contain" alt="펫" />
-              <span id="eqEmpty_pet" class="text-xs text-slate-600 font-bold">비어있음</span>
-            </button>
-          </div>
-
-          <!-- Diablo Item Inspector Tooltip Box -->
-          <div id="itemInspector" class="w-full mt-4 rounded-xl f-subbox p-3 text-left min-h-[82px]">
-            <div class="text-xs font-extrabold text-amber-800">장비 상세 정보</div>
-            <div class="text-[11px] text-slate-400 mt-1">오른쪽 가방이나 상점에서 장비를 클릭하면 상세 설명을 확인하고 장착·구매할 수 있습니다.</div>
+          <!-- Item Inspector -->
+          <div id="itemInspector" class="f-subbox p-3.5 text-left min-h-[84px]">
+            <div class="text-xs font-black text-amber-950">장비 상세 정보</div>
+            <p class="text-[11px] text-amber-900/80 mt-1">가방이나 상점에서 장비를 선택하면 상세 설명을 확인하고 장착·구매할 수 있습니다.</p>
           </div>
         </div>
 
-        <!-- Right: Diablo Bag Grid & Cosmetic Shop -->
-        <div class="lg:col-span-7 flex flex-col gap-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex gap-1 bg-black/60 p-1 rounded-xl border border-amber-900/50">
-              <button id="invTabBag" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-amber-600 text-white">🎒 내 가방 (보유)</button>
-              <button id="invTabShop" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-amber-900/80 hover:text-white">🏪 장비 상점 (21종)</button>
+        <!-- RIGHT: Bag / Shop Tabs + Filters + Spacious 2-Col Mobile Grid -->
+        <div class="lg:col-span-7 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex bg-amber-100 p-1 rounded-xl border-2 border-amber-400 gap-1">
+              <button id="invTabBag" class="px-3.5 py-1.5 rounded-lg text-xs font-black whitespace-nowrap">🎒 내 가방</button>
+              <button id="invTabShop" class="px-3.5 py-1.5 rounded-lg text-xs font-black whitespace-nowrap">🏪 장비 상점 (100종)</button>
             </div>
-            <span id="collectionCount" class="text-[11px] font-bold text-amber-800"></span>
+            <div id="collectionCount" class="text-xs font-black text-amber-950 whitespace-nowrap"></div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
-              <div id="shopClassBanner" class="text-[11px] font-black text-amber-800"></div>
-              <div id="shopSlotFilters" class="flex flex-wrap gap-1">
-                <button data-sfilter="all" class="sf-btn px-2 py-1 rounded-lg text-[10px] font-extrabold bg-amber-600 text-white">전체(100)</button>
-                <button data-sfilter="weapon" class="sf-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300">⚔️ 무기</button>
-                <button data-sfilter="armor" class="sf-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300">🛡️ 갑옷</button>
-                <button data-sfilter="helm" class="sf-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300">👑 투구</button>
-                <button data-sfilter="cape" class="sf-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300">🦋 망토</button>
-                <button data-sfilter="pet" class="sf-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300">✨ 펫</button>
-              </div>
+          <div class="space-y-2">
+            <div id="shopClassBanner" class="text-xs font-black text-amber-900"></div>
+            <!-- Balanced 3x2 grid on mobile, 6-col on desktop (no lonely '펫' orphan!) -->
+            <div id="shopSlotFilters" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+              <button data-sfilter="all" class="sf-btn py-1.5 px-2 rounded-lg text-[11px] font-black whitespace-nowrap">전체(100)</button>
+              <button data-sfilter="weapon" class="sf-btn py-1.5 px-2 rounded-lg text-[11px] font-black whitespace-nowrap">⚔️ 무기</button>
+              <button data-sfilter="armor" class="sf-btn py-1.5 px-2 rounded-lg text-[11px] font-black whitespace-nowrap">🛡️ 갑옷</button>
+              <button data-sfilter="helm" class="sf-btn py-1.5 px-2 rounded-lg text-[11px] font-black whitespace-nowrap">👑 투구</button>
+              <button data-sfilter="cape" class="sf-btn py-1.5 px-2 rounded-lg text-[11px] font-black whitespace-nowrap">🦋 망토</button>
+              <button data-sfilter="pet" class="sf-btn py-1.5 px-2 rounded-lg text-[11px] font-black whitespace-nowrap">✨ 펫</button>
             </div>
-            <div id="diabloGrid" class="bag-scroll grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[410px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Spacious 2-Col Mobile / 3-Col Tablet / 4-Col Desktop Grid -->
+          <div id="diabloGrid" class="bag-scroll grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </div>
@@ -767,8 +816,8 @@
       document.querySelectorAll('#fullSelectTabs .fs-tab').forEach(btn => {
         const on = btn.dataset.pick === hc;
         btn.className = on
-          ? 'fs-tab px-4 py-1.5 rounded-xl text-xs font-black fantasy-btn-gold'
-          : 'fs-tab px-4 py-1.5 rounded-xl text-xs font-black f-btn-sky opacity-80';
+          ? 'fs-tab px-3.5 py-1.5 rounded-xl text-xs font-black fantasy-btn-gold ring-2 ring-amber-600 shadow'
+          : 'fs-tab px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/90 hover:bg-amber-100 text-amber-950 border-2 border-amber-400/70';
       });
       document.querySelectorAll('#previewMotionBtns .pm-btn').forEach(btn => {
         const on = btn.dataset.pm === previewMotion;
@@ -842,8 +891,8 @@
       const titleEl = document.getElementById('mapActiveHeroTitle');
       const subEl = document.getElementById('mapActiveHeroSub');
       if (imgEl) imgEl.src = HERO_PORTRAITS_SRC[activeHc];
-      if (titleEl) titleEl.textContent = `${m.badge} ${m.name} — 출전 대기 중`;
-      if (subEl) subEl.textContent = `${m.role || m.sub} · 영웅을 바꾸려면 우측 '풀샷 영웅 선택' 버튼을 이용하세요.`;
+      if (titleEl) titleEl.textContent = `${m.badge} — 출전 대기 중`;
+      if (subEl) subEl.textContent = `${m.role || m.sub} · 아래 '영웅 변경' 버튼으로 풀사이즈 영웅 선택 화면에 이동할 수 있습니다.`;
     }
 
     function renderStageMap() {
@@ -873,7 +922,7 @@
               </div>
               <p class="text-[11px] text-amber-900/80 mt-2">📜 단어 ${wc}개 · ⏳ 제한 ${st.time}초 · 👑 거대 보스 HP ${st.bossHp}</p>
             </div>
-            <button data-startlv="${st.lv}" ${unlocked ? '' : 'disabled'} class="start-lv-btn mt-3.5 w-full py-2.5 rounded-xl text-xs font-black transition ${unlocked ? 'fantasy-btn-gold shadow-lg' : 'bg-stone-300 border-2 border-stone-400 text-stone-700 cursor-not-allowed'}">
+            <button data-startlv="${st.lv}" ${unlocked ? '' : 'disabled'} class="start-lv-btn mt-3 mb-1 w-full py-2.5 rounded-xl text-xs font-black transition ${unlocked ? 'fantasy-btn-gold shadow-lg' : 'bg-stone-300 border-2 border-stone-400 text-stone-700 cursor-not-allowed'}">
               ${unlocked ? '⚔️ 모험 출발' : '이전 관문 정복 필요'}
             </button>
           </div>
@@ -919,9 +968,11 @@
       const classItems = COSMETICS.filter(c => c.heroClass === hc);
       const classOwnedCount = classItems.filter(c => ownedSet.has(c.id)).length;
 
-      document.getElementById('collectionCount').textContent = `${hMeta.badge} 전용 수집률 ${classOwnedCount} / ${classItems.length}종`;
+      document.getElementById('collectionCount').textContent = `수집률 ${classOwnedCount} / ${classItems.length}종`;
+      const allFilterBtn = document.querySelector('#shopSlotFilters .sf-btn[data-sfilter="all"]');
+      if (allFilterBtn) allFilterBtn.textContent = invTab === 'bag' ? `전체(${classOwnedCount})` : `전체(${classItems.length})`;
       const bannerEl = document.getElementById('shopClassBanner');
-      if (bannerEl) bannerEl.textContent = `${hMeta.badge} ${hMeta.name} 전용 장비만 표시됩니다 (타 직업 무기·장비 제외)`;
+      if (bannerEl) bannerEl.textContent = `${hMeta.badge} 전용 장비만 표시됩니다 (타 직업 장비 제외)`;
 
       document.querySelectorAll('#shopSlotFilters .sf-btn').forEach(b => {
         const on = b.dataset.sfilter === shopSlotFilter;
@@ -967,18 +1018,18 @@
           const isOwned = ownedSet.has(it.id);
           const isEq = eq[it.slot] === it.id;
           return `
-            <button data-itemid="${it.id}" class="diablo-item diablo-slot rar-${it.rarity} rounded-xl p-2 text-left flex flex-col justify-between ${isEq ? 'ring-2 ring-amber-400' : ''}">
-              <div class="flex items-center justify-between text-[10px]">
-                <span class="font-bold text-amber-900">T${it.tier} · ${it.rarLabel}</span>
-                ${isEq ? '<span class="text-emerald-300 font-black">장착중</span>' : ''}
+            <button data-itemid="${it.id}" class="diablo-item shop-item-card rar-${it.rarity} rounded-xl p-2.5 text-left flex flex-col justify-between ${isEq ? 'ring-2 ring-emerald-500 border-emerald-600' : ''}">
+              <div class="flex items-center justify-between gap-1 text-[10px]">
+                <span class="font-black text-amber-900 whitespace-nowrap">T${it.tier} · ${it.rarLabel}</span>
+                ${isEq ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-black whitespace-nowrap">장착중</span>' : ''}
               </div>
-              <div class="h-14 flex items-center justify-center my-1">
+              <div class="h-14 flex items-center justify-center my-1.5">
                 <img src="${ITEM_IMGS[it.icon]}" alt="${it.name}" style="${itemImgStyle(it)}" class="max-h-14 max-w-full object-contain" />
               </div>
-              <div class="text-[11px] font-black text-amber-950 leading-tight line-clamp-1">${it.name}</div>
-              <div class="mt-1 pt-1 border-t border-amber-900/40 text-[10px] font-bold flex justify-between">
-                <span class="text-slate-400">${hMeta.badge}</span>
-                ${isOwned ? '<span class="text-emerald-300">보유</span>' : `<span class="text-amber-800">${it.price.toLocaleString()}G</span>`}
+              <div class="text-xs font-black text-amber-950 leading-snug line-clamp-2 min-h-[32px]">${it.name}</div>
+              <div class="mt-1.5 pt-1.5 border-t border-amber-400/60 text-[11px] font-black flex items-center justify-between gap-1">
+                <span class="text-amber-800/80 whitespace-nowrap">${hMeta.name}</span>
+                ${isOwned ? '<span class="text-emerald-700 whitespace-nowrap">보유</span>' : `<span class="text-amber-900 whitespace-nowrap">🪙 ${it.price.toLocaleString()}G</span>`}
               </div>
             </button>
           `;
@@ -995,7 +1046,7 @@
       const eq = getClassEquipped(hc);
       const owned = (currentUser.owned_items || []).includes(id);
       const isEq = eq[it.slot] === id;
-      const rarColor = it.rarity === 'mythic' ? 'text-amber-400' : it.rarity === 'epic' ? 'text-purple-300' : it.rarity === 'rare' ? 'text-sky-300' : 'text-slate-200';
+      const rarColor = it.rarity === 'mythic' ? 'text-amber-700' : it.rarity === 'epic' ? 'text-purple-800' : it.rarity === 'rare' ? 'text-sky-800' : 'text-amber-950';
       document.getElementById('itemInspector').innerHTML = `
         <div class="flex items-start justify-between gap-2">
           <div>
@@ -1304,7 +1355,8 @@
           { text: `${distractors[1][0]} + ${w2[0]}`, ok: false },
           { text: `${distractors[2][0]} + ${distractors[3][0]}`, ok: false }
         ]);
-        b.currentQ = { prompt: `${w1[1]}  +  ${w2[1]}`, speak: `${w1[0]}, ${w2[0]}`, opts, word: w1[0] };
+        const k1 = w1[1].split('/')[0].trim(), k2 = w2[1].split('/')[0].trim();
+        b.currentQ = { prompt: `[${k1}]  +  [${k2}]`, speak: `${w1[0]}, ${w2[0]}`, opts, word: w1[0] };
         b.maxTimer = b.st.time + 5;
       } else {
         const w = pick();
@@ -1319,7 +1371,7 @@
       b.timer = b.maxTimer;
 
       document.getElementById('battleBanner').classList.add('hidden');
-      document.getElementById('enemyTypeBadge').textContent = b.isBoss ? `👑 보스전 (${b.bossMaxHp}문제 정답으로 격파)` : b.isDouble ? '⚔️ 더블 몬스터 (2단어 조합 · 필살기 발동)' : b.hasPotion ? (b.hp >= b.maxHp ? '❤️ 루비 물약 수호 몬스터 (풀피 보너스 +50G!)' : '❤️ 루비 물약 수호 몬스터 (+1 HP 회복)') : '👾 일반 몬스터';
+      document.getElementById('enemyTypeBadge').textContent = b.isBoss ? `👑 보스전 (${b.bossMaxHp}문제 정답으로 격파)` : b.isDouble ? '⚔️ 더블 몬스터 (2단어 정답 시 필살기 발동 · +5초 보너스)' : b.hasPotion ? (b.hp >= b.maxHp ? '❤️ 루비 물약 수호 몬스터 (풀피 보너스 +50G!)' : '❤️ 루비 물약 수호 몬스터 (+1 HP 회복)') : '👾 일반 몬스터';
       document.getElementById('questionPrompt').textContent = b.currentQ.prompt;
       document.getElementById('choicesGrid').innerHTML = b.currentQ.opts.map((o, idx) => `
         <button data-idx="${idx}" class="choice-btn py-3.5 px-4 rounded-xl f-btn-sky text-sm sm:text-base font-black transition">${o.text}</button>
@@ -2060,7 +2112,7 @@
     document.getElementById('bgmToggleBtn').addEventListener('click', () => {
       bgmEnabled = !bgmEnabled;
       const btn = document.getElementById('bgmToggleBtn');
-      btn.textContent = bgmEnabled ? '🎵 ON' : '🔇 OFF';
+      btn.textContent = bgmEnabled ? '🎵 BGM ON' : '🔇 BGM OFF';
       if (bgmEnabled && battle) startStageBGM(battle.st.lv);
       else stopStageBGM();
     });
@@ -2124,6 +2176,7 @@
       else if (previewMotion === 'death') playHeroAudio(_phc, 'v_death', 0.85);
       else if (previewMotion === 'victory') playHeroAudio(_phc, 'v_victory', 0.85);
     });
+    const _qcb = document.getElementById('quickConfirmHeroBtn'); if (_qcb) _qcb.addEventListener('click', () => document.getElementById('confirmHeroSelectBtn').click());
     document.getElementById('confirmHeroSelectBtn').addEventListener('click', () => {
       if (!currentUser) return;
       const chosen = HERO_ORDER[selectHeroIdx];
