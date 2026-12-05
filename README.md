@@ -1,19 +1,14 @@
-# 워즈 퀘스트 (Words Quest) v13 — 배포 가이드
+# 워즈 퀘스트 (Words Quest) v22
 
-초1~중3 9레벨(790단어) 밝은 2D 판타지 횡스크롤 영단어 액션 RPG PWA입니다.
+초등 1학년~중학교 3학년(Lv.1~Lv.9, 790 영단어) 2D 횡스크롤 판타지 영단어 액션 RPG PWA입니다.
 
-## 포함된 파일
-- `index.html` : 워즈 퀘스트 v13 단일 파일 웹앱 (신규 성기사·여성 궁수 풀 모션, 밝은 2D 판타지 배경 4종 & UI 이미지 에셋 4종, 더블/보스 피니시 필살기, 물약 흡수 모션, 풀사이즈 영웅 선택 포함)
-- `manifest.json` / `sw.js` : 모바일 홈 화면 설치용 PWA 설정 파일
-- `Code.gs` : Google Sheets 연동 Apps Script v3 완성본 (`users` 시트 + `play_logs` 시트 자동 생성)
+## 주요 특징 (v22)
+- **3종 풀모션 영웅**: 성기사 · 레인저 · 대마도사 (전용 음성·효과음·필살기 VFX 포함)
+- **몬스터 4종 피격·붕괴·KO 스프라이트 시트**: 슬라임 · 고블린 · 얼음 골렘 · 화염 드래곤
+- **대장장이 레오의 무기·장비 상점 & 영웅 인벤토리 분리**: 구매 확인 모달, 필터·정렬, 300종 코스메틱 컬렉션
+- **게스트 체험 모드 & 구글 시트 양방향 클라우드 DB (`Code.gs v4`)**: 세션 토큰 인증 및 관리자 시트 수정 보호(낙관적 잠금) 지원
+- **모바일 최적화 PWA**: 세로 화면 고정(`portrait`), `words-quest-v22-cache` 자동 캐시 갱신
 
-## 1단계: Google Apps Script 백엔드 배포 (`Code.gs`)
-1. `초등 영단어 횡스크롤 게임 DB` 구글 스프레드시트 → **[확장 프로그램] → [Apps Script]** 이동
-2. 기존 코드를 지우고 `Code.gs` 전체를 붙여넣은 뒤 저장(`Ctrl+S`)
-3. **[배포] → [새 배포] → 웹 앱** 선택 → 액세스 권한을 **모든 사용자**로 설정 후 배포
-4. 발급된 웹 앱 URL(`https://script.google.com/macros/s/.../exec`) 복사
-
-## 2단계: GitHub Pages 업로드
-1. GitHub 저장소 루트에 `index.html`, `manifest.json`, `sw.js` 3개 파일을 업로드 (선택: `index.html`의 `const DEFAULT_GAS_URL = '';`에 1단계 URL을 미리 넣어두면 모든 기기에서 자동 연결됩니다)
-2. 저장소 **[Settings] → [Pages] → Branch: `main` / `/ (root)`** 저장
-3. 배포된 사이트 접속 후 우측 상단 **⚙ 설정**에서 Apps Script URL을 입력하고 **🧪 연결 테스트**를 눌러 `✅ 백엔드 연결 성공` 확인
+## 배포 방법
+1. 이 폴더의 모든 파일(`index.html`, `manifest.json`, `sw.js`, `icon-*.png`, `apple-touch-icon.png`)을 GitHub Pages 저장소에 업로드합니다.
+2. 구글 시트 `초등 영단어 횡스크롤 게임 DB` → 확장 프로그램 → Apps Script에 `Code.gs`(v4)를 붙여넣고 **배포 관리 → 새 버전**으로 배포합니다.

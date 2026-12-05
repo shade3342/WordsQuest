@@ -1,11 +1,11 @@
 {
   "name": "워즈 퀘스트 — 초1~중3 영단어 판타지 액션 RPG",
   "short_name": "워즈 퀘스트",
-  "description": "초1~중3 필수 영단어 790개를 횡스크롤 액션 RPG로 배우는 모바일 웹앱",
+  "description": "초1~중3(790단어) 2D 판타지 영단어 액션 RPG (성기사·레인저·대마도사)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
+  "orientation": "portrait",
   "background_color": "#d7eefc",
   "theme_color": "#d9972e",
   "icons": [

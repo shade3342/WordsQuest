@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-  <title>워즈 퀘스트 v19 — 밝은 2D 판타지 리뉴얼 &amp; 신규 성기사 풀 모션</title>
+  <title>워즈 퀘스트 — 밝은 2D 판타지 리뉴얼 &amp; 신규 성기사 풀 모션</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
@@ -117,12 +117,42 @@
     .rar-mythic { filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.95)); }
 
     /* Bright Sunlit Fantasy Top Header */
+    html, body { overflow-x: hidden; max-width: 100vw; }
     .fantasy-header {
-      background: linear-gradient(180deg, rgba(255, 248, 230, 0.96) 0%, rgba(246, 229, 192, 0.96) 100%);
+      background: linear-gradient(180deg, #fff8e6 0%, #f5e2ba 100%);
       border-bottom: 3px solid #c9913b;
-      box-shadow: 0 4px 18px rgba(84, 52, 18, 0.22);
+      box-shadow: 0 4px 18px rgba(84, 52, 18, 0.24);
       color: #3b2314;
     }
+    .f-badge-gold {
+      background: linear-gradient(180deg, #fff4cc 0%, #f6d379 100%);
+      border: 1.5px solid #b87c20;
+      color: #4a250b;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+    }
+    .f-badge-parch {
+      background: linear-gradient(180deg, #fffaf0 0%, #f3e0b8 100%);
+      border: 1.5px solid #c48d3a;
+      color: #4a250b;
+    }
+    .f-badge-cleared {
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      border: 1.5px solid #b45309;
+      color: #78350f;
+    }
+    .f-card-item {
+      background: linear-gradient(180deg, #fffdf6 0%, #f7e8c8 100%);
+      border: 2px solid #c9913b;
+      border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(74, 37, 11, 0.14), inset 0 1px 0 rgba(255,255,255,0.85);
+    }
+    .f-card-item.rar-rare { border-color: #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.2); }
+    .f-card-item.rar-epic { border-color: #7c3aed; box-shadow: 0 4px 14px rgba(124,58,237,0.26); }
+    .f-card-item.rar-mythic { border-color: #d97706; background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%); box-shadow: 0 4px 16px rgba(217,119,6,0.34); }
+    .item-aura-common { background: radial-gradient(circle, rgba(180,140,80,0.12) 0%, transparent 72%); }
+    .item-aura-rare { background: radial-gradient(circle, rgba(56,189,248,0.28) 0%, transparent 72%); }
+    .item-aura-epic { background: radial-gradient(circle, rgba(168,85,247,0.32) 0%, transparent 72%); }
+    .item-aura-mythic { background: radial-gradient(circle, rgba(251,191,36,0.45) 0%, transparent 72%); }
     /* Full-screen Bright 2D Fantasy Scene Backdrops */
     .scene-bg-login {
       background-image: var(--bg-login);
@@ -259,19 +289,19 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- ==================== LOGIN SCREEN ==================== -->
-  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 scene-bg-login">
-    <div class="w-full max-w-md diablo-panel rounded-2xl p-8 sm:p-9">
-      <div class="text-center mb-5">
-        <div class="w-24 h-24 mx-auto rounded-2xl f-slot p-2 flex items-center justify-center overflow-hidden mb-3">
-          <img id="loginHeroImg" src="" alt="성기사" class="w-20 h-20 object-contain" />
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 scene-bg-login overflow-y-auto">
+    <div class="w-full max-w-md diablo-panel parchment-safe rounded-2xl my-auto">
+      <div class="text-center mb-4">
+        <div class="w-20 h-20 mx-auto rounded-2xl f-slot p-2 flex items-center justify-center overflow-hidden mb-2.5">
+          <img id="loginHeroImg" src="" alt="성기사" class="w-16 h-16 object-contain" />
         </div>
-        <div class="text-[10px] font-black tracking-[0.22em] text-amber-800 uppercase mb-1">✦ BRIGHT FANTASY ADVENTURE ✦</div>
-        <h1 class="diablo-title text-3xl font-black text-amber-900 tracking-wider drop-shadow-[0_1px_0_rgba(255,248,220,0.9)]">WORDS QUEST</h1>
-        <p class="text-xs text-amber-950/70 mt-1">초1~중3 영단어 판타지 액션 RPG · 길드 모험가 등록</p>
+        <div class="text-[10px] font-black tracking-[0.22em] text-amber-800 uppercase mb-0.5">✦ BRIGHT FANTASY ADVENTURE ✦</div>
+        <h1 class="fantasy-title text-2xl sm:text-3xl font-black text-amber-950 tracking-wide">워즈 퀘스트</h1>
+        <p class="text-xs text-amber-950/75 mt-1 font-bold">초1~중3 영단어 판타지 액션 RPG</p>
       </div>
 
       <!-- Auth Mode Tabs -->
-      <div class="grid grid-cols-2 gap-1.5 bg-amber-100/80 p-1.5 rounded-xl border-2 border-amber-500/50 mb-4">
+      <div class="grid grid-cols-2 gap-1.5 bg-amber-100/80 p-1.5 rounded-xl border-2 border-amber-500/50 mb-3.5">
         <button id="tabLogin" class="py-2 rounded-lg text-xs font-black fantasy-btn-gold">ID / 비밀번호 로그인</button>
         <button id="tabRegister" class="py-2 f-btn-wood text-xs font-black">신규 회원가입</button>
       </div>
@@ -279,138 +309,182 @@
       <!-- ID / PW Form -->
       <div class="space-y-2.5">
         <div>
-          <label class="block text-[11px] font-bold text-amber-900 mb-1">아이디 (ID)</label>
-          <input id="authIdInput" type="text" placeholder="영문/숫자 아이디 입력" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400" />
+          <label class="block text-[11px] font-black text-amber-950 mb-1">아이디 (ID)</label>
+          <input id="authIdInput" type="text" placeholder="영문/숫자 아이디 입력" class="w-full px-3 py-2.5 rounded-xl f-input text-sm font-bold focus:outline-none" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-amber-900 mb-1">비밀번호 (PW)</label>
-          <input id="authPwInput" type="password" placeholder="비밀번호 입력 (4자 이상)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400" />
+          <label class="block text-[11px] font-black text-amber-950 mb-1">비밀번호 (PW)</label>
+          <input id="authPwInput" type="password" placeholder="비밀번호 입력 (4자 이상)" class="w-full px-3 py-2.5 rounded-xl f-input text-sm font-bold focus:outline-none" />
         </div>
         <div id="nicknameWrap" class="hidden">
-          <label class="block text-[11px] font-bold text-amber-900 mb-1">캐릭터 닉네임</label>
-          <input id="authNickInput" type="text" placeholder="예: 빛의기사, 민수" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400" />
+          <label class="block text-[11px] font-black text-amber-950 mb-1">캐릭터 닉네임</label>
+          <input id="authNickInput" type="text" placeholder="예: 빛의기사, 민수" class="w-full px-3 py-2.5 rounded-xl f-input text-sm font-bold focus:outline-none" />
         </div>
-        <div id="authError" class="hidden text-xs font-bold text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-lg px-3 py-2"></div>
+        <div id="authError" class="hidden text-xs font-black text-rose-900 bg-rose-100 border-2 border-rose-400 rounded-xl px-3 py-2"></div>
         <button id="authSubmitBtn" class="w-full py-2.5 rounded-xl fantasy-btn-gold font-black text-sm transition">로그인하고 모험 시작</button>
       </div>
 
       <!-- Divider -->
-      <div class="flex items-center gap-3 my-4">
-        <div class="flex-1 h-px bg-amber-900/50"></div>
-        <span class="text-[11px] text-slate-400 font-bold">또는 간편 로그인</span>
-        <div class="flex-1 h-px bg-amber-900/50"></div>
+      <div class="flex items-center gap-3 my-3.5">
+        <div class="flex-1 h-px bg-amber-900/30"></div>
+        <span class="text-[11px] text-amber-900/75 font-black">간편 시작</span>
+        <div class="flex-1 h-px bg-amber-900/30"></div>
       </div>
 
-      <!-- Google Account Sign-In Button -->
-      <button id="googleLoginBtn" class="w-full py-2.5 px-4 rounded-xl f-btn-sky font-black text-sm flex items-center justify-center gap-2 transition">
-        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-        <span>Google 계정으로 계속하기</span>
-      </button>
+      <!-- Google Account Sign-In + Instant Guest Play -->
+      <div class="space-y-2">
+        <button id="googleLoginBtn" class="w-full py-2.5 px-4 rounded-xl f-btn-sky font-black text-sm flex items-center justify-center gap-2 transition">
+          <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>Google 계정으로 계속하기</span>
+        </button>
+        <button id="guestPlayBtn" class="w-full py-2.5 px-4 rounded-xl f-btn-wood font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>가입 없이 게스트로 바로 체험하기</span>
+        </button>
+      </div>
 
       <!-- Saved Accounts Quick Picker -->
-      <div id="savedAccountsBox" class="hidden mt-4 pt-3 border-t border-amber-900/40">
-        <div class="text-[11px] text-slate-400 font-bold mb-1.5">이 기기에 저장된 계정 (클릭해 바로 로그인)</div>
+      <div id="savedAccountsBox" class="hidden mt-3.5 pt-3 border-t border-amber-900/25">
+        <div class="text-[11px] text-amber-900/80 font-black mb-1.5">이 기기에 저장된 계정 (탭하여 바로 로그인)</div>
         <div id="savedAccountsList" class="flex flex-wrap gap-1.5"></div>
       </div>
     </div>
   </div>
 
-  <!-- Google Account Picker Modal (for instant test / OAuth Client ID setup) -->
-  <div id="googleModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
-    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-2xl">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-sm font-extrabold text-white">Google 계정 선택</h3>
-        <button id="closeGoogleModal" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+  <!-- Google Account Picker Modal (Bright Fantasy Parchment, Zero Developer Jargon!) -->
+  <div id="googleModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+    <div class="w-full max-w-sm diablo-panel parchment-safe rounded-2xl shadow-2xl space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="fantasy-title text-base font-black text-amber-950">Google 계정 로그인</h3>
+        <button id="closeGoogleModal" class="px-2.5 py-1 f-btn-crimson text-xs font-black">✕</button>
       </div>
-      <p class="text-[11px] text-slate-400 mb-3">Google 이메일을 입력하거나 아래 계정을 선택하면 해당 계정 전용 캐릭터·진도·인벤토리가 자동 저장됩니다.</p>
-      <div class="space-y-2 mb-3">
-        <input id="googleEmailInput" type="email" placeholder="예: myname@gmail.com" class="w-full px-3 py-2 rounded-xl f-input text-xs font-bold" />
-        <button id="confirmGoogleEmailBtn" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold">입력한 Google 계정으로 로그인</button>
-      </div>
-      <div class="text-[10px] text-slate-500 leading-relaxed border-t border-slate-800 pt-2.5">
-        GitHub Pages 실배포 시 설정(⚙️)에서 Google Cloud OAuth Client ID와 Apps Script URL을 등록하면 실제 Google One-Tap 로그인과 구글 시트 클라우드 동기화가 자동 활성화됩니다.
+      <p class="text-xs text-amber-950/80 font-bold leading-relaxed">Google 이메일을 입력하면 해당 계정 전용 영웅·진도·장비가 안전하게 저장됩니다.</p>
+      <div class="space-y-2.5">
+        <input id="googleEmailInput" type="email" placeholder="예: myname@gmail.com" class="w-full px-3 py-2.5 rounded-xl f-input text-xs font-bold" />
+        <div id="googleModalErr" class="hidden text-xs font-black text-rose-800 bg-rose-100 border border-rose-400 rounded-lg px-2.5 py-1.5"></div>
+        <button id="confirmGoogleEmailBtn" class="w-full py-2.5 rounded-xl fantasy-btn-gold text-xs font-black">입력한 이메일로 모험 시작</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== TOP HUD HEADER ==================== -->
+  <!-- ==================== TOP HUD HEADER (COMPACT 2-ROW, 100% OPAQUE, ZERO SETTINGS BUTTON) ==================== -->
   <header class="sticky top-0 z-30 fantasy-header">
-    <div class="max-w-5xl mx-auto px-3 py-2 space-y-2">
-      <!-- Row 1: App Title + User + Gold -->
+    <div class="max-w-5xl mx-auto px-3 py-2 space-y-1.5">
+      <!-- Row 1: Fantasy Crest + Title + Account Popover Trigger + Gold -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 border-2 border-amber-200 flex items-center justify-center font-black text-white text-xs shadow shrink-0">WQ</div>
-          <div class="min-w-0">
-            <div class="fantasy-title text-sm sm:text-base font-black text-amber-950 leading-tight truncate">워즈 퀘스트 v19</div>
-            <div id="userBadgeText" class="text-[11px] text-amber-900 font-extrabold truncate">로그인 필요</div>
+          <!-- Custom Golden Fantasy Shield Crest (Replaces flat orange WQ box) -->
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-b from-amber-200 via-amber-400 to-amber-700 border-2 border-amber-900/70 flex items-center justify-center shadow-md shrink-0">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L4 5.5V11.5C4 16.8 7.4 20.9 12 22.5C16.6 20.9 20 16.8 20 11.5V5.5L12 2Z" fill="#78350F" stroke="#FEF3C7" stroke-width="1.6"/>
+              <path d="M12 6.5L13.5 10L17 10.5L14.3 13L15 16.5L12 14.7L9 16.5L9.7 13L7 10.5L10.5 10L12 6.5Z" fill="#FDE047"/>
+            </svg>
+          </div>
+          <div class="min-w-0 relative">
+            <div class="fantasy-title text-sm sm:text-base font-black text-amber-950 leading-tight truncate">워즈 퀘스트</div>
+            <button id="accountMenuBtn" type="button" class="flex items-center gap-1 text-[11px] text-amber-900 hover:text-amber-950 font-extrabold truncate max-w-[180px] sm:max-w-xs">
+              <span id="userBadgeText" class="truncate">로그인 필요</span>
+              <span class="text-[9px] opacity-75 shrink-0">▾</span>
+            </button>
+            <!-- Compact Account Popover (Houses low-frequency App Install, Cloud Refresh & Logout cleanly!) -->
+            <div id="accountMenuPopover" class="hidden absolute left-0 top-full mt-1.5 w-44 bg-[#fffaf0] border-2 border-[#c9913b] rounded-xl shadow-2xl p-1.5 z-50 space-y-1">
+              <button id="pullCloudQuickBtn" type="button" class="w-full text-left px-3 py-2 rounded-lg hover:bg-amber-100 text-xs font-black text-amber-950 flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                <span>DB 새로고침</span>
+              </button>
+              <button id="installAppBtn" type="button" class="w-full text-left px-3 py-2 rounded-lg hover:bg-amber-100 text-xs font-black text-amber-950 flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>앱 설치 안내</span>
+              </button>
+              <div class="h-px bg-amber-300/70 my-0.5"></div>
+              <button id="logoutBtn" type="button" class="w-full text-left px-3 py-2 rounded-lg hover:bg-rose-100 text-xs font-black text-rose-800 flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>로그아웃</span>
+              </button>
+            </div>
           </div>
         </div>
-        <div class="px-5 py-1.5 f-gold-banner text-xs font-black whitespace-nowrap shrink-0">🪙 <span id="hudGold">0</span>G</div>
+        <div class="px-4 py-1 f-badge-gold rounded-full text-xs font-black whitespace-nowrap shrink-0 flex items-center gap-1">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#F59E0B" stroke="#78350F" stroke-width="2"><circle cx="12" cy="12" r="9"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#78350F" stroke="none">G</text></svg>
+          <span><span id="hudGold">0</span>G</span>
+        </div>
       </div>
 
-      <!-- Row 2: Symmetric 3x2 Mobile Grid (Hidden during active battle!) -->
-      <div id="headerMetaNav" class="grid grid-cols-3 sm:flex sm:flex-wrap sm:justify-end gap-1.5">
-        <button id="openDiabloInvBtn" class="py-1.5 px-2 sm:px-3.5 fantasy-btn-gold text-[11px] sm:text-xs font-black whitespace-nowrap text-center">🎒 인벤토리</button>
-        <button id="openShopModalBtn" class="py-1.5 px-2 sm:px-3.5 fantasy-btn-gold text-[11px] sm:text-xs font-black whitespace-nowrap text-center">⚒️ 무기 상점</button>
-        <button id="openHeroSelectBtn" class="py-1.5 px-2 sm:px-4 rounded-xl f-btn-sky text-[11px] sm:text-xs font-black whitespace-nowrap text-center">🎭 영웅 변경</button>
-        <button id="openStageMapBtn" class="py-1.5 px-2 sm:px-4 rounded-xl f-btn-sky text-[11px] sm:text-xs font-black whitespace-nowrap text-center">🗺️ 스테이지</button>
-        <button id="installAppBtn" class="py-1.5 px-2 sm:px-4 rounded-xl fantasy-btn-gold text-[11px] sm:text-xs font-black whitespace-nowrap text-center">📲 앱 설치</button>
-        <button id="openSettingsBtn" class="py-1.5 px-3 sm:px-4 f-btn-wood text-[11px] sm:text-xs font-black whitespace-nowrap text-center">⚙️ 설정</button>
-        <button id="logoutBtn" class="py-1.5 px-3 sm:px-4 f-btn-crimson text-[11px] sm:text-xs font-black whitespace-nowrap text-center">로그아웃</button>
-      </div>
+      <!-- Row 2: Clean 4-Tab Primary Navigation (Active Tab Highlighted, Hidden During Battle!) -->
+      <nav id="headerMetaNav" class="grid grid-cols-4 gap-1.5">
+        <button id="openStageMapBtn" data-nav="map" class="nav-tab-btn py-1.5 px-1.5 sm:px-3 fantasy-btn-gold text-[11px] sm:text-xs font-black whitespace-nowrap flex items-center justify-center gap-1">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+          <span>스테이지</span>
+        </button>
+        <button id="openHeroSelectBtn" data-nav="hero" class="nav-tab-btn py-1.5 px-1.5 sm:px-3 f-btn-wood text-[11px] sm:text-xs font-black whitespace-nowrap flex items-center justify-center gap-1">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2L4 5v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V5l-8-3z"/></svg>
+          <span>영웅 변경</span>
+        </button>
+        <button id="openDiabloInvBtn" data-nav="inv" class="nav-tab-btn py-1.5 px-1.5 sm:px-3 f-btn-wood text-[11px] sm:text-xs font-black whitespace-nowrap flex items-center justify-center gap-1">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="7" width="16" height="14" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+          <span>인벤토리</span>
+        </button>
+        <button id="openShopModalBtn" data-nav="shop" class="nav-tab-btn py-1.5 px-1.5 sm:px-3 f-btn-wood text-[11px] sm:text-xs font-black whitespace-nowrap flex items-center justify-center gap-1">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span>무기 상점</span>
+        </button>
+      </nav>
     </div>
   </header>
 
   <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3 py-4">
-    <!-- VIEW 1: STAGE SELECT MAP (Lv.1 ~ Lv.9) -->
-        <!-- ==================== FULL-SIZE CHARACTER SELECTION SCREEN (1 HERO FULL-SIZE) ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 py-3 sm:py-4 overflow-x-hidden">
+    <!-- VIEW 0: HERO SELECTION SCREEN (SINGLE CTA, HIGH CONTRAST TABS, ACTIVE HERO INDICATOR) -->
     <section id="viewHeroSelect" class="hidden">
-      <div class="rounded-3xl overflow-hidden shadow-2xl border-4 border-amber-500/80 bg-amber-50/95">
-        <div class="px-4 py-3 bg-gradient-to-r from-amber-100 via-yellow-50 to-sky-100 border-b-2 border-amber-500/70 flex flex-wrap items-center justify-between gap-2">
+      <div class="rounded-3xl overflow-hidden shadow-2xl border-4 border-amber-500/80 bg-amber-50">
+        <div class="px-4 py-3 bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-b-2 border-amber-500/70 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="text-[10px] font-black text-amber-800 uppercase tracking-wider">HERO SELECTION · 영웅 선택</div>
-            <h2 class="fantasy-title text-base sm:text-xl font-black text-amber-950">⚔️ 빛의 성소 — 출전 영웅 선택</h2>
+            <div class="text-[10px] font-black text-amber-800 uppercase tracking-wider">HERO SELECTION</div>
+            <h2 class="fantasy-title text-base sm:text-xl font-black text-amber-950">빛의 성소 — 출전 영웅 선택</h2>
           </div>
-          <div class="flex items-center gap-1.5" id="fullSelectTabs">
-            <button data-pick="knight" class="fs-tab px-3 py-1.5 rounded-xl text-xs font-black transition">⚔️ 성기사</button>
-            <button data-pick="archer" class="fs-tab px-3 py-1.5 rounded-xl text-xs font-black transition">🏹 레인저</button>
-            <button data-pick="mage" class="fs-tab px-3 py-1.5 rounded-xl text-xs font-black transition">🔮 대마도사</button>
+          <div class="flex items-center gap-1.5 flex-wrap" id="fullSelectTabs">
+            <button data-pick="knight" class="fs-tab px-3.5 py-1.5 rounded-xl text-xs font-black transition whitespace-nowrap">성기사</button>
+            <button data-pick="archer" class="fs-tab px-3.5 py-1.5 rounded-xl text-xs font-black transition whitespace-nowrap">레인저</button>
+            <button data-pick="mage" class="fs-tab px-3.5 py-1.5 rounded-xl text-xs font-black transition whitespace-nowrap">대마도사</button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12">
-          <!-- LEFT: Single Full-Size Hero on Bright Sunlit Pedestal + Quick Confirm Bar on Mobile! -->
-          <div id="fullHeroStage" class="lg:col-span-7 relative flex flex-col items-center justify-end px-4 pt-4 pb-3 overflow-hidden min-h-[340px] sm:min-h-[500px] scene-bg-hero">
-            <div id="fullHeroAura" class="pointer-events-none absolute bottom-12 w-64 h-12 rounded-full blur-2xl opacity-70"></div>
+          <!-- LEFT: Full-Size Hero Pedestal (No duplicate CTA button!) -->
+          <div id="fullHeroStage" class="lg:col-span-7 relative flex flex-col items-center justify-end px-4 pt-3 pb-3 overflow-hidden min-h-[260px] sm:min-h-[440px] scene-bg-hero">
+            <div id="fullHeroAura" class="pointer-events-none absolute bottom-10 w-64 h-12 rounded-full blur-2xl opacity-70"></div>
 
-            <!-- Edge-docked Prev / Next Arrows (do not cover character!) -->
-            <button id="heroPrevBtn" aria-label="이전 영웅" class="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 f-slot text-amber-950 text-base font-black flex items-center justify-center transition active:scale-95">◀</button>
-            <button id="heroNextBtn" aria-label="다음 영웅" class="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 f-slot text-amber-950 text-base font-black flex items-center justify-center transition active:scale-95">▶</button>
+            <!-- Fantasy Gold Chevron Arrows (Replaces plain black triangles) -->
+            <button id="heroPrevBtn" aria-label="이전 영웅" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full f-badge-gold flex items-center justify-center shadow-lg transition active:scale-95">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4a250b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button id="heroNextBtn" aria-label="다음 영웅" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full f-badge-gold flex items-center justify-center shadow-lg transition active:scale-95">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4a250b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
 
-            <!-- Single Full-Size Character Image -->
-            <img id="fullHeroImg" src="" alt="선택된 영웅 풀사이즈" class="relative z-10 max-h-[290px] sm:max-h-[450px] w-auto object-contain drop-shadow-[0_14px_22px_rgba(64,40,12,0.45)] select-none transition-all duration-300" />
+            <!-- Hero Image -->
+            <img id="fullHeroImg" src="" alt="선택된 영웅" class="relative z-10 max-h-[240px] sm:max-h-[410px] w-auto object-contain drop-shadow-[0_14px_22px_rgba(64,40,12,0.45)] select-none transition-all duration-300" />
 
-            <!-- Counter pill -->
-            <div id="heroIndexPill" class="absolute top-3 left-3 z-20 px-3 py-0.5 rounded-full bg-amber-50/95 border-2 border-amber-500 text-xs font-black text-amber-950 shadow">1 / 3</div>
-
-            <!-- Mobile-First Quick Confirm CTA visible immediately without scrolling! -->
-            <button id="quickConfirmHeroBtn" class="lg:hidden relative z-20 mt-2 w-full max-w-xs py-2.5 px-5 rounded-xl fantasy-btn-gold fantasy-title font-black text-sm shadow-xl">✦ 이 영웅으로 모험 시작! ✦</button>
+            <!-- Top-Left Counter + Active Status Pill -->
+            <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5">
+              <span id="heroIndexPill" class="px-2.5 py-0.5 rounded-full f-badge-parch text-xs font-black shadow">1 / 3</span>
+              <span id="heroCurrentActivePill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-900 text-amber-100 border border-amber-400 text-[11px] font-black shadow">✓ 현재 출전 중</span>
+            </div>
           </div>
 
-          <!-- RIGHT: Hero Info + Live Motion Preview + Confirm -->
+          <!-- RIGHT: Hero Details + Single Clear CTA -->
           <div class="lg:col-span-5 bg-[#fdf6e3] border-t-2 lg:border-t-0 lg:border-l-2 border-amber-500/70 p-4 sm:p-6 flex flex-col justify-between gap-3">
-            <div class="space-y-2.5">
+            <div class="space-y-2">
               <div class="flex items-center gap-2 flex-wrap">
-                <span id="fullHeroBadge" class="px-2.5 py-0.5 rounded-full bg-amber-100 border-2 border-amber-500 text-amber-950 text-xs font-black">🏹 레인저</span>
+                <span id="fullHeroBadge" class="px-2.5 py-0.5 rounded-full f-badge-gold text-xs font-black">레인저</span>
                 <span id="fullHeroRole" class="text-xs font-extrabold text-amber-900/80"></span>
               </div>
               <h3 id="fullHeroName" class="fantasy-title text-2xl font-black text-amber-950 leading-tight"></h3>
-              <p id="fullHeroDesc" class="text-xs sm:text-sm text-amber-900/90 leading-relaxed"></p>
+              <p id="fullHeroDesc" class="text-xs sm:text-sm text-amber-900/90 leading-relaxed font-medium"></p>
             </div>
 
-            <div class="space-y-1.5 pt-1">
-              <div id="fullHeroUltTag" class="text-xs font-black text-amber-900 text-center"></div>
+            <div class="space-y-2.5 pt-1">
+              <div id="fullHeroUltTag" class="px-3 py-1.5 rounded-xl bg-amber-950 text-amber-200 border border-amber-500 text-xs font-black text-center shadow-sm"></div>
               <button id="confirmHeroSelectBtn" class="w-full py-3 rounded-2xl fantasy-btn-gold fantasy-title font-black text-sm sm:text-base shadow-xl transition active:scale-[0.99]">✦ 이 영웅으로 모험 시작! ✦</button>
             </div>
           </div>
@@ -418,252 +492,264 @@
       </div>
     </section>
 
-    <section id="viewMap" class="space-y-4">
-      <!-- Fantasy Adventurer Banner (NO inline hero switching here; return to full-size selection to change!) -->
-      <div class="diablo-panel parchment-safe rounded-2xl flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div class="w-16 h-16 rounded-2xl bg-black/70 border-2 border-amber-500/70 fantasy-crest-ring flex items-center justify-center overflow-hidden shrink-0">
-            <img id="mapActiveHeroImg" src="" alt="출전 영웅" class="w-16 h-16 object-contain" />
+    <!-- VIEW 1: STAGE SELECT MAP (CLEAN COPY + CONTINUE CURRENT STAGE QUICK-LAUNCH!) -->
+    <section id="viewMap" class="space-y-3.5">
+      <div class="diablo-panel parchment-safe rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-16 h-16 rounded-2xl bg-amber-950/15 border-2 border-amber-600/70 fantasy-crest-ring flex items-center justify-center overflow-hidden shrink-0">
+            <img id="mapActiveHeroImg" src="" alt="출전 영웅" class="w-14 h-14 object-contain" />
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="text-[10px] font-black tracking-wider text-amber-800 uppercase">✦ 모험가 퀘스트 게시판</div>
-            <h2 id="mapActiveHeroTitle" class="fantasy-title text-lg sm:text-xl font-black text-amber-950 mt-0.5">출전 영웅</h2>
-            <p id="mapActiveHeroSub" class="text-xs text-amber-900/80 mt-0.5">학년(단계) 선택 화면에서는 영웅이 고정됩니다. 변경하려면 풀샷 영웅 선택 화면으로 이동하세요.</p>
+            <h2 id="mapActiveHeroTitle" class="fantasy-title text-base sm:text-xl font-black text-amber-950 mt-0.5 truncate">출전 영웅</h2>
+            <p id="mapActiveHeroSub" class="text-xs text-amber-900/85 mt-0.5 font-bold">오늘의 영단어 모험을 떠날 준비가 되었습니다.</p>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span id="progressSummary" class="px-5 py-1.5 f-gold-banner text-xs font-black whitespace-nowrap"></span>
-          <button id="mapChangeHeroBtn" class="px-5 py-2 rounded-xl f-btn-sky text-xs font-black transition whitespace-nowrap">🎭 영웅 변경</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="progressSummary" class="px-4 py-1.5 f-badge-parch rounded-full text-xs font-black whitespace-nowrap"></span>
+          <button id="continueStageBtn" class="px-4 py-2 rounded-xl fantasy-btn-gold text-xs font-black whitespace-nowrap shadow-md">▶ 현재 스테이지 도전</button>
         </div>
       </div>
 
       <div class="ribbon-pill rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <h3 class="fantasy-title text-sm sm:text-base font-black text-amber-950">📜 모험 대륙 — 학년별 스테이지 (초1 ~ 중3)</h3>
+        <h3 class="fantasy-title text-sm sm:text-base font-black text-amber-950">모험 대륙 — 학년별 스테이지 (초1 ~ 중3)</h3>
         <span class="text-xs text-amber-900 font-extrabold">✦ 스테이지 클리어 시 다음 학년 관문 개방</span>
       </div>
       <div id="stageGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
     </section>
 
-    <!-- VIEW 2: 30FPS SIDE-SCROLLING BATTLE -->
-    <section id="viewBattle" class="hidden space-y-3">
-      <!-- Battle Top Status Bar (Compact, Zero Collision on 360px Mobile!) -->
-      <div class="ribbon-pill rounded-2xl px-3 py-2 space-y-1.5">
-        <!-- Row 1: Level Badge + 1-Line Hearts + Wave/Boss + Exit -->
+    <!-- VIEW 2: 30FPS SIDE-SCROLLING BATTLE (ZERO OVERFLOW ON 360px, CLEAR RULES) -->
+    <section id="viewBattle" class="hidden space-y-2.5">
+      <div class="ribbon-pill rounded-2xl px-2.5 sm:px-3 py-2 space-y-1.5 overflow-hidden">
+        <!-- Row 1: Level Badge + Hearts + Wave + Exit -->
         <div class="flex items-center justify-between gap-1.5">
           <div class="flex items-center gap-1.5 min-w-0">
-            <span id="battleLevelTag" class="px-2 py-0.5 rounded-full text-[11px] font-black bg-indigo-600 text-white whitespace-nowrap shrink-0">Lv.1 · 초1</span>
+            <span id="battleLevelTag" class="px-2 py-0.5 rounded-lg f-badge-gold text-[11px] font-black whitespace-nowrap shrink-0">Lv.1 · 초1</span>
             <div id="hpHearts" class="text-sm leading-none tracking-tight whitespace-nowrap shrink-0">❤️❤️❤️</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <span id="battleWaveText" class="text-[11px] font-black text-amber-950 whitespace-nowrap">WAVE 1 / 5</span>
-            <button id="exitBattleBtn" class="px-3.5 py-1 f-btn-crimson text-[11px] font-black whitespace-nowrap">✕ 나가기</button>
+            <button id="exitBattleBtn" class="px-2.5 py-1 f-btn-crimson text-[11px] font-black whitespace-nowrap">✕ 나가기</button>
           </div>
         </div>
-        <!-- Row 2: Ultimate Gauge + Clear BGM & TTS Controls (Spacious, Zero Overlap!) -->
-        <div class="flex items-center justify-between gap-1.5">
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-[11px] font-black text-amber-950 whitespace-nowrap">필살기</span>
-            <div class="w-14 sm:w-24 h-2.5 rounded-full bg-amber-950/20 border border-amber-700/50 overflow-hidden shrink-0">
+        <!-- Row 2: Responsive Compact Bar (Zero Right-Edge Clipping on 360px!) -->
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <div class="flex items-center gap-1 min-w-0">
+            <span class="text-[10px] sm:text-[11px] font-black text-amber-950 whitespace-nowrap">필살기</span>
+            <div class="w-10 sm:w-20 h-2.5 rounded-full bg-amber-950/20 border border-amber-700/50 overflow-hidden shrink-0">
               <div id="ultBarFill" class="h-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all" style="width:0%"></div>
             </div>
-            <button id="ultBtn" disabled class="px-3 py-1 f-btn-wood text-[11px] font-black whitespace-nowrap shrink-0 opacity-85">정답 0/2</button>
+            <button id="ultBtn" disabled class="px-2 sm:px-3 py-1 f-btn-wood text-[10px] sm:text-[11px] font-black whitespace-nowrap shrink-0 opacity-85">정답 0/2</button>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button id="bgmToggleBtn" class="px-3 py-1 f-btn-wood text-[11px] font-black whitespace-nowrap shrink-0">🎵 BGM ON</button>
-            <button id="ttsBtn" class="px-2.5 py-0.5 rounded-lg f-btn-sky text-[11px] font-black whitespace-nowrap shrink-0">🔊 발음</button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="bgmToggleBtn" class="px-2 sm:px-2.5 py-1 f-btn-wood text-[10px] sm:text-[11px] font-black whitespace-nowrap flex items-center gap-1">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              <span id="bgmToggleLabel">BGM</span>
+            </button>
+            <button id="ttsBtn" class="px-2 sm:px-2.5 py-1 rounded-lg f-btn-sky text-[10px] sm:text-[11px] font-black whitespace-nowrap flex items-center gap-1">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <span>발음</span>
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- 30FPS Canvas Stage (Enlarged Mobile Full-Bleed Battle Viewport!) -->
+      <!-- 30FPS Canvas Stage -->
       <div class="relative -mx-3 sm:mx-0 rounded-none sm:rounded-2xl overflow-hidden border-y-2 sm:border-2 border-amber-600/80 bg-slate-950 shadow-2xl">
-        <canvas id="gameCanvas" width="840" height="440" class="w-full min-h-[250px] sm:min-h-[340px] h-auto block object-cover"></canvas>
-        <!-- Dynamic-Color Timer Bar (Green -> Amber -> Red based on remaining %) -->
-        <div class="absolute top-0 left-0 right-0 h-2 bg-slate-900/80">
-          <div id="timerBarFill" class="h-full bg-emerald-500 transition-all duration-100" style="width:100%"></div>
+        <canvas id="gameCanvas" width="840" height="440" class="w-full min-h-[245px] sm:min-h-[340px] h-auto block object-cover"></canvas>
+        <!-- Intuitive Timer Bar (Green -> Amber -> Red) -->
+        <div class="absolute top-0 left-0 right-0 h-2 bg-slate-900/85">
+          <div id="timerBarFill" class="h-full transition-all duration-100" style="width:100%; background-color:#22c55e;"></div>
         </div>
-        <div id="timerSecBadge" class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-amber-50/95 border-2 border-amber-500 text-xs font-black text-amber-950 shadow whitespace-nowrap">20.0s</div>
-        <!-- Top-Docked Non-Blocking Battle Banner (NEVER covers Hero or Boss!) -->
-        <div id="battleBanner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-amber-50/95 border-2 border-amber-500 text-amber-950 text-xs sm:text-sm font-black shadow-lg whitespace-nowrap pointer-events-none z-10"></div>
+        <div id="timerSecBadge" class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-lg f-badge-parch text-xs font-black shadow whitespace-nowrap">20.0s</div>
+        <div id="battleBanner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-xl f-badge-gold text-xs sm:text-sm font-black shadow-lg whitespace-nowrap pointer-events-none z-10"></div>
       </div>
 
-      <!-- Quiz Panel (Centered & Safe Parchment Padding) -->
-      <div class="glass parchment-safe rounded-2xl space-y-4">
+      <!-- Quiz Panel -->
+      <div class="glass parchment-safe rounded-2xl space-y-3.5">
         <div class="flex flex-col items-center text-center gap-1.5">
           <div class="flex flex-wrap items-center justify-center gap-2">
-            <span id="enemyTypeBadge" class="px-3 py-1 rounded-full bg-amber-900/90 text-amber-100 text-xs font-extrabold shadow">👾 일반 몬스터</span>
-            <div id="bossHpWrap" class="hidden px-3 py-1 rounded-full bg-rose-100 border border-rose-400 text-rose-900 text-xs font-black">
+            <span id="enemyTypeBadge" class="px-3 py-1 rounded-full bg-amber-950 text-amber-100 border border-amber-500 text-xs font-extrabold shadow">일반 몬스터</span>
+            <div id="bossHpWrap" class="hidden px-3 py-1 rounded-full bg-rose-950 text-rose-100 border border-rose-400 text-xs font-black">
               보스 HP: <span id="bossHpHearts" class="ml-1"></span>
             </div>
           </div>
-          <div id="questionPrompt" class="fantasy-title text-2xl sm:text-3xl font-black text-amber-950 mt-1 px-2"></div>
+          <div id="questionPrompt" class="fantasy-title text-xl sm:text-3xl font-black text-amber-950 mt-1 px-2 flex flex-wrap items-center justify-center gap-2"></div>
         </div>
-        <div id="choicesGrid" class="grid grid-cols-2 gap-3 max-w-2xl mx-auto"></div>
+        <div id="choicesGrid" class="grid grid-cols-2 gap-2.5 sm:gap-3 max-w-2xl mx-auto"></div>
       </div>
     </section>
   </main>
 
-  <!-- ==================== 1) HERO INVENTORY MODAL (EQUIP / DRESS-UP ONLY) ==================== -->
+  <!-- ==================== 1) HERO INVENTORY MODAL (COMPACT MOBILE PEDESTAL SO BAG SHOWS IMMEDIATELY!) ==================== -->
   <div id="diabloModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-2 sm:p-4 scene-bg-inv">
     <div class="w-full max-w-5xl max-h-[94vh] bg-[#fdf6e3] border-[3px] border-[#c9913b] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-      <!-- Sticky Top Header -->
-      <div class="shrink-0 px-4 py-3 bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-b-2 border-amber-500/70 flex flex-wrap items-center justify-between gap-2">
+      <div class="shrink-0 px-3.5 py-2.5 bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-b-2 border-amber-500/70 flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0">
-          <h2 class="fantasy-title text-base sm:text-xl font-black text-amber-950 leading-tight">🎒 영웅 인벤토리 — 장비 장착</h2>
-          <p class="text-[11px] text-amber-900/80 font-bold mt-0.5">보유한 장비를 버튼 한 번으로 바로 입히고 해제할 수 있습니다.</p>
+          <h2 class="fantasy-title text-base sm:text-xl font-black text-amber-950 leading-tight">영웅 인벤토리 — 장비 장착</h2>
+          <p class="text-[11px] text-amber-900/80 font-bold mt-0.5">보유한 수집 장비를 탭하여 장착하거나 해제합니다.</p>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap justify-end shrink-0">
-          <div class="px-4 py-1.5 f-gold-banner text-xs font-black whitespace-nowrap">🪙 <span id="invGold">0</span>G</div>
-          <button id="goToShopFromInvBtn" class="px-3.5 py-1.5 fantasy-btn-gold text-xs font-black whitespace-nowrap">⚒️ 무기 상점</button>
-          <button id="closeDiabloBtn" class="px-3.5 py-1.5 f-btn-crimson text-xs font-black whitespace-nowrap">닫기 ✕</button>
+          <div class="px-3 py-1 f-badge-gold rounded-full text-xs font-black whitespace-nowrap"><span id="invGold">0</span>G</div>
+          <button id="goToShopFromInvBtn" class="px-3 py-1.5 fantasy-btn-gold text-xs font-black whitespace-nowrap">무기 상점</button>
+          <button id="closeDiabloBtn" class="px-3 py-1.5 f-btn-crimson text-xs font-black whitespace-nowrap">닫기 ✕</button>
         </div>
       </div>
 
-      <!-- Scrollable Inventory Body -->
-      <div class="flex-1 overflow-y-auto bag-scroll p-3.5 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- LEFT: Sunlit Golden Armory Pedestal & 5 Equipped Slots -->
-        <div class="lg:col-span-5 flex flex-col gap-3">
-          <div class="inv-pedestal-bg rounded-2xl p-4 flex flex-col items-center">
-            <div class="px-4 py-1 f-gold-banner text-xs font-black mb-3">⚔️ 장착 중인 장비 (클릭 시 해제)</div>
+      <div class="flex-1 overflow-y-auto bag-scroll p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <!-- LEFT: Compact Pedestal on Mobile so Owned Bag Appears Above the Fold! -->
+        <div class="lg:col-span-5 flex flex-col gap-2">
+          <div class="inv-pedestal-bg rounded-2xl p-2.5 sm:p-4 flex flex-col items-center">
+            <div class="px-3 py-1 f-badge-parch rounded-full text-[11px] font-black mb-2 text-center">장착 중인 장비 · 슬롯 탭하여 해제</div>
 
-            <div class="flex flex-col items-center mb-2">
-              <span class="text-[10px] font-black text-amber-950 bg-amber-100/95 border border-amber-500 px-2 py-0.5 rounded-full mb-1">투구</span>
-              <button data-eqslot="helm" class="eq-slot-btn f-slot w-20 h-20 flex items-center justify-center p-3 relative">
-                <img id="eqImg_helm" class="hidden max-w-full max-h-full object-contain" alt="투구" />
-                <span id="eqEmpty_helm" class="text-[11px] text-amber-900/50 font-extrabold">비어있음</span>
-              </button>
-            </div>
-
-            <div class="flex items-center justify-center gap-2.5 w-full my-1">
-              <div class="flex flex-col items-center">
-                <span class="text-[10px] font-black text-amber-950 bg-amber-100/95 border border-amber-500 px-2 py-0.5 rounded-full mb-1">무기</span>
-                <button data-eqslot="weapon" class="eq-slot-btn f-slot w-20 h-24 flex items-center justify-center p-3 relative">
-                  <img id="eqImg_weapon" class="hidden max-w-full max-h-full object-contain" alt="무기" />
-                  <span id="eqEmpty_weapon" class="text-[11px] text-amber-900/50 font-extrabold">비어있음</span>
-                </button>
+            <div class="flex items-center justify-center gap-2 sm:gap-3 w-full">
+              <!-- Left column slots: Helm & Weapon -->
+              <div class="flex flex-col gap-1.5 items-center">
+                <div class="flex flex-col items-center">
+                  <span class="text-[10px] font-black text-amber-950 bg-amber-100/95 border border-amber-500 px-1.5 rounded-full mb-0.5">투구</span>
+                  <button data-eqslot="helm" class="eq-slot-btn f-slot w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center p-2 relative">
+                    <img id="eqImg_helm" class="hidden max-w-full max-h-full object-contain" alt="투구" />
+                    <span id="eqEmpty_helm" class="text-[10px] text-amber-900/50 font-extrabold">비어있음</span>
+                  </button>
+                </div>
+                <div class="flex flex-col items-center">
+                  <span class="text-[10px] font-black text-amber-950 bg-amber-100/95 border border-amber-500 px-1.5 rounded-full mb-0.5">무기</span>
+                  <button data-eqslot="weapon" class="eq-slot-btn f-slot w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center p-2 relative">
+                    <img id="eqImg_weapon" class="hidden max-w-full max-h-full object-contain" alt="무기" />
+                    <span id="eqEmpty_weapon" class="text-[10px] text-amber-900/50 font-extrabold">비어있음</span>
+                  </button>
+                </div>
               </div>
 
-              <div class="flex-1 max-w-[148px] p-2 flex flex-col items-center justify-center">
-                <img id="diabloHeroPortrait" src="" alt="영웅" class="w-24 h-24 object-contain drop-shadow-md" />
-                <div id="diabloHeroName" class="px-3 py-0.5 f-gold-banner text-[11px] font-black mt-1 text-center leading-tight whitespace-nowrap"></div>
+              <!-- Center Hero Portrait + Name Pill (Auto-width, Zero Overflow!) -->
+              <div class="flex flex-col items-center justify-center px-1">
+                <img id="diabloHeroPortrait" src="" alt="영웅" class="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-md" />
+                <div id="diabloHeroName" class="px-2.5 py-0.5 f-badge-gold rounded-full text-[11px] font-black mt-1 text-center leading-tight whitespace-nowrap"></div>
+                <div class="mt-1.5 flex flex-col items-center">
+                  <span class="text-[10px] font-black text-amber-950 bg-amber-100/95 border border-amber-500 px-1.5 rounded-full mb-0.5">펫</span>
+                  <button data-eqslot="pet" class="eq-slot-btn f-slot w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center p-2 relative">
+                    <img id="eqImg_pet" class="hidden max-w-full max-h-full object-contain" alt="펫" />
+                    <span id="eqEmpty_pet" class="text-[10px] text-amber-900/50 font-extrabold">비어있음</span>
+                  </button>
+                </div>
               </div>
 
-              <div class="flex flex-col items-center">
-                <span class="text-[10px] font-black text-amber-950 bg-amber-100/95 border border-amber-500 px-2 py-0.5 rounded-full mb-1">갑옷</span>
-                <button data-eqslot="armor" class="eq-slot-btn f-slot w-20 h-24 flex items-center justify-center p-3 relative">
-                  <img id="eqImg_armor" class="hidden max-w-full max-h-full object-contain" alt="갑옷" />
-                  <span id="eqEmpty_armor" class="text-[11px] text-amber-900/50 font-extrabold">비어있음</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-center gap-5 mt-2">
-              <div class="flex flex-col items-center">
-                <span class="text-[10px] font-black text-amber-950 bg-amber-100/95 border border-amber-500 px-2 py-0.5 rounded-full mb-1">망토</span>
-                <button data-eqslot="cape" class="eq-slot-btn f-slot w-20 h-20 flex items-center justify-center p-3 relative">
-                  <img id="eqImg_cape" class="hidden max-w-full max-h-full object-contain" alt="망토" />
-                  <span id="eqEmpty_cape" class="text-[11px] text-amber-900/50 font-extrabold">비어있음</span>
-                </button>
-              </div>
-              <div class="flex flex-col items-center">
-                <span class="text-[10px] font-black text-amber-950 bg-amber-100/95 border border-amber-500 px-2 py-0.5 rounded-full mb-1">펫</span>
-                <button data-eqslot="pet" class="eq-slot-btn f-slot w-20 h-20 flex items-center justify-center p-3 relative">
-                  <img id="eqImg_pet" class="hidden max-w-full max-h-full object-contain" alt="펫" />
-                  <span id="eqEmpty_pet" class="text-[11px] text-amber-900/50 font-extrabold">비어있음</span>
-                </button>
+              <!-- Right column slots: Armor & Cape -->
+              <div class="flex flex-col gap-1.5 items-center">
+                <div class="flex flex-col items-center">
+                  <span class="text-[10px] font-black text-amber-950 bg-amber-100/95 border border-amber-500 px-1.5 rounded-full mb-0.5">갑옷</span>
+                  <button data-eqslot="armor" class="eq-slot-btn f-slot w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center p-2 relative">
+                    <img id="eqImg_armor" class="hidden max-w-full max-h-full object-contain" alt="갑옷" />
+                    <span id="eqEmpty_armor" class="text-[10px] text-amber-900/50 font-extrabold">비어있음</span>
+                  </button>
+                </div>
+                <div class="flex flex-col items-center">
+                  <span class="text-[10px] font-black text-amber-950 bg-amber-100/95 border border-amber-500 px-1.5 rounded-full mb-0.5">망토</span>
+                  <button data-eqslot="cape" class="eq-slot-btn f-slot w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center p-2 relative">
+                    <img id="eqImg_cape" class="hidden max-w-full max-h-full object-contain" alt="망토" />
+                    <span id="eqEmpty_cape" class="text-[10px] text-amber-900/50 font-extrabold">비어있음</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- RIGHT: Owned Bag Grid (1-Tap Direct Equip / Unequip!) -->
-        <div class="lg:col-span-7 flex flex-col gap-3">
+        <!-- RIGHT: Owned Bag Grid -->
+        <div class="lg:col-span-7 flex flex-col gap-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div id="invBagHeader" class="text-sm font-black text-amber-950">🎒 내 가방 (보유 장비)</div>
-            <div id="collectionCount" class="px-4 py-1 f-gold-banner text-xs font-black whitespace-nowrap"></div>
+            <div id="invBagHeader" class="fantasy-title text-sm font-black text-amber-950">내 가방 (보유 장비)</div>
+            <div id="collectionCount" class="px-3 py-0.5 f-badge-gold rounded-full text-xs font-black whitespace-nowrap"></div>
           </div>
           <div id="invSlotFilters" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-            <button data-ifilter="all" class="if-btn py-1.5 px-2 text-[11px] font-black whitespace-nowrap">전체</button>
-            <button data-ifilter="weapon" class="if-btn py-1.5 px-2 text-[11px] font-black whitespace-nowrap">⚔️ 무기</button>
-            <button data-ifilter="armor" class="if-btn py-1.5 px-2 text-[11px] font-black whitespace-nowrap">🛡️ 갑옷</button>
-            <button data-ifilter="helm" class="if-btn py-1.5 px-2 text-[11px] font-black whitespace-nowrap">👑 투구</button>
-            <button data-ifilter="cape" class="if-btn py-1.5 px-2 text-[11px] font-black whitespace-nowrap">🦋 망토</button>
-            <button data-ifilter="pet" class="if-btn py-1.5 px-2 text-[11px] font-black whitespace-nowrap">✨ 펫</button>
+            <button data-ifilter="all" class="if-btn py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">전체</button>
+            <button data-ifilter="weapon" class="if-btn py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">무기</button>
+            <button data-ifilter="armor" class="if-btn py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">갑옷</button>
+            <button data-ifilter="helm" class="if-btn py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">투구</button>
+            <button data-ifilter="cape" class="if-btn py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">망토</button>
+            <button data-ifilter="pet" class="if-btn py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">펫</button>
           </div>
-          <div id="diabloGrid" class="bag-scroll grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[450px] overflow-y-auto pr-1"></div>
+          <div id="diabloGrid" class="bag-scroll grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[440px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 2) DEDICATED FANTASY WEAPON SHOP MODAL (BLACKSMITH NPC + 1-TAP BUY!) ==================== -->
+  <!-- ==================== 2) BLACKSMITH LEO'S WEAPON SHOP (UNOBSTRUCTED FACE + FILTERS + CONFIRM MODAL) ==================== -->
   <div id="shopModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-2 sm:p-4 scene-bg-inv">
     <div class="w-full max-w-5xl max-h-[94vh] bg-[#fdf6e3] border-[3px] border-[#c9913b] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-      <!-- Sticky Top Header -->
-      <div class="shrink-0 px-4 py-3 bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-b-2 border-amber-500/70 flex flex-wrap items-center justify-between gap-2">
+      <div class="shrink-0 px-3.5 py-2.5 bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-b-2 border-amber-500/70 flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0">
-          <h2 class="fantasy-title text-base sm:text-xl font-black text-amber-950 leading-tight">⚒️ 대장장이 레오의 무기·장비 상점</h2>
+          <h2 class="fantasy-title text-base sm:text-xl font-black text-amber-950 leading-tight">대장장이 레오의 무기·장비 상점</h2>
           <p id="shopClassBanner" class="text-[11px] text-amber-900 font-bold mt-0.5"></p>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap justify-end shrink-0">
-          <div class="px-4 py-1.5 f-gold-banner text-xs font-black whitespace-nowrap">🪙 <span id="shopGold">0</span>G</div>
-          <button id="goToInvFromShopBtn" class="px-3.5 py-1.5 f-btn-sky text-xs font-black whitespace-nowrap">🎒 내 인벤토리</button>
-          <button id="closeShopBtn" class="px-3.5 py-1.5 f-btn-crimson text-xs font-black whitespace-nowrap">닫기 ✕</button>
+          <div class="px-3 py-1 f-badge-gold rounded-full text-xs font-black whitespace-nowrap"><span id="shopGold">0</span>G</div>
+          <button id="goToInvFromShopBtn" class="px-3 py-1.5 f-btn-sky text-xs font-black whitespace-nowrap">내 인벤토리</button>
+          <button id="closeShopBtn" class="px-3 py-1.5 f-btn-crimson text-xs font-black whitespace-nowrap">닫기 ✕</button>
         </div>
       </div>
 
-      <!-- Scrollable Shop Body -->
-      <div class="flex-1 overflow-y-auto bag-scroll p-3.5 sm:p-5 space-y-4">
-        <!-- Blacksmith Shopkeeper RPG Banner + Live Dialogue Bubble -->
-        <div class="shopkeeper-banner relative rounded-2xl border-[3px] border-[#c9913b] overflow-hidden min-h-[168px] sm:min-h-[205px] flex items-end sm:items-center justify-end p-3 sm:p-5 shadow-lg">
-          <div class="w-full sm:w-[56%] bg-[#fffdf5]/95 border-2 border-amber-600 rounded-2xl p-3 sm:p-4 shadow-xl">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[10px] font-black">⚒️ 대장장이 레오</span>
+      <div class="flex-1 overflow-y-auto bag-scroll p-3 sm:p-5 space-y-3">
+        <!-- Blacksmith Leo Banner: Split Layout so Leo's Face is 100% Visible (NEVER Covered by Dialogue!) -->
+        <div class="rounded-2xl border-[3px] border-[#c9913b] overflow-hidden bg-[#fffaf0] shadow-lg grid grid-cols-1 sm:grid-cols-12">
+          <div class="shopkeeper-banner sm:col-span-5 min-h-[135px] sm:min-h-[170px] bg-cover bg-top"></div>
+          <div class="sm:col-span-7 p-3.5 sm:p-4 flex flex-col justify-center gap-1.5 bg-gradient-to-br from-[#fffdf5] to-[#f8ebd0]">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-full f-badge-gold text-[11px] font-black">대장장이 레오</span>
               <span id="shopCollectionPill" class="text-[11px] font-black text-amber-900"></span>
             </div>
-            <p id="shopDialogue" class="text-xs sm:text-sm font-extrabold text-amber-950 leading-relaxed">"어서 오세요, 모험가님! 원하는 장비의 구매 버튼을 누르면 바로 가방에 담아드릴게요!"</p>
+            <p id="shopDialogue" class="text-xs sm:text-sm font-extrabold text-amber-950 leading-relaxed">"어서 오세요, 모험가님! 마음에 드는 장비를 고르시면 구매 확인 후 안전하게 챙겨드릴게요."</p>
+            <p class="text-[10px] font-bold text-amber-800/80">✦ 상점 장비는 영웅 도감 수집용 코스메틱 장비입니다. 고등급 장비일수록 화려한 오라가 빛납니다.</p>
           </div>
         </div>
 
-        <!-- 6-Category Filter Grid (3x2 mobile / 6 desktop) -->
+        <!-- 6-Category Filter Grid -->
         <div id="shopSlotFilters" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-          <button data-sfilter="all" class="sf-btn py-1.5 px-2 text-[11px] font-black whitespace-nowrap">전체(100)</button>
-          <button data-sfilter="weapon" class="sf-btn py-1.5 px-2 text-[11px] font-black whitespace-nowrap">⚔️ 무기</button>
-          <button data-sfilter="armor" class="sf-btn py-1.5 px-2 text-[11px] font-black whitespace-nowrap">🛡️ 갑옷</button>
-          <button data-sfilter="helm" class="sf-btn py-1.5 px-2 text-[11px] font-black whitespace-nowrap">👑 투구</button>
-          <button data-sfilter="cape" class="sf-btn py-1.5 px-2 text-[11px] font-black whitespace-nowrap">🦋 망토</button>
-          <button data-sfilter="pet" class="sf-btn py-1.5 px-2 text-[11px] font-black whitespace-nowrap">✨ 펫</button>
+          <button data-sfilter="all" class="sf-btn py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">전체</button>
+          <button data-sfilter="weapon" class="sf-btn py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">무기</button>
+          <button data-sfilter="armor" class="sf-btn py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">갑옷</button>
+          <button data-sfilter="helm" class="sf-btn py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">투구</button>
+          <button data-sfilter="cape" class="sf-btn py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">망토</button>
+          <button data-sfilter="pet" class="sf-btn py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">펫</button>
         </div>
 
-        <!-- Shop Item Grid (2-col mobile / 3-col tablet / 4-col desktop, 1-Tap Direct Buy Button on Every Card!) -->
+        <!-- Quick Discovery Bar (Unowned / Affordable / Sort) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-100/70 border border-amber-400/70 rounded-xl px-3 py-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="shopToggleUnowned" type="button" class="px-2.5 py-1 rounded-lg f-btn-wood text-[11px] font-black">미보유만 보기</button>
+            <button id="shopToggleAfford" type="button" class="px-2.5 py-1 rounded-lg f-btn-wood text-[11px] font-black">구매 가능만</button>
+          </div>
+          <select id="shopSortSelect" class="px-2.5 py-1 rounded-lg f-input text-[11px] font-black">
+            <option value="tier_asc">등급 낮은순 (T1→T20)</option>
+            <option value="tier_desc">등급 높은순 (T20→T1)</option>
+            <option value="price_asc">가격 낮은순</option>
+            <option value="price_desc">가격 높은순</option>
+          </select>
+        </div>
+
+        <!-- Shop Item Grid -->
         <div id="shopGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 pb-2"></div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== CLOUD / GOOGLE OAUTH SETTINGS MODAL ==================== -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
-    <div class="w-full max-w-md diablo-panel parchment-safe rounded-2xl space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <h3 class="fantasy-title text-base font-black text-amber-950">⚙️ 클라우드 DB &amp; 동기화 설정</h3>
-        <button id="closeSettingsBtn" class="px-2.5 py-1 f-btn-crimson text-xs font-black">✕</button>
+  <!-- ==================== BUY CONFIRMATION MODAL (PREVENTS ACCIDENTAL 1-TAP GOLD LOSS!) ==================== -->
+  <div id="buyConfirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+    <div class="w-full max-w-sm diablo-panel parchment-safe rounded-2xl shadow-2xl space-y-3 text-center">
+      <h3 class="fantasy-title text-base font-black text-amber-950">장비 구매 확인</h3>
+      <div class="f-subbox p-3 flex flex-col items-center gap-1.5">
+        <div id="buyConfirmAura" class="w-20 h-20 rounded-xl flex items-center justify-center">
+          <img id="buyConfirmImg" src="" alt="장비" class="max-h-16 max-w-full object-contain" />
+        </div>
+        <div id="buyConfirmTier" class="text-[11px] font-black text-amber-800"></div>
+        <div id="buyConfirmName" class="fantasy-title text-base font-black text-amber-950"></div>
+        <div id="buyConfirmPrice" class="text-sm font-black text-amber-900"></div>
+        <div id="buyConfirmAfter" class="text-[11px] font-bold text-amber-900/80"></div>
       </div>
-      <div id="cloudStatusBox" class="f-subbox p-2.5 text-[11px] font-bold text-amber-950 leading-relaxed">
-        상태 확인 중...
-      </div>
-      <div>
-        <label class="block text-[11px] font-black text-amber-950 mb-1">Google Apps Script 웹앱 URL (Code.gs v3.1)</label>
-        <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl f-input text-xs font-bold" />
-      </div>
-      <div>
-        <label class="block text-[11px] font-black text-amber-950 mb-1">Google OAuth Client ID (선택)</label>
-        <input id="gClientIdInput" type="text" placeholder="xxxx.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-xl f-input text-xs font-bold" />
-      </div>
-      <div id="gasTestStatus" class="text-[11px] font-black text-amber-900 min-h-[16px]"></div>
-      <div class="flex flex-wrap justify-end gap-2 pt-1">
-        <button id="testGasBtn" class="px-3 py-2 f-btn-sky text-xs font-black whitespace-nowrap">🧪 연결 테스트</button>
-        <button id="pullCloudBtn" class="px-3 py-2 f-btn-wood text-xs font-black whitespace-nowrap">🔄 DB 불러오기</button>
-        <button id="saveSettingsBtn" class="px-4 py-2 fantasy-btn-gold text-xs font-black whitespace-nowrap">💾 저장 &amp; 동기화</button>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="buyCancelBtn" class="py-2.5 rounded-xl f-btn-wood text-xs font-black">취소</button>
+        <button id="buyConfirmOkBtn" class="py-2.5 rounded-xl fantasy-btn-gold text-xs font-black">구매 &amp; 장착</button>
       </div>
     </div>
   </div>
@@ -672,13 +758,13 @@
   <div id="installGuideModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
     <div class="w-full max-w-md diablo-panel parchment-safe rounded-2xl space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="fantasy-title text-base font-black text-amber-950">📲 폰에 앱으로 설치하기</h3>
-        <button id="closeInstallGuideBtn" class="px-2.5 py-1 rounded-lg f-btn-sky text-xs font-black">✕</button>
+        <h3 class="fantasy-title text-base font-black text-amber-950">폰에 앱으로 설치하기</h3>
+        <button id="closeInstallGuideBtn" class="px-2.5 py-1 rounded-lg f-btn-crimson text-xs font-black">✕</button>
       </div>
       <div class="f-subbox p-3.5 text-xs space-y-2 leading-relaxed">
-        <p class="font-black text-amber-950">🍎 아이폰 (Safari)</p>
+        <p class="font-black text-amber-950">아이폰 (Safari)</p>
         <p>1. 하단 가운데 <b>공유 버튼(⬆️)</b>을 누르세요.<br/>2. 아래로 내려 <b>[홈 화면에 추가]</b> → <b>[추가]</b>를 누르면 바탕화면에 앱 아이콘이 생깁니다.</p>
-        <p class="font-black text-amber-950 pt-1">🤖 안드로이드 (Chrome / 삼성 인터넷)</p>
+        <p class="font-black text-amber-950 pt-1">안드로이드 (Chrome / 삼성 인터넷)</p>
         <p>1. 우측 상단 <b>메뉴(⋮)</b>를 누르세요.<br/>2. <b>[앱 설치]</b> 또는 <b>[홈 화면에 추가]</b>를 누르면 일반 앱처럼 전체화면으로 실행됩니다.</p>
       </div>
       <div class="flex justify-end">
@@ -804,13 +890,13 @@
     }
 
     // Google Apps Script Web App URL (설정 모달에서 입력하거나 여기에 직접 기입하면 즉시 클라우드 동기화)
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxL_vVitHMu6lk5rGES5c_mKytqjJQVVbzJ2WnxWYMYYgdDbd4G2nQ8l_rqmHZ4wrS-/exec';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxPjoMHMabu7QdFsXPcx1HB2LblnCu2UxRqcaMEcLcm8Mu9eJfAvKv6GJHci2DGJMMo/exec';
 
     let lastCloudSyncInfo = { ok: null, msg: '아직 동기화 전', at: '' };
 
     function getActiveGasUrl() {
       const cfg = getCfg();
-      return (cfg.gasUrl || DEFAULT_GAS_URL || '').trim();
+      return (DEFAULT_GAS_URL || cfg.gasUrl || '').trim();
     }
 
     function updateCloudStatusUI() {
@@ -827,10 +913,7 @@
           box.innerHTML = '🟡 <b>구글 시트 URL 설정됨</b> — 연결 테스트 또는 저장을 눌러 확인하세요.';
         }
       }
-      const sBtn = document.getElementById('openSettingsBtn');
-      if (sBtn) {
-        sBtn.title = url ? '구글 시트 DB 연결됨 (설정)' : '로컬 전용 모드 — 클릭하여 구글 시트 DB 연결';
-      }
+
     }
 
     async function syncUserToCloud(action, extra = {}) {
@@ -880,7 +963,8 @@
 
     async function pullUserFromCloud(uid) {
       if (!uid || !getActiveGasUrl()) return null;
-      const res = await syncUserToCloud('get_user', { user_id: uid });
+      if (currentUser && currentUser.auth_provider === 'guest') return null;
+      const res = await syncUserToCloud('get_user', { user_id: uid, session_token: (currentUser && currentUser.session_token) || '' });
       if (res && res.ok && res.user) {
         applyCloudUserToLocal(res.user);
         return res;
@@ -893,13 +977,26 @@
       return res;
     }
 
+    // Korean particle helper (을/를, 은/는) so Blacksmith dialogue reads naturally!
+    function josa(word, consonantForm, vowelForm) {
+      if (!word) return consonantForm;
+      const last = word.charCodeAt(word.length - 1);
+      if (last >= 0xAC00 && last <= 0xD7A3) {
+        return ((last - 0xAC00) % 28 !== 0) ? consonantForm : vowelForm;
+      }
+      return consonantForm;
+    }
+
     async function saveCurrentUser(eventName = 'state_update') {
       if (!currentUser) return null;
       const db = getUsersDB();
       db[currentUser.user_id] = currentUser;
       saveUsersDB(db);
-      return await syncUserToCloud('save_user_state', {
+      if (currentUser.auth_provider === 'guest') return { ok: true, local_only: true };
+      const res = await syncUserToCloud('save_user_state', {
         user_id: currentUser.user_id,
+        session_token: currentUser.session_token || '',
+        client_updated_at: currentUser.updated_at || '',
         display_name: currentUser.display_name,
         hero_class: currentUser.hero_class || 'archer',
         needs_hero_select: !!currentUser.needs_hero_select,
@@ -912,6 +1009,16 @@
         wrong_words: currentUser.wrong_words || [],
         event: eventName
       });
+      if (res && res.conflict && res.user) {
+        // Admin edited Google Sheets directly -> honor server DB state!
+        applyCloudUserToLocal(res.user);
+      } else if (res && res.ok && res.updated_at) {
+        currentUser.updated_at = res.updated_at;
+        const db2 = getUsersDB();
+        db2[currentUser.user_id] = currentUser;
+        saveUsersDB(db2);
+      }
+      return res;
     }
 
     const HERO_ORDER = ['knight', 'archer', 'mage'];
@@ -946,11 +1053,20 @@
       // Preserve sunlit 2D fantasy temple sanctuary background image!
       document.getElementById('fullHeroAura').style.background = m.themeGlow || 'rgba(99,102,241,0.35)';
 
+      const isAlreadyActive = currentUser && !currentUser.needs_hero_select && currentUser.hero_class === hc;
+      const actPill = document.getElementById('heroCurrentActivePill');
+      if (actPill) actPill.classList.toggle('hidden', !isAlreadyActive);
+      const cBtn = document.getElementById('confirmHeroSelectBtn');
+      if (cBtn) {
+        if (currentUser && currentUser.needs_hero_select) cBtn.textContent = '✦ 이 영웅으로 모험 시작! ✦';
+        else if (isAlreadyActive) cBtn.textContent = '✓ 현재 출전 중 · 로비로 돌아가기';
+        else cBtn.textContent = `✦ ${m.name}로 변경하기 ✦`;
+      }
       document.querySelectorAll('#fullSelectTabs .fs-tab').forEach(btn => {
         const on = btn.dataset.pick === hc;
         btn.className = on
-          ? 'fs-tab px-4 py-1.5 fantasy-btn-gold text-xs font-black scale-105'
-          : 'fs-tab px-4 py-1.5 f-btn-wood text-xs font-black';
+          ? 'fs-tab px-3.5 py-1.5 fantasy-btn-gold text-xs font-black ring-2 ring-amber-400 scale-[1.03] whitespace-nowrap'
+          : 'fs-tab px-3.5 py-1.5 f-btn-wood text-xs font-black opacity-75 hover:opacity-100 whitespace-nowrap';
       });
       document.querySelectorAll('#previewMotionBtns .pm-btn').forEach(btn => {
         const on = btn.dataset.pm === previewMotion;
@@ -1009,12 +1125,23 @@
       document.getElementById('diabloHeroPortrait').src = HERO_PORTRAITS_SRC[hc];
     }
 
+    function setActiveNavTab(activeKey) {
+      document.querySelectorAll('#headerMetaNav .nav-tab-btn').forEach(btn => {
+        const on = btn.dataset.nav === activeKey;
+        btn.className = on
+          ? 'nav-tab-btn py-1.5 px-1.5 sm:px-3 fantasy-btn-gold text-[11px] sm:text-xs font-black whitespace-nowrap flex items-center justify-center gap-1 ring-2 ring-amber-300/90'
+          : 'nav-tab-btn py-1.5 px-1.5 sm:px-3 f-btn-wood text-[11px] sm:text-xs font-black whitespace-nowrap flex items-center justify-center gap-1 opacity-85 hover:opacity-100';
+      });
+    }
+
     function showView(v) {
       document.getElementById('viewHeroSelect').classList.toggle('hidden', v !== 'heroSelect');
       document.getElementById('viewMap').classList.toggle('hidden', v !== 'map');
       document.getElementById('viewBattle').classList.toggle('hidden', v !== 'battle');
       const metaNav = document.getElementById('headerMetaNav');
       if (metaNav) metaNav.classList.toggle('hidden', v === 'battle');
+      if (v === 'map') setActiveNavTab('map');
+      else if (v === 'heroSelect') setActiveNavTab('hero');
     }
 
     // ==================== STAGE MAP (FANTASY QUEST BOARD, HERO LOCKED) ====================
@@ -1025,39 +1152,45 @@
       const titleEl = document.getElementById('mapActiveHeroTitle');
       const subEl = document.getElementById('mapActiveHeroSub');
       if (imgEl) imgEl.src = HERO_PORTRAITS_SRC[activeHc];
-      if (titleEl) titleEl.textContent = `${m.badge} — 출전 대기 중`;
-      if (subEl) subEl.textContent = `${m.role || m.sub} · 아래 '영웅 변경' 버튼으로 풀사이즈 영웅 선택 화면에 이동할 수 있습니다.`;
+      if (titleEl) titleEl.textContent = `${m.name} — 출전 대기 중`;
+      if (subEl) subEl.textContent = `${m.role || m.sub} · 오늘의 영단어 모험을 시작해 보세요.`;
     }
 
     function renderStageMap() {
       if (!currentUser) return;
       renderActiveHeroBanner();
       const cleared = new Set(currentUser.cleared_levels || []);
-      document.getElementById('progressSummary').textContent = `🏆 클리어 ${cleared.size} / 9 관문 · 어휘 790개`;
-      const biomeIcons = { meadow:'🌿', forest:'🌲', field:'🌾', desert:'🏜️', sun_temple:'🏛️', tundra:'❄️', ice_fortress:'🧊', castle:'🏰', dragon_castle:'🌋' };
+      const curLv = Math.max(1, Math.min(9, currentUser.unlocked_level || 1));
+      const curSt = STAGES.find(s => s.lv === curLv) || STAGES[0];
+      document.getElementById('progressSummary').textContent = `클리어 ${cleared.size} / 9 관문 · 어휘 790개`;
+      const contBtn = document.getElementById('continueStageBtn');
+      if (contBtn) {
+        contBtn.textContent = `▶ Lv.${curLv} 이어서 도전`;
+        contBtn.dataset.startlv = String(curLv);
+      }
       const grid = document.getElementById('stageGrid');
       grid.innerHTML = STAGES.map(st => {
-        const unlocked = st.lv <= (currentUser.unlocked_level || 1);
+        const unlocked = st.lv <= curLv;
         const isCleared = cleared.has(st.lv);
+        const isCurrent = st.lv === curLv && !isCleared;
         const wc = (VOCAB[String(st.lv)] || []).length;
-        const bIcon = biomeIcons[st.bg] || '⚔️';
+        const badgeCls = isCleared ? 'f-badge-cleared' : unlocked ? 'f-badge-gold' : 'bg-stone-200 border border-stone-400 text-stone-700';
+        const badgeTxt = isCleared ? '✦ 정복 완료' : isCurrent ? '★ 현재 도전' : unlocked ? '도전 가능' : '봉인됨';
         return `
-          <div class="fantasy-card parchment-safe rounded-2xl flex flex-col justify-between ${unlocked ? '' : 'locked-card'}">
+          <div class="fantasy-card parchment-safe rounded-2xl flex flex-col justify-between ${unlocked ? '' : 'locked-card'} ${isCurrent ? 'ring-2 ring-amber-500' : ''}">
             <div>
-              <div class="flex items-center justify-between text-xs mb-2">
-                <span class="px-2.5 py-0.5 rounded-full font-extrabold border ${isCleared ? 'bg-emerald-100 border-emerald-500 text-emerald-900' : unlocked ? 'bg-amber-950/80 border-amber-500/60 text-amber-800' : 'bg-stone-200 border-stone-400 text-stone-700'}">
-                  ${isCleared ? '✦ 정복 완료' : unlocked ? '⚔️ 도전 가능' : '🔒 봉인됨'}
-                </span>
-                <span class="text-amber-800 font-black">🪙 +${st.reward}G</span>
+              <div class="flex items-center justify-between text-xs mb-2.5 gap-2">
+                <span class="px-2.5 py-0.5 rounded-full font-black text-[11px] ${badgeCls}">${badgeTxt}</span>
+                <span class="px-2 py-0.5 rounded-full f-badge-parch text-[11px] font-black">+${st.reward}G</span>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="w-8 h-8 rounded-lg bg-black/60 border border-amber-700/50 flex items-center justify-center text-base shrink-0">${bIcon}</span>
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl f-badge-gold flex items-center justify-center text-xs font-black shrink-0">Lv.${st.lv}</span>
                 <h3 class="fantasy-title text-sm sm:text-base font-black text-amber-950 leading-snug">${st.name}</h3>
               </div>
-              <p class="text-[11px] text-amber-900/80 mt-2">📜 단어 ${wc}개 · ⏳ 제한 ${st.time}초 · 👑 거대 보스 HP ${st.bossHp}</p>
+              <p class="text-[11px] text-amber-900/85 font-bold mt-2">단어 ${wc}개 · 제한 ${st.time}초 · 보스 HP ${st.bossHp}</p>
             </div>
-            <button data-startlv="${st.lv}" ${unlocked ? '' : 'disabled'} class="start-lv-btn mt-3 mb-1 w-full py-2.5 rounded-xl text-xs font-black transition ${unlocked ? 'fantasy-btn-gold shadow-lg' : 'bg-stone-300 border-2 border-stone-400 text-stone-700 cursor-not-allowed'}">
-              ${unlocked ? '⚔️ 모험 출발' : '이전 관문 정복 필요'}
+            <button data-startlv="${st.lv}" ${unlocked ? '' : 'disabled'} class="start-lv-btn mt-4 mb-2 w-full py-2.5 rounded-xl text-xs font-black transition ${unlocked ? 'fantasy-btn-gold shadow-lg' : 'bg-stone-300 border-2 border-stone-400 text-stone-700 cursor-not-allowed'}">
+              ${unlocked ? '모험 출발' : '이전 관문 정복 필요'}
             </button>
           </div>
         `;
@@ -1092,6 +1225,12 @@
     }
 
     let invSlotFilter = 'all';
+    let shopOnlyUnowned = false;
+    let shopOnlyAfford = false;
+    let shopSortBy = 'tier_asc';
+    let pendingBuyItemId = null;
+
+    const SLOT_LABELS = { all: '전체', weapon: '무기', armor: '갑옷', helm: '투구', cape: '망토', pet: '펫' };
 
     function renderDiabloModal() {
       if (!currentUser) return;
@@ -1106,13 +1245,14 @@
       document.getElementById('collectionCount').textContent = `보유 ${ownedList.length} / ${classItems.length}종`;
 
       document.querySelectorAll('#invSlotFilters .if-btn').forEach(b => {
-        const on = b.dataset.ifilter === invSlotFilter;
+        const sl = b.dataset.ifilter;
+        const cnt = sl === 'all' ? ownedList.length : ownedList.filter(c => c.slot === sl).length;
+        b.textContent = `${SLOT_LABELS[sl]}(${cnt})`;
+        const on = sl === invSlotFilter;
         b.className = on
-          ? 'if-btn py-1.5 px-2 fantasy-btn-gold text-[11px] font-black whitespace-nowrap'
-          : 'if-btn py-1.5 px-2 f-btn-wood text-[11px] font-black whitespace-nowrap';
+          ? 'if-btn py-1.5 px-1.5 fantasy-btn-gold text-[11px] font-black whitespace-nowrap'
+          : 'if-btn py-1.5 px-1.5 f-btn-wood text-[11px] font-black whitespace-nowrap opacity-85';
       });
-      const allInvBtn = document.querySelector('#invSlotFilters .if-btn[data-ifilter="all"]');
-      if (allInvBtn) allInvBtn.textContent = `전체(${ownedList.length})`;
 
       ['helm','weapon','armor','cape','pet'].forEach(sl => {
         const id = eq[sl];
@@ -1124,7 +1264,7 @@
         if (item && ITEM_IMGS[item.icon]) {
           btn.classList.add('rar-' + item.rarity);
           img.src = ITEM_IMGS[item.icon];
-          img.style.filter = item.hue ? `hue-rotate(${item.hue}deg) saturate(1.12)` : '';
+          img.style.filter = item.hue ? `hue-rotate(${item.hue}deg) saturate(1.18)` : '';
           img.classList.remove('hidden');
           emp.classList.add('hidden');
         } else {
@@ -1138,22 +1278,22 @@
 
       const grid = document.getElementById('diabloGrid');
       if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 px-4 f-subbox text-xs font-extrabold text-amber-900">해당 부위에 보유한 ${hMeta.badge} 장비가 없습니다. 상단 '⚒️ 무기 상점'에서 장비를 구매해 보세요!</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-7 px-4 f-subbox text-xs font-extrabold text-amber-900">해당 부위에 보유한 ${hMeta.name} 장비가 없습니다. 상단 '무기 상점'에서 장비를 구매해 보세요!</div>`;
       } else {
         grid.innerHTML = list.map(it => {
           const isEq = eq[it.slot] === it.id;
           return `
-            <div class="f-slot rar-${it.rarity} px-4 py-3.5 text-left flex flex-col justify-between ${isEq ? 'ring-2 ring-emerald-500 rounded-xl' : ''}">
+            <div class="f-card-item rar-${it.rarity} p-3 text-left flex flex-col justify-between ${isEq ? 'ring-2 ring-emerald-600' : ''}">
               <div class="flex items-center justify-between gap-1 text-[10px]">
                 <span class="font-black text-amber-900 whitespace-nowrap">T${it.tier} · ${it.rarLabel}</span>
-                ${isEq ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-black whitespace-nowrap">장착중</span>' : ''}
+                ${isEq ? '<span class="px-1.5 py-0.5 rounded-full f-badge-cleared text-[10px] font-black whitespace-nowrap">장착중</span>' : ''}
               </div>
-              <div class="h-14 flex items-center justify-center my-1.5">
-                <img src="${ITEM_IMGS[it.icon]}" alt="${it.name}" style="${itemImgStyle(it)}" class="max-h-14 max-w-full object-contain" />
+              <div class="h-14 flex items-center justify-center my-1.5 rounded-xl item-aura-${it.rarity}">
+                <img src="${ITEM_IMGS[it.icon]}" alt="${it.name}" style="${itemImgStyle(it)}" class="max-h-12 max-w-full object-contain drop-shadow" />
               </div>
               <div class="text-xs font-black text-amber-950 leading-snug line-clamp-2 min-h-[32px]">${it.name}</div>
               <button data-invact="${isEq ? 'unequip' : 'equip'}" data-id="${it.id}" class="inv-direct-btn mt-2 w-full py-1.5 ${isEq ? 'f-btn-crimson' : 'f-btn-sky'} text-[11px] font-black whitespace-nowrap">
-                ${isEq ? '✕ 장착 해제' : '⚔️ 바로 장착'}
+                ${isEq ? '장착 해제' : '바로 장착'}
               </button>
             </div>
           `;
@@ -1171,47 +1311,65 @@
       const classItems = COSMETICS.filter(c => c.heroClass === hc);
       const ownedCount = classItems.filter(c => ownedSet.has(c.id)).length;
 
-      document.getElementById('shopClassBanner').textContent = `${hMeta.badge} 전용 장비 100종 · 버튼 한 번으로 바로 구매!`;
+      document.getElementById('shopClassBanner').textContent = `${hMeta.name} 전용 수집 장비 100종 · 안전한 구매 확인 지원`;
       document.getElementById('shopCollectionPill').textContent = `수집률 ${ownedCount} / ${classItems.length}종`;
       if (dialogueMsg) {
         document.getElementById('shopDialogue').textContent = dialogueMsg;
       }
 
       document.querySelectorAll('#shopSlotFilters .sf-btn').forEach(b => {
-        const on = b.dataset.sfilter === shopSlotFilter;
+        const sl = b.dataset.sfilter;
+        const cnt = sl === 'all' ? classItems.length : classItems.filter(c => c.slot === sl).length;
+        b.textContent = `${SLOT_LABELS[sl]}(${cnt})`;
+        const on = sl === shopSlotFilter;
         b.className = on
-          ? 'sf-btn py-1.5 px-2 fantasy-btn-gold text-[11px] font-black whitespace-nowrap'
-          : 'sf-btn py-1.5 px-2 f-btn-wood text-[11px] font-black whitespace-nowrap';
+          ? 'sf-btn py-1.5 px-1.5 fantasy-btn-gold text-[11px] font-black whitespace-nowrap'
+          : 'sf-btn py-1.5 px-1.5 f-btn-wood text-[11px] font-black whitespace-nowrap opacity-85';
       });
-      const allShopBtn = document.querySelector('#shopSlotFilters .sf-btn[data-sfilter="all"]');
-      if (allShopBtn) allShopBtn.textContent = `전체(${classItems.length})`;
 
-      let list = classItems;
+      const uBtn = document.getElementById('shopToggleUnowned');
+      if (uBtn) uBtn.className = shopOnlyUnowned ? 'px-2.5 py-1 rounded-lg fantasy-btn-gold text-[11px] font-black' : 'px-2.5 py-1 rounded-lg f-btn-wood text-[11px] font-black opacity-85';
+      const aBtn = document.getElementById('shopToggleAfford');
+      if (aBtn) aBtn.className = shopOnlyAfford ? 'px-2.5 py-1 rounded-lg fantasy-btn-gold text-[11px] font-black' : 'px-2.5 py-1 rounded-lg f-btn-wood text-[11px] font-black opacity-85';
+
+      let list = classItems.slice();
       if (shopSlotFilter !== 'all') list = list.filter(c => c.slot === shopSlotFilter);
+      if (shopOnlyUnowned) list = list.filter(c => !ownedSet.has(c.id));
+      if (shopOnlyAfford) list = list.filter(c => !ownedSet.has(c.id) && currentUser.gold >= c.price);
+
+      if (shopSortBy === 'tier_desc') list.sort((a, b) => b.tier - a.tier || b.price - a.price);
+      else if (shopSortBy === 'price_asc') list.sort((a, b) => a.price - b.price || a.tier - b.tier);
+      else if (shopSortBy === 'price_desc') list.sort((a, b) => b.price - a.price || b.tier - a.tier);
+      else list.sort((a, b) => a.tier - b.tier || a.price - b.price);
 
       const grid = document.getElementById('shopGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 px-4 f-subbox text-xs font-extrabold text-amber-900">조건에 맞는 장비가 없습니다. 필터를 해제해 보세요!</div>`;
+        return;
+      }
+
       grid.innerHTML = list.map(it => {
         const isOwned = ownedSet.has(it.id);
         const isEq = eq[it.slot] === it.id;
         const canAfford = currentUser.gold >= it.price;
         let btnHtml = '';
         if (isEq) {
-          btnHtml = `<button data-shopact="noop" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 f-gold-banner text-[11px] font-black whitespace-nowrap">✓ 장착 중</button>`;
+          btnHtml = `<button data-shopact="noop" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 f-badge-cleared rounded-xl text-[11px] font-black whitespace-nowrap">✓ 장착 중</button>`;
         } else if (isOwned) {
-          btnHtml = `<button data-shopact="equip" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 f-btn-sky text-[11px] font-black whitespace-nowrap">⚔️ 바로 장착</button>`;
+          btnHtml = `<button data-shopact="equip" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 f-btn-sky text-[11px] font-black whitespace-nowrap">바로 장착</button>`;
         } else if (canAfford) {
-          btnHtml = `<button data-shopact="buy" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 fantasy-btn-gold text-[11px] font-black whitespace-nowrap">🪙 ${it.price.toLocaleString()}G 구매</button>`;
+          btnHtml = `<button data-shopact="buy" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 fantasy-btn-gold text-[11px] font-black whitespace-nowrap">${it.price.toLocaleString()}G 구매</button>`;
         } else {
-          btnHtml = `<button data-shopact="short" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 f-btn-wood text-[11px] font-black whitespace-nowrap opacity-85">🔒 ${it.price.toLocaleString()}G</button>`;
+          btnHtml = `<button data-shopact="short" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 f-btn-wood text-[11px] font-black whitespace-nowrap opacity-80">${it.price.toLocaleString()}G</button>`;
         }
         return `
-          <div class="f-slot rar-${it.rarity} px-4 py-3.5 text-left flex flex-col justify-between ${isEq ? 'ring-2 ring-emerald-500 rounded-xl' : ''}">
+          <div class="f-card-item rar-${it.rarity} p-3 text-left flex flex-col justify-between ${isEq ? 'ring-2 ring-emerald-600' : ''}">
             <div class="flex items-center justify-between gap-1 text-[10px]">
               <span class="font-black text-amber-900 whitespace-nowrap">T${it.tier} · ${it.rarLabel}</span>
-              ${isOwned ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-black whitespace-nowrap">보유</span>' : ''}
+              ${isOwned ? '<span class="px-1.5 py-0.5 rounded-full f-badge-parch text-[10px] font-black whitespace-nowrap">보유</span>' : ''}
             </div>
-            <div class="h-14 flex items-center justify-center my-1.5">
-              <img src="${ITEM_IMGS[it.icon]}" alt="${it.name}" style="${itemImgStyle(it)}" class="max-h-14 max-w-full object-contain" />
+            <div class="h-14 flex items-center justify-center my-1.5 rounded-xl item-aura-${it.rarity}">
+              <img src="${ITEM_IMGS[it.icon]}" alt="${it.name}" style="${itemImgStyle(it)}" class="max-h-12 max-w-full object-contain drop-shadow" />
             </div>
             <div class="text-xs font-black text-amber-950 leading-snug line-clamp-2 min-h-[32px]">${it.name}</div>
             ${btnHtml}
@@ -1513,7 +1671,7 @@
           { text: `${distractors[2][0]} + ${distractors[3][0]}`, ok: false }
         ]);
         const k1 = w1[1].split('/')[0].trim(), k2 = w2[1].split('/')[0].trim();
-        b.currentQ = { prompt: `[${k1}]  +  [${k2}]`, speak: `${w1[0]}, ${w2[0]}`, opts, word: w1[0] };
+        b.currentQ = { prompt: `${k1} + ${k2}`, promptParts: [k1, k2], speak: `${w1[0]}, ${w2[0]}`, opts, word: w1[0] };
         b.maxTimer = b.st.time + 5;
       } else {
         const w = pick();
@@ -1528,10 +1686,15 @@
       b.timer = b.maxTimer;
 
       document.getElementById('battleBanner').classList.add('hidden');
-      document.getElementById('enemyTypeBadge').textContent = b.isBoss ? `👑 보스전 (${b.bossMaxHp}문제 정답으로 격파)` : b.isDouble ? '⚔️ 더블 몬스터 (2단어 정답 시 필살기 발동 · +5초 보너스)' : b.hasPotion ? (b.hp >= b.maxHp ? '❤️ 루비 물약 수호 몬스터 (풀피 보너스 +50G!)' : '❤️ 루비 물약 수호 몬스터 (+1 HP 회복)') : '👾 일반 몬스터';
-      document.getElementById('questionPrompt').textContent = b.currentQ.prompt;
+      document.getElementById('enemyTypeBadge').textContent = b.isBoss ? `보스전 (${b.bossMaxHp}회 공격으로 격파 · 필살기 2데미지)` : b.isDouble ? '더블 몬스터 · 정답 시 필살기 자동 발동 (+5초)' : b.hasPotion ? (b.hp >= b.maxHp ? '루비 물약 몬스터 · 풀피 보너스 +50G' : '루비 물약 몬스터 · 정답 시 +1 HP 회복') : '일반 몬스터';
+      const qpEl = document.getElementById('questionPrompt');
+      if (b.currentQ.promptParts) {
+        qpEl.innerHTML = `<span class="px-3 py-0.5 rounded-xl f-badge-parch">${b.currentQ.promptParts[0]}</span><span class="text-amber-700 font-black">+</span><span class="px-3 py-0.5 rounded-xl f-badge-parch">${b.currentQ.promptParts[1]}</span>`;
+      } else {
+        qpEl.textContent = b.currentQ.prompt;
+      }
       document.getElementById('choicesGrid').innerHTML = b.currentQ.opts.map((o, idx) => `
-        <button data-idx="${idx}" class="choice-btn py-3.5 px-4 rounded-xl f-btn-sky text-sm sm:text-base font-black transition">${o.text}</button>
+        <button data-idx="${idx}" class="choice-btn min-h-[56px] py-2.5 px-3 rounded-xl f-btn-sky text-xs sm:text-base font-black leading-tight flex items-center justify-center text-center transition">${o.text}</button>
       `).join('');
     }
 
@@ -1541,10 +1704,10 @@
       document.getElementById('ultBarFill').style.width = `${(b.ult / 2) * 100}%`;
       const ub = document.getElementById('ultBtn');
       ub.disabled = b.ult < 2 || b.phase !== 'fight';
-      ub.textContent = b.ult >= 2 ? '🔥 필살기 발동!' : `정답 ${b.ult}/2`;
+      ub.textContent = b.ult >= 2 ? '⚡ 즉시 발동!' : `정답 ${b.ult}/2`;
       ub.className = b.ult >= 2
-        ? 'px-3.5 py-1 rounded-xl fantasy-btn-gold text-[11px] font-black whitespace-nowrap shrink-0 animate-pulse'
-        : 'px-3 py-1 f-btn-wood text-[11px] font-black whitespace-nowrap shrink-0 opacity-85';
+        ? 'px-2.5 sm:px-3 py-1 rounded-xl fantasy-btn-gold text-[10px] sm:text-[11px] font-black whitespace-nowrap shrink-0 animate-pulse'
+        : 'px-2 sm:px-3 py-1 f-btn-wood text-[10px] sm:text-[11px] font-black whitespace-nowrap shrink-0 opacity-85';
       if (b.isBoss) {
         const rem = Math.max(0, b.bossHp);
         const lost = Math.max(0, b.bossMaxHp - rem);
@@ -1883,12 +2046,25 @@
           b.heroX = b.baseHeroX || 215;
         }
 
-        // Draw scrolling biome background
+        // Draw seamless mirrored scrolling biome background (Zero vertical seam!)
         const bg = IMGS.bg[b.st.bg];
         if (bg && bg.complete && bg.naturalWidth) {
-          const ox = -((b.scrollX * 0.6) % W);
-          gCtx.drawImage(bg, ox, 0, W, H);
-          gCtx.drawImage(bg, ox + W, 0, W, H);
+          const period = W * 2;
+          const shift = ((b.scrollX * 0.6) % period + period) % period;
+          const drawTile = (dx, mirror) => {
+            gCtx.save();
+            if (mirror) {
+              gCtx.translate(dx + W, 0);
+              gCtx.scale(-1, 1);
+              gCtx.drawImage(bg, 0, 0, W, H);
+            } else {
+              gCtx.drawImage(bg, dx, 0, W, H);
+            }
+            gCtx.restore();
+          };
+          drawTile(-shift, false);
+          drawTile(W - shift, true);
+          drawTile(2 * W - shift, false);
         } else {
           gCtx.fillStyle = '#0f172a';
           gCtx.fillRect(0, 0, W, H);
@@ -2113,14 +2289,23 @@
         const profile = createDefaultProfile(uid, 'local', nick || uid, pwHash);
         db[uid] = profile;
         saveUsersDB(db);
-        syncUserToCloud('register', { user_id: uid, display_name: profile.display_name, password_hash: pwHash, hero_class: profile.hero_class, gold: profile.gold, unlocked_level: profile.unlocked_level, cleared_levels: profile.cleared_levels, owned_items: profile.owned_items, equipped: profile.equipped, equipped_by_class: profile.equipped_by_class });
+        const regRes = await syncUserToCloud('register', { user_id: uid, display_name: profile.display_name, password_hash: pwHash, hero_class: profile.hero_class, gold: profile.gold, unlocked_level: profile.unlocked_level, cleared_levels: profile.cleared_levels, owned_items: profile.owned_items, equipped: profile.equipped, equipped_by_class: profile.equipped_by_class });
+        if (regRes && regRes.ok && regRes.user) {
+          const merged = { ...profile, ...regRes.user, password_hash: pwHash };
+          db[uid] = merged; saveUsersDB(db);
+          return finishLogin(merged, true);
+        } else if (regRes && regRes.ok === false && regRes.error) {
+          return showAuthErr(regRes.error);
+        }
         finishLogin(profile, true);
       } else {
         const cloudRes = await syncUserToCloud('login', { user_id: uid, password_hash: pwHash });
         if (cloudRes && cloudRes.ok && cloudRes.user) {
-          db[uid] = cloudRes.user;
+          db[uid] = { ...cloudRes.user, password_hash: pwHash };
           saveUsersDB(db);
-          return finishLogin(cloudRes.user);
+          return finishLogin(db[uid]);
+        } else if (cloudRes && cloudRes.ok === false && cloudRes.error) {
+          return showAuthErr(cloudRes.error);
         }
         const localUser = db[uid];
         if (!localUser) return showAuthErr('등록되지 않은 아이디입니다. 회원가입을 먼저 진행해 주세요.');
@@ -2137,7 +2322,13 @@
     });
     document.getElementById('confirmGoogleEmailBtn').addEventListener('click', async () => {
       const email = document.getElementById('googleEmailInput').value.trim().toLowerCase();
-      if (!email || !email.includes('@')) return;
+      const errEl = document.getElementById('googleModalErr');
+      if (!email || !email.includes('@')) {
+        errEl.textContent = '올바른 이메일 주소를 입력해 주세요.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
       const uid = 'google_' + email;
       const name = email.split('@')[0];
       const db = getUsersDB();
@@ -2146,6 +2337,10 @@
         db[uid] = cloudRes.user;
         saveUsersDB(db);
         return finishLogin(cloudRes.user);
+      } else if (cloudRes && cloudRes.ok === false && cloudRes.error) {
+        errEl.textContent = cloudRes.error;
+        errEl.classList.remove('hidden');
+        return;
       }
       let isNewGoogle = false;
       if (!db[uid]) {
@@ -2156,6 +2351,19 @@
       finishLogin(db[uid], isNewGoogle);
     });
 
+    // Instant Guest Play (Zero Auth Wall!)
+    document.getElementById('guestPlayBtn').addEventListener('click', () => {
+      const uid = 'guest_adventurer';
+      const db = getUsersDB();
+      let isNew = false;
+      if (!db[uid]) {
+        db[uid] = createDefaultProfile(uid, 'guest', '게스트 모험가', '');
+        saveUsersDB(db);
+        isNew = true;
+      }
+      finishLogin(db[uid], isNew);
+    });
+
     document.getElementById('savedAccountsList').addEventListener('click', (e) => {
       const b = e.target.closest('.quick-acc');
       if (!b) return;
@@ -2164,7 +2372,7 @@
       if (u) finishLogin(u);
     });
 
-    document.getElementById('logoutBtn').addEventListener('click', () => {
+    document.getElementById('logoutBtn').addEventListener('click', () => { const ap = document.getElementById('accountMenuPopover'); if (ap) ap.classList.add('hidden');
       saveCurrentUser();
       currentUser = null;
       battle = null;
@@ -2223,8 +2431,9 @@
 
     document.getElementById('bgmToggleBtn').addEventListener('click', () => {
       bgmEnabled = !bgmEnabled;
-      const btn = document.getElementById('bgmToggleBtn');
-      btn.textContent = bgmEnabled ? '🎵 BGM ON' : '🔇 BGM OFF';
+      const lbl = document.getElementById('bgmToggleLabel');
+      if (lbl) lbl.textContent = bgmEnabled ? 'BGM' : 'OFF';
+      document.getElementById('bgmToggleBtn').classList.toggle('opacity-60', !bgmEnabled);
       if (bgmEnabled && battle) startStageBGM(battle.st.lv);
       else stopStageBGM();
     });
@@ -2301,21 +2510,23 @@
     const openInventory = () => {
       document.getElementById('shopModal').classList.add('hidden');
       document.getElementById('diabloModal').classList.remove('hidden');
+      setActiveNavTab('inv');
       renderDiabloModal();
     };
     const openShop = () => {
       document.getElementById('diabloModal').classList.add('hidden');
       document.getElementById('shopModal').classList.remove('hidden');
+      setActiveNavTab('shop');
       const hm = HERO_META[getActiveHeroClass()];
-      renderShopModal(`"어서 오세요, 모험가님! ${hm.badge} 전용 명품 장비를 둘러보고 버튼 한 번으로 바로 구매해 보세요!"`);
+      renderShopModal(`"어서 오세요, 모험가님! ${hm.name} 전용 장비를 둘러보시고, 마음에 드는 장비를 안전하게 구매해 보세요."`);
     };
 
     document.getElementById('openDiabloInvBtn').addEventListener('click', openInventory);
     document.getElementById('openShopModalBtn').addEventListener('click', openShop);
     document.getElementById('goToShopFromInvBtn').addEventListener('click', openShop);
     document.getElementById('goToInvFromShopBtn').addEventListener('click', openInventory);
-    document.getElementById('closeDiabloBtn').addEventListener('click', () => document.getElementById('diabloModal').classList.add('hidden'));
-    document.getElementById('closeShopBtn').addEventListener('click', () => document.getElementById('shopModal').classList.add('hidden'));
+    document.getElementById('closeDiabloBtn').addEventListener('click', () => { document.getElementById('diabloModal').classList.add('hidden'); setActiveNavTab(document.getElementById('viewHeroSelect').classList.contains('hidden') ? 'map' : 'hero'); });
+    document.getElementById('closeShopBtn').addEventListener('click', () => { document.getElementById('shopModal').classList.add('hidden'); setActiveNavTab(document.getElementById('viewHeroSelect').classList.contains('hidden') ? 'map' : 'hero'); });
 
     // Inventory filters & 1-Tap Direct Equip / Unequip
     document.getElementById('invSlotFilters').addEventListener('click', (e) => {
@@ -2364,6 +2575,61 @@
       shopSlotFilter = b.dataset.sfilter;
       renderShopModal();
     });
+    document.getElementById('shopToggleUnowned').addEventListener('click', () => {
+      shopOnlyUnowned = !shopOnlyUnowned;
+      renderShopModal();
+    });
+    document.getElementById('shopToggleAfford').addEventListener('click', () => {
+      shopOnlyAfford = !shopOnlyAfford;
+      renderShopModal();
+    });
+    document.getElementById('shopSortSelect').addEventListener('change', (e) => {
+      shopSortBy = e.target.value;
+      renderShopModal();
+    });
+
+    function openBuyConfirmModal(it) {
+      pendingBuyItemId = it.id;
+      const img = document.getElementById('buyConfirmImg');
+      img.src = ITEM_IMGS[it.icon] || '';
+      img.style.filter = it.hue ? `hue-rotate(${it.hue}deg) saturate(1.18)` : '';
+      document.getElementById('buyConfirmAura').className = `w-20 h-20 rounded-xl flex items-center justify-center item-aura-${it.rarity}`;
+      document.getElementById('buyConfirmTier').textContent = `T${it.tier} · ${it.rarLabel}`;
+      document.getElementById('buyConfirmName').textContent = it.name;
+      document.getElementById('buyConfirmPrice').textContent = `가격: ${it.price.toLocaleString()}G`;
+      const afterGold = Math.max(0, currentUser.gold - it.price);
+      document.getElementById('buyConfirmAfter').textContent = `보유 골드: ${currentUser.gold.toLocaleString()}G → 구매 후 ${afterGold.toLocaleString()}G`;
+      document.getElementById('buyConfirmModal').classList.remove('hidden');
+    }
+
+    document.getElementById('buyCancelBtn').addEventListener('click', () => {
+      pendingBuyItemId = null;
+      document.getElementById('buyConfirmModal').classList.add('hidden');
+    });
+
+    document.getElementById('buyConfirmOkBtn').addEventListener('click', () => {
+      if (!pendingBuyItemId || !currentUser) return;
+      const id = pendingBuyItemId;
+      pendingBuyItemId = null;
+      document.getElementById('buyConfirmModal').classList.add('hidden');
+      const it = COSMETICS.find(c => c.id === id);
+      if (!it) return;
+      if (currentUser.gold < it.price) {
+        const need = (it.price - currentUser.gold).toLocaleString();
+        renderShopModal(`"아쉽지만 ${need}G가 더 필요해요! 스테이지를 정복해 골드를 모아오세요."`);
+        playTone(220, 0.12, 'square');
+        return;
+      }
+      const eq = getClassEquipped(getActiveHeroClass());
+      currentUser.gold -= it.price;
+      if (!currentUser.owned_items.includes(id)) currentUser.owned_items.push(id);
+      eq[it.slot] = id;
+      saveCurrentUser('shop_buy:' + id);
+      playTone(784, 0.14, 'triangle');
+      setTimeout(() => playTone(1046, 0.18, 'triangle'), 90);
+      renderShopModal(`"훌륭한 선택입니다! ${it.name}${josa(it.name, '을', '를')} 구매하고 바로 장착해 드렸어요!"`);
+    });
+
     document.getElementById('shopGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('.shop-direct-btn');
       if (!btn || !currentUser) return;
@@ -2376,89 +2642,55 @@
       if (act === 'buy') {
         if (currentUser.gold < it.price) {
           const need = (it.price - currentUser.gold).toLocaleString();
-          renderShopModal(`"아쉽지만 ${need}G가 더 필요해요! 스테이지를 정복해 골드를 모아오세요!"`);
+          renderShopModal(`"아쉽지만 ${need}G가 더 필요해요! 스테이지를 정복해 골드를 모아오세요."`);
           playTone(220, 0.12, 'square');
           return;
         }
-        currentUser.gold -= it.price;
-        if (!currentUser.owned_items.includes(id)) currentUser.owned_items.push(id);
-        eq[it.slot] = id; // Auto-equip immediately on purchase for instant gratification!
-        saveCurrentUser('shop_buy:' + id);
-        playTone(784, 0.14, 'triangle');
-        setTimeout(() => playTone(1046, 0.18, 'triangle'), 90);
-        renderShopModal(`"훌륭한 선택입니다! [${it.name}]을(를) 구매하고 바로 장착해 드렸어요!"`);
+        openBuyConfirmModal(it);
       } else if (act === 'equip') {
         eq[it.slot] = id;
         saveCurrentUser();
         playTone(620, 0.1, 'triangle');
-        renderShopModal(`"[${it.name}]을(를) 멋지게 장착하셨네요! 인벤토리에서 착용 모습을 확인해 보세요!"`);
+        renderShopModal(`"${it.name}${josa(it.name, '을', '를')} 멋지게 장착하셨네요! 인벤토리에서 확인해 보세요."`);
       } else if (act === 'short') {
         const need = (it.price - currentUser.gold).toLocaleString();
         playTone(220, 0.12, 'square');
-        renderShopModal(`"[${it.name}]은(는) ${it.price.toLocaleString()}G예요! ${need}G만 더 모으면 살 수 있어요!"`);
+        renderShopModal(`"${it.name}${josa(it.name, '은', '는')} ${it.price.toLocaleString()}G예요! ${need}G만 더 모으면 살 수 있어요."`);
       }
     });
 
-    // Settings Modal
-    document.getElementById('openSettingsBtn').addEventListener('click', () => {
-      const cfg = getCfg();
-      document.getElementById('gasUrlInput').value = cfg.gasUrl || DEFAULT_GAS_URL || '';
-      document.getElementById('gClientIdInput').value = cfg.gClientId || '';
-      document.getElementById('gasTestStatus').textContent = '';
-      updateCloudStatusUI();
-      document.getElementById('settingsModal').classList.remove('hidden');
-    });
-    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
-      document.getElementById('settingsModal').classList.add('hidden');
-    });
-    document.getElementById('testGasBtn').addEventListener('click', async () => {
-      const url = document.getElementById('gasUrlInput').value.trim();
-      const st = document.getElementById('gasTestStatus');
-      if (!url) { st.textContent = 'URL을 먼저 입력해 주세요.'; return; }
-      st.textContent = '연결 확인 중...';
-      saveCfg({ gasUrl: url, gClientId: document.getElementById('gClientIdInput').value.trim() });
-      const res = await syncUserToCloud('ping', {});
-      st.textContent = (res && res.ok) ? '✅ 백엔드 연결 성공! (' + (res.version || 'v3.1') + ')' : '❌ 연결 실패 (웹 앱 액세스 권한: 모든 사용자 확인)';
-    });
-    document.getElementById('pullCloudBtn').addEventListener('click', async () => {
-      const url = document.getElementById('gasUrlInput').value.trim();
-      const st = document.getElementById('gasTestStatus');
-      if (!url) { st.textContent = 'URL을 먼저 입력해 주세요.'; return; }
-      if (!currentUser) { st.textContent = '먼저 로그인한 뒤 불러오기를 눌러 주세요.'; return; }
-      saveCfg({ gasUrl: url, gClientId: document.getElementById('gClientIdInput').value.trim() });
-      st.textContent = '구글 시트 DB에서 최신 데이터 불러오는 중...';
-      const res = await pullUserFromCloud(currentUser.user_id);
-      if (res && res.ok && res.user) {
-        st.textContent = `✅ DB 반영 완료! (금화 ${res.user.gold.toLocaleString()}G · Lv.${res.user.unlocked_level})`;
-      } else if (res && res.pushed) {
-        st.textContent = '✅ 시트에 신규 계정을 등록했습니다!';
-      } else {
-        st.textContent = '❌ 불러오기 실패 (URL 및 Code.gs v3.1 새 배포 확인)';
-      }
-    });
-    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
-      const url = document.getElementById('gasUrlInput').value.trim();
-      const st = document.getElementById('gasTestStatus');
-      saveCfg({
-        gasUrl: url,
-        gClientId: document.getElementById('gClientIdInput').value.trim()
+    // Account Popover Menu (Houses DB Refresh, App Install & Logout cleanly without header clutter!)
+    const accMenuBtn = document.getElementById('accountMenuBtn');
+    const accPopover = document.getElementById('accountMenuPopover');
+    if (accMenuBtn && accPopover) {
+      accMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        accPopover.classList.toggle('hidden');
       });
-      updateCloudStatusUI();
-      if (currentUser && url) {
-        st.textContent = '구글 시트 DB에 저장 중...';
-        const res = await saveCurrentUser('settings_sync');
-        if (res && res.ok) {
-          st.textContent = '✅ 구글 시트 저장 완료!';
-          setTimeout(() => document.getElementById('settingsModal').classList.add('hidden'), 600);
-          return;
-        } else {
-          st.textContent = '❌ 저장 실패 (웹 앱 배포 권한: 모든 사용자 확인)';
-          return;
+      document.addEventListener('click', (e) => {
+        if (!accPopover.contains(e.target) && e.target !== accMenuBtn) {
+          accPopover.classList.add('hidden');
         }
-      }
-      document.getElementById('settingsModal').classList.add('hidden');
-    });
+      });
+    }
+    const pullQuickBtn = document.getElementById('pullCloudQuickBtn');
+    if (pullQuickBtn) {
+      pullQuickBtn.addEventListener('click', async () => {
+        if (accPopover) accPopover.classList.add('hidden');
+        if (!currentUser) return;
+        await pullUserFromCloud(currentUser.user_id);
+        playTone(720, 0.08, 'sine');
+      });
+    }
 
+    // Lobby Quick-Launch Current Stage Button
+    const contStBtn = document.getElementById('continueStageBtn');
+    if (contStBtn) {
+      contStBtn.addEventListener('click', () => {
+        const lv = Number(contStBtn.dataset.startlv || (currentUser && currentUser.unlocked_level) || 1);
+        startBattle(lv);
+      });
+    }
 
     // ==================== PWA INSTALL & URL ?api= AUTO-CONFIG ====================
     let deferredInstallPrompt = null;

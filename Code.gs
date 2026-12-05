@@ -1,40 +1,36 @@
 /**
  * =========================================================================
- * 워즈 퀘스트 v20 — Google Sheets + Apps Script 통합 백엔드 (Code.gs v3.1)
+ * 워즈 퀘스트 v22 — Google Sheets + Apps Script 통합 백엔드 (Code.gs v4)
  * =========================================================================
- * [지원 기능]
- * 1. GET  : 초1~중3 9레벨 790 영단어 조회 (grade_1 ~ grade_9) / ?action=ping 테스트
+ * [보안 및 동기화 아키텍처]
+ * 1. GET  : 초1~중3 9레벨 영단어 조회 (학년별 중복 허용) / ?action=ping 연결 확인
  * 2. POST :
- *    - ping            : 백엔드 연결 테스트
- *    - register        : 신규 회원가입 (users 시트 자동 생성 및 기록 + play_logs 기록)
- *    - login           : ID/비밀번호 로그인 (SHA-256 해시 검증)
- *    - google_login    : Google 계정 로그인 / 자동 신규 가입
- *    - get_user        : 구글 시트 users 탭에서 최신 사용자 데이터 불러오기 (관리자 DB 수정 즉시 반영!)
- *    - save_user_state : 캐릭터 선택(hero_class), 클리어 현황(unlocked_level, cleared_levels),
- *                        보유 금화(gold), 인벤토리·장착 장비(owned_items, equipped_by_class) 실시간 저장
+ *    - ping            : 백엔드 상태 확인
+ *    - register        : 신규 회원가입 (SHA-256 해시 + 세션 토큰 발급)
+ *    - login           : 일반(local) 계정 전용 로그인 (Google 계정 비밀번호 우회 차단)
+ *    - google_login    : Google 계정 로그인 (기존 local 계정 탈취 차단 + ID 토큰 검증 지원)
+ *    - get_user        : 구글 시트 users 탭 최신 데이터 조회 (관리자 수정 즉시 반영)
+ *    - save_user_state : 세션 토큰 검증 + updated_at 낙관적 잠금(관리자 DB 수정 보호)
  *
  * [배포 방법]
- * 1. '초등 영단어 횡스크롤 게임 DB' 구글 시트 -> [확장 프로그램] -> [Apps Script]
- * 2. 기존 코드를 모두 지우고 이 코드 전체를 붙여넣은 뒤 저장(Ctrl+S)
- * 3. [배포] -> [새 배포] (또는 [배포 관리] -> 연필 아이콘 -> 버전: 새 버전)
- *    - 유형: 웹 앱 / 실행 주체: 나 / 액세스 권한: 모든 사용자 -> [배포]
- * 4. 발급된 웹 앱 URL(https://script.google.com/macros/s/.../exec)을
- *    워즈 퀘스트 게임 우측 상단 ⚙ 설정(또는 index.html의 DEFAULT_GAS_URL)에 입력!
+ * 1. '초등 영단어 횡스크롤 게임 DB' -> [확장 프로그램] -> [Apps Script]
+ * 2. 기존 코드를 모두 지우고 이 코드 전체 붙여넣기 -> 저장(Ctrl+S)
+ * 3. [배포] -> [배포 관리] -> 연필 아이콘 -> 버전: [새 버전] -> [배포]
+ *    (실행 주체: 나 / 액세스 권한: 모든 사용자)
  * =========================================================================
  */
 
 const GRADE_SHEETS = ['grade_1', 'grade_2', 'grade_3', 'grade_4', 'grade_5', 'grade_6', 'grade_7', 'grade_8', 'grade_9'];
-const SHEET_PROGRESS = 'progress';
 const SHEET_USERS = 'users';
 const SHEET_LOGS = 'play_logs';
 
 const WORD_HEADERS = ['id', 'grade', 'word', 'meaning', 'category'];
-const PROGRESS_HEADERS = ['player', 'unlockedGrade', 'clearedGrades', 'totalCleared', 'bestCombo', 'heroClass', 'updatedAt'];
 const USER_HEADERS = [
   'user_id', 'auth_provider', 'display_name', 'password_hash', 'email',
   'hero_class', 'needs_hero_select', 'gold', 'unlocked_level',
   'cleared_levels_json', 'owned_items_json', 'equipped_json',
-  'equipped_by_class_json', 'wrong_words_json', 'created_at', 'updated_at'
+  'equipped_by_class_json', 'wrong_words_json', 'created_at', 'updated_at',
+  'session_token'
 ];
 const LOG_HEADERS = ['timestamp', 'user_id', 'display_name', 'event', 'hero_class', 'unlocked_level', 'cleared_levels', 'gold'];
 
@@ -44,8 +40,22 @@ function getOrCreateSheet_(ss, name, headers) {
     sh = ss.insertSheet(name);
     sh.getRange(1, 1, 1, headers.length).setValues([headers]);
     sh.setFrozenRows(1);
+  } else if (sh.getLastColumn() < headers.length) {
+    // Auto-migrate legacy v3 users sheet to include session_token column
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]);
   }
   return sh;
+}
+
+function findUserRow_(sh, uid) {
+  const lastRow = sh.getLastRow();
+  if (lastRow < 2) return -1;
+  const finder = sh.getRange(2, 1, lastRow - 1, 1)
+    .createTextFinder(uid)
+    .matchEntireCell(true)
+    .matchCase(false);
+  const cell = finder.findNext();
+  return cell ? cell.getRow() : -1;
 }
 
 function appendLog_(ss, uid, displayName, eventName, heroClass, unlockedLv, clearedArr, gold) {
@@ -64,7 +74,7 @@ function appendLog_(ss, uid, displayName, eventName, heroClass, unlockedLv, clea
 
 function readGradeWords_(ss) {
   const allWords = [];
-  const seen = {};
+  const seenPerGrade = {};
   GRADE_SHEETS.forEach((sheetName, idx) => {
     const gradeNum = idx + 1;
     const sheet = ss.getSheetByName(sheetName);
@@ -76,9 +86,10 @@ function readGradeWords_(ss) {
       const word = String(row[2] || '').trim();
       const meaning = String(row[3] || '').trim();
       if (!word || !meaning) return;
-      const key = word.toLowerCase();
-      if (seen[key]) return;
-      seen[key] = true;
+      // Deduplicate only within the same grade so higher grades keep distinct meanings
+      const key = gradeNum + ':' + word.toLowerCase();
+      if (seenPerGrade[key]) return;
+      seenPerGrade[key] = true;
       allWords.push({
         id: String(row[0] || ('g' + gradeNum + '_' + (rIdx + 1))),
         grade: Number(row[1]) || gradeNum,
@@ -100,47 +111,63 @@ function safeParse_(str, fallback) {
   }
 }
 
-function rowToUser_(r) {
+function sanitizeGold_(val, fallback) {
+  if (val === '' || val === null || val === undefined) return fallback;
+  const n = Number(val);
+  if (isNaN(n) || !isFinite(n)) return fallback;
+  return Math.max(0, Math.floor(n));
+}
+
+function verifyGoogleIdToken_(idToken, expectedEmail) {
+  if (!idToken) return true; // Optional when running without OAuth client
+  try {
+    const resp = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken), { muteHttpExceptions: true });
+    if (resp.getResponseCode() !== 200) return false;
+    const info = JSON.parse(resp.getContentText());
+    return !!(info.email && String(info.email).toLowerCase() === String(expectedEmail || '').toLowerCase());
+  } catch (e) {
+    return false;
+  }
+}
+
+function rowToUser_(r, includeToken) {
   const hc = String(r[5] || 'archer');
   const defaultEqByClass = {
     knight: { weapon: 'knight_weapon_01', armor: null, helm: null, cape: null, pet: null },
     archer: { weapon: 'archer_weapon_01', armor: null, helm: null, cape: null, pet: null },
     mage:   { weapon: 'mage_weapon_01',   armor: null, helm: null, cape: null, pet: null }
   };
-  const goldVal = (r[7] !== '' && r[7] !== null && r[7] !== undefined && !isNaN(Number(r[7]))) ? Number(r[7]) : 250;
-  return {
+  const defEq = defaultEqByClass[hc] || defaultEqByClass.archer;
+  const parsedEq = safeParse_(r[11], defEq);
+  const u = {
     user_id: String(r[0] || ''),
     auth_provider: String(r[1] || 'local'),
     display_name: String(r[2] || r[0] || ''),
     email: String(r[4] || ''),
     hero_class: hc,
     needs_hero_select: String(r[6]).toLowerCase() === 'true',
-    gold: goldVal,
+    gold: sanitizeGold_(r[7], 250),
     unlocked_level: Math.max(1, Math.min(9, Number(r[8] || 1))),
     cleared_levels: safeParse_(r[9], []),
     owned_items: safeParse_(r[10], ['knight_weapon_01', 'archer_weapon_01', 'mage_weapon_01']),
-    equipped: safeParse_(r[11], defaultEqByClass[hc] || defaultEqByClass.archer),
+    equipped: (parsedEq && Object.keys(parsedEq).length) ? parsedEq : defEq,
     equipped_by_class: safeParse_(r[12], defaultEqByClass),
     wrong_words: safeParse_(r[13], []),
     created_at: String(r[14] || ''),
     updated_at: String(r[15] || '')
   };
+  if (includeToken && r[16]) u.session_token = String(r[16]);
+  return u;
 }
 
 function handleUserAuthAndSync_(ss, payload) {
   const sh = getOrCreateSheet_(ss, SHEET_USERS, USER_HEADERS);
-  const rows = sh.getDataRange().getValues();
   const action = String(payload.action || '');
   const uid = String(payload.user_id || '').trim().toLowerCase();
   if (!uid) return { ok: false, error: '아이디가 비어 있습니다.' };
 
-  let foundRow = -1;
-  for (let i = 1; i < rows.length; i++) {
-    if (String(rows[i][0]).trim().toLowerCase() === uid) {
-      foundRow = i + 1;
-      break;
-    }
-  }
+  const foundRow = findUserRow_(sh, uid);
+  const existingRow = foundRow > 0 ? sh.getRange(foundRow, 1, 1, USER_HEADERS.length).getValues()[0] : null;
 
   const now = new Date().toISOString();
   const defaultOwned = ['knight_weapon_01', 'archer_weapon_01', 'mage_weapon_01'];
@@ -151,108 +178,156 @@ function handleUserAuthAndSync_(ss, payload) {
   };
 
   if (action === 'get_user') {
-    if (foundRow < 0) return { ok: false, not_found: true, error: 'DB에 등록되지 않은 사용자입니다.' };
-    return { ok: true, user: rowToUser_(rows[foundRow - 1]) };
+    if (!existingRow) return { ok: false, not_found: true, error: 'DB에 등록되지 않은 사용자입니다.' };
+    // Ensure legacy rows receive a session token if requested with matching token or empty token
+    const sheetTok = String(existingRow[16] || '');
+    const reqTok = String(payload.session_token || '');
+    if (sheetTok && reqTok && sheetTok !== reqTok) {
+      return { ok: false, error: '세션이 만료되었습니다. 다시 로그인해 주세요.' };
+    }
+    return { ok: true, user: rowToUser_(existingRow, !sheetTok) };
   }
 
   if (action === 'register') {
-    if (foundRow > 0) return { ok: false, error: '이미 존재하는 아이디입니다.' };
+    if (existingRow) return { ok: false, error: '이미 존재하는 아이디입니다.' };
+    const pwHash = String(payload.password_hash || '').trim();
+    if (!pwHash) return { ok: false, error: '비밀번호가 필요합니다.' };
     const hc = String(payload.hero_class || 'archer');
-    const goldVal = (payload.gold !== undefined && payload.gold !== null && !isNaN(Number(payload.gold))) ? Number(payload.gold) : 250;
+    const defEq = defaultEqByClass[hc] || defaultEqByClass.archer;
+    const token = Utilities.getUuid();
     const newRow = [
       uid,
       'local',
       String(payload.display_name || uid),
-      String(payload.password_hash || ''),
+      pwHash,
       String(payload.email || ''),
       hc,
       'true',
-      goldVal,
-      Math.max(1, Number(payload.unlocked_level || 1)),
+      sanitizeGold_(payload.gold, 250),
+      Math.max(1, Math.min(9, Number(payload.unlocked_level || 1))),
       JSON.stringify(payload.cleared_levels || []),
       JSON.stringify(payload.owned_items || defaultOwned),
-      JSON.stringify(payload.equipped || defaultEqByClass[hc] || defaultEqByClass.archer),
+      JSON.stringify(payload.equipped || defEq),
       JSON.stringify(payload.equipped_by_class || defaultEqByClass),
       JSON.stringify(payload.wrong_words || []),
       now,
-      now
+      now,
+      token
     ];
     sh.appendRow(newRow);
     appendLog_(ss, uid, newRow[2], 'register', hc, 1, [], newRow[7]);
-    return { ok: true, user: rowToUser_(newRow) };
+    return { ok: true, user: rowToUser_(newRow, true) };
   }
 
   if (action === 'login') {
-    if (foundRow < 0) return { ok: false, error: '존재하지 않는 아이디입니다.' };
-    const r = rows[foundRow - 1];
-    if (String(r[1]) === 'local' && String(r[3]) !== String(payload.password_hash || '')) {
+    if (!existingRow) return { ok: false, error: '존재하지 않는 아이디입니다.' };
+    // P0 Security Fix: Block Google accounts from logging in via local password form!
+    if (String(existingRow[1]) !== 'local') {
+      return { ok: false, error: 'Google 계정으로 가입된 아이디입니다. Google 로그인을 이용해 주세요.' };
+    }
+    const storedHash = String(existingRow[3] || '');
+    const inputHash = String(payload.password_hash || '');
+    if (!storedHash || storedHash !== inputHash) {
       return { ok: false, error: '비밀번호가 일치하지 않습니다.' };
     }
-    return { ok: true, user: rowToUser_(r) };
+    const token = Utilities.getUuid();
+    sh.getRange(foundRow, 17).setValue(token);
+    existingRow[16] = token;
+    return { ok: true, user: rowToUser_(existingRow, true) };
   }
 
   if (action === 'google_login') {
-    if (foundRow < 0) {
+    const email = String(payload.email || '').trim().toLowerCase();
+    if (!email || email.indexOf('@') < 1) return { ok: false, error: '올바른 이메일이 필요합니다.' };
+    if (payload.id_token && !verifyGoogleIdToken_(payload.id_token, email)) {
+      return { ok: false, error: 'Google 인증 토큰 검증에 실패했습니다.' };
+    }
+    if (!existingRow) {
       const hc = String(payload.hero_class || 'archer');
+      const defEq = defaultEqByClass[hc] || defaultEqByClass.archer;
+      const token = Utilities.getUuid();
       const newRow = [
         uid,
         'google',
-        String(payload.display_name || payload.email || uid),
+        String(payload.display_name || email.split('@')[0] || uid),
         '',
-        String(payload.email || ''),
+        email,
         hc,
         'true',
         250,
         1,
         '[]',
         JSON.stringify(defaultOwned),
-        JSON.stringify(defaultEqByClass.archer),
+        JSON.stringify(defEq),
         JSON.stringify(defaultEqByClass),
         '[]',
         now,
-        now
+        now,
+        token
       ];
       sh.appendRow(newRow);
       appendLog_(ss, uid, newRow[2], 'google_register', hc, 1, [], 250);
-      return { ok: true, user: rowToUser_(newRow), is_new: true };
+      return { ok: true, user: rowToUser_(newRow, true), is_new: true };
     }
-    return { ok: true, user: rowToUser_(rows[foundRow - 1]), is_new: false };
+    // P0 Security Fix: Never allow google_login to hijack an existing local password account!
+    if (String(existingRow[1]) !== 'google') {
+      return { ok: false, error: '이미 일반 비밀번호 계정으로 등록된 아이디입니다.' };
+    }
+    const token = Utilities.getUuid();
+    sh.getRange(foundRow, 17).setValue(token);
+    existingRow[16] = token;
+    return { ok: true, user: rowToUser_(existingRow, true), is_new: false };
   }
 
   if (action === 'save_user_state') {
-    const hc = String(payload.hero_class || 'archer');
+    if (!existingRow) {
+      return { ok: false, error: '등록되지 않은 계정입니다. 먼저 로그인해 주세요.' };
+    }
+    // P0 Security Fix: Verify session_token (allow legacy rows with empty token to bind once)
+    const sheetTok = String(existingRow[16] || '');
+    const reqTok = String(payload.session_token || '');
+    if (sheetTok && sheetTok !== reqTok) {
+      return { ok: false, auth_error: true, error: '세션 인증에 실패했습니다. 다시 로그인해 주세요.' };
+    }
+
+    // P1 Admin-Edit Protection (Optimistic Locking):
+    // If the sheet's updated_at is newer than the client's last known updated_at,
+    // an admin edited the sheet directly -> return server state instead of overwriting!
+    const sheetUpdated = String(existingRow[15] || '');
+    const clientUpdated = String(payload.client_updated_at || '');
+    if (sheetUpdated && clientUpdated && sheetUpdated !== clientUpdated) {
+      const sTime = Date.parse(sheetUpdated);
+      const cTime = Date.parse(clientUpdated);
+      if (!isNaN(sTime) && !isNaN(cTime) && sTime > cTime + 1000) {
+        return { ok: true, conflict: true, user: rowToUser_(existingRow, false) };
+      }
+    }
+
+    const hc = String(payload.hero_class || existingRow[5] || 'archer');
+    const defEq = defaultEqByClass[hc] || defaultEqByClass.archer;
+    const eqObj = (payload.equipped && typeof payload.equipped === 'object' && Object.keys(payload.equipped).length)
+      ? payload.equipped
+      : defEq;
     const unlocked = Math.max(1, Math.min(9, Number(payload.unlocked_level || 1)));
     const cleared = Array.isArray(payload.cleared_levels) ? payload.cleared_levels : [];
-    const gold = Number(payload.gold || 0);
-    if (foundRow < 0) {
-      const newRow = [
-        uid, 'local', String(payload.display_name || uid), '', '',
-        hc, String(!!payload.needs_hero_select), gold, unlocked,
-        JSON.stringify(cleared),
-        JSON.stringify(payload.owned_items || defaultOwned),
-        JSON.stringify(payload.equipped || defaultEqByClass[hc] || defaultEqByClass.archer),
-        JSON.stringify(payload.equipped_by_class || defaultEqByClass),
-        JSON.stringify(payload.wrong_words || []),
-        now, now
-      ];
-      sh.appendRow(newRow);
-    } else {
-      sh.getRange(foundRow, 6, 1, 9).setValues([[
-        hc,
-        String(!!payload.needs_hero_select),
-        gold,
-        unlocked,
-        JSON.stringify(cleared),
-        JSON.stringify(payload.owned_items || defaultOwned),
-        JSON.stringify(payload.equipped || {}),
-        JSON.stringify(payload.equipped_by_class || defaultEqByClass),
-        JSON.stringify(payload.wrong_words || [])
-      ]]);
-      sh.getRange(foundRow, 16).setValue(now);
-    }
+    const gold = sanitizeGold_(payload.gold, sanitizeGold_(existingRow[7], 0));
+
+    sh.getRange(foundRow, 6, 1, 9).setValues([[
+      hc,
+      String(!!payload.needs_hero_select),
+      gold,
+      unlocked,
+      JSON.stringify(cleared),
+      JSON.stringify(payload.owned_items || defaultOwned),
+      JSON.stringify(eqObj),
+      JSON.stringify(payload.equipped_by_class || defaultEqByClass),
+      JSON.stringify(payload.wrong_words || [])
+    ]]);
+    sh.getRange(foundRow, 16).setValue(now);
+
     const ev = String(payload.event || 'state_update');
-    if (ev.indexOf('hero_selected') === 0 || ev.indexOf('stage_clear') === 0 || ev.indexOf('shop_buy') === 0 || ev.indexOf('initial_cloud_push') === 0) {
-      appendLog_(ss, uid, payload.display_name || uid, ev, hc, unlocked, cleared, gold);
+    if (ev.indexOf('hero_selected') === 0 || ev.indexOf('stage_clear') === 0 || ev.indexOf('shop_buy') === 0) {
+      appendLog_(ss, uid, existingRow[2] || uid, ev, hc, unlocked, cleared, gold);
     }
     return { ok: true, updated_at: now };
   }
@@ -269,12 +344,12 @@ function jsonResponse_(payload) {
 function doGet(e) {
   try {
     if (e && e.parameter && e.parameter.action === 'ping') {
-      return jsonResponse_({ ok: true, version: 'Code.gs v3.1 (Words Quest v20)', time: new Date().toISOString() });
+      return jsonResponse_({ ok: true, version: 'Code.gs v4 (Words Quest v22)', time: new Date().toISOString() });
     }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     return jsonResponse_({
       ok: true,
-      version: 'Code.gs v3.1 (Words Quest v20)',
+      version: 'Code.gs v4 (Words Quest v22)',
       words: readGradeWords_(ss),
       syncedAt: new Date().toISOString()
     });
@@ -292,7 +367,7 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
     if (body.action === 'ping') {
-      return jsonResponse_({ ok: true, version: 'Code.gs v3.1 (Words Quest v20)', time: new Date().toISOString() });
+      return jsonResponse_({ ok: true, version: 'Code.gs v4 (Words Quest v22)', time: new Date().toISOString() });
     }
     if (['get_user', 'register', 'login', 'google_login', 'save_user_state'].indexOf(body.action) >= 0) {
       return jsonResponse_(handleUserAuthAndSync_(ss, body));
