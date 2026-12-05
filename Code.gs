@@ -27,7 +27,7 @@ const GRADE_SHEETS = ['grade_1', 'grade_2', 'grade_3', 'grade_4', 'grade_5', 'gr
 const SHEET_USERS = 'users';
 const SHEET_LOGS = 'play_logs';
 const DEFAULT_HERO = 'knight';
-const MAX_ACTIVE_TOKENS = 3;
+const MAX_ACTIVE_TOKENS = 10;
 
 const WORD_HEADERS = ['id', 'grade', 'word', 'meaning', 'category'];
 const USER_HEADERS = [
@@ -47,8 +47,15 @@ function onEdit(e) {
     if (!sh || sh.getName() !== SHEET_USERS) return;
     const row = e.range.getRow();
     const col = e.range.getColumn();
-    if (row >= 2 && col >= 6 && col <= 14) {
-      sh.getRange(row, 16).setValue(new Date().toISOString());
+    const numRows = e.range.getNumRows ? e.range.getNumRows() : 1;
+    const numCols = e.range.getNumColumns ? e.range.getNumColumns() : 1;
+    const endCol = col + numCols - 1;
+    if (row + numRows - 1 >= 2 && endCol >= 6 && col <= 14) {
+      const stamp = new Date().toISOString();
+      const startR = Math.max(2, row);
+      for (let r = startR; r < row + numRows; r++) {
+        sh.getRange(r, 16).setValue(stamp);
+      }
     }
   } catch (err) {}
 }
@@ -286,6 +293,17 @@ function handleUserAuthAndSync_(ss, payload) {
       return { ok: false, error: '인증 토큰 검증에 실패했습니다.' };
     }
     if (!existingRow) {
+      // Prevent duplicate/hijack if a local password account with same email prefix already exists
+      const emailPrefix = email.split('@')[0];
+      if (emailPrefix && emailPrefix !== uid) {
+        const localConflictRowNum = findUserRow_(sh, emailPrefix);
+        if (localConflictRowNum > 0) {
+          const localConflictRow = sh.getRange(localConflictRowNum, 1, 1, USER_HEADERS.length).getValues()[0];
+          if (String(localConflictRow[1] || '') === 'local' && String(localConflictRow[3] || '').trim() !== '') {
+            return { ok: false, conflict_local: true, error: '이미 비밀번호가 설정된 일반 계정(' + emailPrefix + ')입니다. ID / 비밀번호 로그인을 이용해 주세요.' };
+          }
+        }
+      }
       const hc = String(payload.hero_class || DEFAULT_HERO);
       const defEq = defaultEqByClass[hc] || defaultEqByClass[DEFAULT_HERO];
       const token = Utilities.getUuid();
@@ -401,12 +419,12 @@ function jsonResponse_(payload) {
 function doGet(e) {
   try {
     if (e && e.parameter && e.parameter.action === 'ping') {
-      return jsonResponse_({ ok: true, version: 'Code.gs v4.1 (Words Quest v23)', time: new Date().toISOString() });
+      return jsonResponse_({ ok: true, version: 'Code.gs v4.2 (Words Quest v24)', time: new Date().toISOString() });
     }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     return jsonResponse_({
       ok: true,
-      version: 'Code.gs v4.1 (Words Quest v23)',
+      version: 'Code.gs v4.2 (Words Quest v24)',
       words: readGradeWords_(ss),
       syncedAt: new Date().toISOString()
     });
@@ -424,7 +442,7 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
     if (body.action === 'ping') {
-      return jsonResponse_({ ok: true, version: 'Code.gs v4.1 (Words Quest v23)', time: new Date().toISOString() });
+      return jsonResponse_({ ok: true, version: 'Code.gs v4.2 (Words Quest v24)', time: new Date().toISOString() });
     }
     if (['get_user', 'register', 'login', 'google_login', 'save_user_state'].indexOf(body.action) >= 0) {
       return jsonResponse_(handleUserAuthAndSync_(ss, body));
