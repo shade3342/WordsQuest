@@ -1,22 +1,23 @@
 /**
  * =========================================================================
- * 워즈 퀘스트 v13 — Google Sheets + Apps Script 통합 백엔드 (Code.gs v3 완성본)
+ * 워즈 퀘스트 v20 — Google Sheets + Apps Script 통합 백엔드 (Code.gs v3.1)
  * =========================================================================
  * [지원 기능]
- * 1. GET  : 초1~중3 9레벨 790 영단어 조회 (grade_1 ~ grade_9)
+ * 1. GET  : 초1~중3 9레벨 790 영단어 조회 (grade_1 ~ grade_9) / ?action=ping 테스트
  * 2. POST :
  *    - ping            : 백엔드 연결 테스트
  *    - register        : 신규 회원가입 (users 시트 자동 생성 및 기록 + play_logs 기록)
  *    - login           : ID/비밀번호 로그인 (SHA-256 해시 검증)
  *    - google_login    : Google 계정 로그인 / 자동 신규 가입
+ *    - get_user        : 구글 시트 users 탭에서 최신 사용자 데이터 불러오기 (관리자 DB 수정 즉시 반영!)
  *    - save_user_state : 캐릭터 선택(hero_class), 클리어 현황(unlocked_level, cleared_levels),
  *                        보유 금화(gold), 인벤토리·장착 장비(owned_items, equipped_by_class) 실시간 저장
- *    - save_progress   : 기존 v2 호환용 단일 진행도 저장
  *
  * [배포 방법]
  * 1. '초등 영단어 횡스크롤 게임 DB' 구글 시트 -> [확장 프로그램] -> [Apps Script]
  * 2. 기존 코드를 모두 지우고 이 코드 전체를 붙여넣은 뒤 저장(Ctrl+S)
- * 3. [배포] -> [새 배포] -> 유형: 웹 앱 -> 실행 주체: 나 / 액세스 권한: 모든 사용자 -> [배포]
+ * 3. [배포] -> [새 배포] (또는 [배포 관리] -> 연필 아이콘 -> 버전: 새 버전)
+ *    - 유형: 웹 앱 / 실행 주체: 나 / 액세스 권한: 모든 사용자 -> [배포]
  * 4. 발급된 웹 앱 URL(https://script.google.com/macros/s/.../exec)을
  *    워즈 퀘스트 게임 우측 상단 ⚙ 설정(또는 index.html의 DEFAULT_GAS_URL)에 입력!
  * =========================================================================
@@ -106,6 +107,7 @@ function rowToUser_(r) {
     archer: { weapon: 'archer_weapon_01', armor: null, helm: null, cape: null, pet: null },
     mage:   { weapon: 'mage_weapon_01',   armor: null, helm: null, cape: null, pet: null }
   };
+  const goldVal = (r[7] !== '' && r[7] !== null && r[7] !== undefined && !isNaN(Number(r[7]))) ? Number(r[7]) : 250;
   return {
     user_id: String(r[0] || ''),
     auth_provider: String(r[1] || 'local'),
@@ -113,7 +115,7 @@ function rowToUser_(r) {
     email: String(r[4] || ''),
     hero_class: hc,
     needs_hero_select: String(r[6]).toLowerCase() === 'true',
-    gold: Number(r[7] || 250),
+    gold: goldVal,
     unlocked_level: Math.max(1, Math.min(9, Number(r[8] || 1))),
     cleared_levels: safeParse_(r[9], []),
     owned_items: safeParse_(r[10], ['knight_weapon_01', 'archer_weapon_01', 'mage_weapon_01']),
@@ -148,9 +150,15 @@ function handleUserAuthAndSync_(ss, payload) {
     mage:   { weapon: 'mage_weapon_01',   armor: null, helm: null, cape: null, pet: null }
   };
 
+  if (action === 'get_user') {
+    if (foundRow < 0) return { ok: false, not_found: true, error: 'DB에 등록되지 않은 사용자입니다.' };
+    return { ok: true, user: rowToUser_(rows[foundRow - 1]) };
+  }
+
   if (action === 'register') {
     if (foundRow > 0) return { ok: false, error: '이미 존재하는 아이디입니다.' };
     const hc = String(payload.hero_class || 'archer');
+    const goldVal = (payload.gold !== undefined && payload.gold !== null && !isNaN(Number(payload.gold))) ? Number(payload.gold) : 250;
     const newRow = [
       uid,
       'local',
@@ -159,7 +167,7 @@ function handleUserAuthAndSync_(ss, payload) {
       String(payload.email || ''),
       hc,
       'true',
-      Number(payload.gold || 250),
+      goldVal,
       Math.max(1, Number(payload.unlocked_level || 1)),
       JSON.stringify(payload.cleared_levels || []),
       JSON.stringify(payload.owned_items || defaultOwned),
@@ -217,7 +225,6 @@ function handleUserAuthAndSync_(ss, payload) {
     const cleared = Array.isArray(payload.cleared_levels) ? payload.cleared_levels : [];
     const gold = Number(payload.gold || 0);
     if (foundRow < 0) {
-      // Auto-create user row if signed up offline earlier
       const newRow = [
         uid, 'local', String(payload.display_name || uid), '', '',
         hc, String(!!payload.needs_hero_select), gold, unlocked,
@@ -244,7 +251,7 @@ function handleUserAuthAndSync_(ss, payload) {
       sh.getRange(foundRow, 16).setValue(now);
     }
     const ev = String(payload.event || 'state_update');
-    if (ev.indexOf('hero_selected') === 0 || ev.indexOf('stage_clear') === 0) {
+    if (ev.indexOf('hero_selected') === 0 || ev.indexOf('stage_clear') === 0 || ev.indexOf('shop_buy') === 0 || ev.indexOf('initial_cloud_push') === 0) {
       appendLog_(ss, uid, payload.display_name || uid, ev, hc, unlocked, cleared, gold);
     }
     return { ok: true, updated_at: now };
@@ -261,10 +268,13 @@ function jsonResponse_(payload) {
 
 function doGet(e) {
   try {
+    if (e && e.parameter && e.parameter.action === 'ping') {
+      return jsonResponse_({ ok: true, version: 'Code.gs v3.1 (Words Quest v20)', time: new Date().toISOString() });
+    }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     return jsonResponse_({
       ok: true,
-      version: 'Code.gs v3 (Words Quest v13)',
+      version: 'Code.gs v3.1 (Words Quest v20)',
       words: readGradeWords_(ss),
       syncedAt: new Date().toISOString()
     });
@@ -282,9 +292,9 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
     if (body.action === 'ping') {
-      return jsonResponse_({ ok: true, version: 'Code.gs v3 (Words Quest v13)', time: new Date().toISOString() });
+      return jsonResponse_({ ok: true, version: 'Code.gs v3.1 (Words Quest v20)', time: new Date().toISOString() });
     }
-    if (['register', 'login', 'google_login', 'save_user_state'].indexOf(body.action) >= 0) {
+    if (['get_user', 'register', 'login', 'google_login', 'save_user_state'].indexOf(body.action) >= 0) {
       return jsonResponse_(handleUserAuthAndSync_(ss, body));
     }
     return jsonResponse_({ ok: false, error: 'Unsupported action: ' + body.action });
