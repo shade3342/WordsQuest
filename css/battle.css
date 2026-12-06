@@ -1,0 +1,401 @@
+/* 워즈 퀘스트 모바일 1스크린 전투 & HUD 레이아웃 */
+/* ==================== v29 MOBILE UI/UX OVERHAUL ==================== */
+    /* Offline-safe resets & explicit layout rules (zero dependency on external CDN) */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; }
+    .hidden { display: none !important; }
+    header.fantasy-header { width: 100%; flex-shrink: 0; }
+    header .header-inner { max-width: 1024px; margin: 0 auto; padding: 6px 12px; position: relative; }
+    header .header-inner > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    header .header-inner > div:first-child > div:first-child { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    #shieldMenuBtn { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(180deg, #fde68a 0%, #f59e0b 55%, #b45309 100%); border: 2px solid #78350f; display: inline-flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0; box-shadow: 0 2px 6px rgba(72,42,16,0.3); cursor: pointer; }
+    #shieldMenuBtn > span { position: absolute; bottom: -4px; right: -4px; width: 16px; height: 16px; border-radius: 999px; background: #451a03; color: #fde68a; border: 1px solid #fcd34d; font-size: 9px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    #accountMenuBtn { background: transparent; border: none; padding: 0; display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; color: #78350f; cursor: pointer; max-width: 175px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #accountMenuPopover { position: absolute; left: 12px; top: 100%; margin-top: 4px; width: 205px; background: #fffaf0; border: 2px solid #c9913b; border-radius: 12px; box-shadow: 0 14px 32px rgba(0,0,0,0.35); padding: 6px; z-index: 60; display: flex; flex-direction: column; gap: 4px; }
+    #accountMenuPopover button { width: 100%; text-align: left; padding: 8px 10px; border-radius: 8px; border: none; background: transparent; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 8px; cursor: pointer; color: #451a03; }
+    #accountMenuPopover button:hover { background: #fef3c7; }
+    #accountMenuPopover #logoutBtn { color: #9f1239; }
+    #battleHudBar > div { display: flex; align-items: center; gap: 4px; }
+    #battleHudBar .f-badge-gold { padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 900; white-space: nowrap; flex-shrink: 0; }
+    #battleWaveText { white-space: nowrap; flex-shrink: 0; }
+    #battleHudBar button { padding: 4px 7px; font-size: 10px; font-weight: 900; border-radius: 8px; line-height: 1.1; }
+    #timerBarFill { height: 100%; transition: width 0.1s linear; }
+    #battleCanvasWrap > div:first-of-type { position: absolute; top: 0; left: 0; right: 0; height: 6px; background: rgba(15,23,42,0.85); z-index: 10; }
+    #timerSecBadge { position: absolute; top: 10px; right: 10px; padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 900; z-index: 10; }
+    #battleBanner { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 10px; font-size: 12px; font-weight: 900; z-index: 10; white-space: nowrap; }
+    #quizCard > div:first-child { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; margin-bottom: 8px; }
+    #quizCard > div:first-child > div:first-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+    #enemyTypeBadge { padding: 2px 10px; border-radius: 999px; background: #451a03; color: #fef3c7; border: 1px solid #f59e0b; font-size: 11px; font-weight: 800; }
+    #bossHpWrap { padding: 2px 10px; border-radius: 999px; background: #4c0519; color: #ffe4e6; border: 1px solid #fb7185; font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; gap: 4px; }
+    #questionPrompt { font-size: 20px; font-weight: 900; color: #451a03; line-height: 1.2; margin-top: 2px; }
+    #globalToast { position: fixed; left: 50%; transform: translateX(-50%); z-index: 70; }
+
+    html, body {
+      word-break: keep-all;
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+
+    /* 1. Top Fixed Google Ad Banner Slot (50px, above app header, zero misclick) */
+    #ad-banner-top {
+      height: 50px;
+      min-height: 50px;
+      max-height: 50px;
+      width: 100%;
+      flex-shrink: 0;
+      background: linear-gradient(90deg, #1c1917 0%, #292524 50%, #1c1917 100%);
+      border-bottom: 2px solid #c9913b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 45;
+      position: relative;
+      overflow: hidden;
+    }
+    #ad-banner-top .ad-placeholder {
+      width: 320px;
+      max-width: 96vw;
+      height: 40px;
+      border: 1px dashed rgba(234, 179, 8, 0.45);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(253, 230, 138, 0.72);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* 2. Battle 1-Screen Lock (100dvh, zero scroll on 360x640, 390x844, 412x915) */
+    body.battle-mode {
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden !important;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body.battle-mode > header {
+      position: relative !important;
+      flex-shrink: 0;
+    }
+    body.battle-mode > header .header-inner {
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+      min-height: 44px;
+      max-height: 48px;
+    }
+    body.battle-mode > main {
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    #viewBattle.battle-flex-root {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    #viewBattle.hidden {
+      display: none !important;
+    }
+    #battleHudBar {
+      height: 38px;
+      min-height: 38px;
+      max-height: 40px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 0 8px;
+      background: linear-gradient(180deg, #fff9e8 0%, #f3dfba 100%);
+      border-bottom: 1.5px solid #c9913b;
+      overflow: hidden;
+    }
+    #battleCanvasWrap {
+      flex: 1 1 0%;
+      min-height: 150px;
+      position: relative;
+      overflow: hidden;
+      background: #0f172a;
+      border-bottom: 2px solid #c9913b;
+    }
+    #battleCanvasWrap canvas#gameCanvas {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      display: block;
+      object-fit: cover;
+      object-position: center bottom;
+    }
+    /* 3. Thumb-Zone Ultimate / Wrong-Feedback Bar (42px fixed) */
+    #thumbActionBar {
+      height: 42px;
+      min-height: 42px;
+      max-height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      background: linear-gradient(180deg, #271a12 0%, #1c120c 100%);
+      border-bottom: 1.5px solid #b47b2b;
+      position: relative;
+      overflow: hidden;
+    }
+    .ult-charge-track {
+      width: 100%;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(234, 179, 8, 0.45);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ult-charge-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      background: linear-gradient(90deg, #b45309 0%, #f59e0b 100%);
+      transition: width 0.25s ease;
+    }
+    .ult-charge-label {
+      position: relative;
+      z-index: 2;
+      color: #fef3c7;
+      font-size: 12px;
+      font-weight: 900;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+      white-space: nowrap;
+    }
+    @keyframes ultReadyPulse {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.85)) brightness(1.02); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 14px rgba(249, 115, 22, 1)) brightness(1.12); transform: scale(1.015); }
+    }
+    .ult-ready-btn {
+      width: 100%;
+      height: 36px;
+      padding: 0 18px;
+      background-color: transparent !important;
+      background-image: var(--ui-btn-gold) !important;
+      background-size: 100% 100% !important;
+      background-repeat: no-repeat !important;
+      border: none !important;
+      color: #3a1d06 !important;
+      font-size: clamp(11px, 3.2vw, 13px);
+      font-weight: 900;
+      text-shadow: 0 1px 0 rgba(255, 248, 220, 0.92);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      animation: ultReadyPulse 1.3s ease-in-out infinite;
+      cursor: pointer;
+    }
+    .ult-double-banner {
+      width: 100%;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #4c1d95 0%, #7c3aed 50%, #4c1d95 100%);
+      border: 1.5px solid #e9d5ff;
+      color: #fef08a;
+      font-size: clamp(11px, 3.1vw, 12.5px);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.5);
+    }
+    .wrong-feedback-inline {
+      width: 100%;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #7f1d1d 0%, #b91c1c 50%, #7f1d1d 100%);
+      border: 1.5px solid #fda4af;
+      color: #fff1f2;
+      font-size: clamp(11.5px, 3.3vw, 13.5px);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.55);
+    }
+
+    /* 4. Compact Bottom Quiz Card (slim padding, 48~52px choice buttons) */
+    #quizCard {
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #fdf5df 0%, #f3e0b5 100%) !important;
+      background-image: linear-gradient(180deg, #fdf5df 0%, #f3e0b5 100%) !important;
+      border-top: 2px solid #d4a146 !important;
+      padding: 8px 10px 10px 10px !important;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75) !important;
+    }
+    #choicesGrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    #choicesGrid.quiz-clearing {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .choice-btn {
+      min-height: 48px !important;
+      height: 48px;
+      padding: 4px 24px !important;
+      font-size: clamp(13px, 3.6vw, 17px) !important;
+      line-height: 1.15 !important;
+      border-radius: 12px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    @media (min-height: 780px) {
+      .choice-btn {
+        min-height: 52px !important;
+        height: 52px;
+      }
+    }
+
+    /* 5. RESTORED Original Ornate 2D Fantasy Image Buttons with Safe Text Padding */
+    .fantasy-btn-gold, .f-btn-wood, .f-btn-crimson, .fantasy-btn-royal, .f-btn-sky {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      background-color: transparent !important;
+      background-size: 100% 100% !important;
+      background-repeat: no-repeat !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .fantasy-btn-gold { background-image: var(--ui-btn-gold) !important; color: #3a1d06 !important; }
+    .f-btn-wood { background-image: var(--ui-btn-wood) !important; color: #4a250b !important; }
+    .f-btn-crimson { background-image: var(--ui-btn-crimson) !important; color: #ffffff !important; }
+    .fantasy-btn-royal, .f-btn-sky { background-image: var(--ui-btn-sky) !important; color: #0b2c4d !important; }
+    #battleHudBar button { padding: 5px 11px !important; font-size: 10px !important; font-weight: 900; line-height: 1.1; }
+
+    /* 6. Variable-width Pure CSS Global Toast (Never clips Korean text, sky-anchored in battle) */
+    #globalToast {
+      background: rgba(30, 24, 18, 0.94) !important;
+      background-image: none !important;
+      border: 1.5px solid #eab308 !important;
+      border-radius: 12px !important;
+      padding: 10px 16px !important;
+      max-width: 92vw !important;
+      width: max-content;
+      word-break: keep-all !important;
+      white-space: normal !important;
+      text-align: center;
+      line-height: 1.35;
+      color: #fef9c3 !important;
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+      pointer-events: none !important;
+      text-shadow: none !important;
+    }
+
+    /* 7. Boss & Hero Lost HP High-Contrast Outlined Slots */
+    .hp-lost-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 9px;
+      line-height: 1;
+      vertical-align: middle;
+      margin: 0 1px;
+    }
+    .hp-lost-slot-light {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(120, 53, 15, 0.45);
+      background: rgba(120, 53, 15, 0.12);
+      color: rgba(120, 53, 15, 0.55);
+      font-size: 9px;
+      line-height: 1;
+      vertical-align: middle;
+      margin: 0 1px;
+    }
+
+    /* v33 Numerical Player HP Gauge Bar (Replaces 3 Hearts!) */
+    .player-hp-bar {
+      position: relative;
+      width: 102px;
+      height: 18px;
+      border-radius: 999px;
+      background: #271a12;
+      border: 1.5px solid #b47b2b;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (min-width: 385px) {
+      .player-hp-bar { width: 118px; }
+    }
+    .player-hp-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+    .player-hp-fill.hp-high { background: linear-gradient(90deg, #059669 0%, #10b981 100%); }
+    .player-hp-fill.hp-mid  { background: linear-gradient(90deg, #d97706 0%, #f59e0b 100%); }
+    @keyframes hpDangerPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); }
+      50% { box-shadow: 0 0 8px 2px rgba(239,68,68,0.95); }
+    }
+    .player-hp-bar.hp-danger { border-color: #ef4444; animation: hpDangerPulse 0.9s infinite; }
+    .player-hp-fill.hp-low  { background: linear-gradient(90deg, #b91c1c 0%, #ef4444 100%); }
+    .player-hp-text {
+      position: relative;
+      z-index: 2;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 900;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }

@@ -28,6 +28,7 @@ const SHEET_USERS = 'users';
 const SHEET_LOGS = 'play_logs';
 const DEFAULT_HERO = 'knight';
 const MAX_ACTIVE_TOKENS = 10;
+const BALANCE_SPREADSHEET_ID = '1WGxEvonbhDbZBqbd8Bm3MCinilq2QtcNIvmHJnmuzB0';
 
 const WORD_HEADERS = ['id', 'grade', 'word', 'meaning', 'category'];
 const USER_HEADERS = [
@@ -416,16 +417,139 @@ function jsonResponse_(payload) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+
+function parseNum_(val, fallback) {
+  if (val === '' || val === null || val === undefined) return fallback;
+  if (typeof val === 'number') return isNaN(val) ? fallback : val;
+  const s = String(val).replace(/,/g, '').trim();
+  if (s.endsWith('%')) {
+    const n = parseFloat(s.slice(0, -1));
+    return isNaN(n) ? fallback : n / 100;
+  }
+  const n = Number(s);
+  return isNaN(n) ? fallback : n;
+}
+
+function readBalanceConfig_() {
+  try {
+    if (!BALANCE_SPREADSHEET_ID) return null;
+    const bss = SpreadsheetApp.openById(BALANCE_SPREADSHEET_ID);
+    if (!bss) return null;
+
+    // 1. combat_formulas
+    const formulas = {};
+    const fSh = bss.getSheetByName('combat_formulas');
+    if (fSh && fSh.getLastRow() >= 2) {
+      fSh.getRange(2, 1, fSh.getLastRow() - 1, 2).getValues().forEach(r => {
+        const k = String(r[0] || '').trim();
+        if (k) formulas[k] = parseNum_(r[1], 0);
+      });
+    }
+
+    // 2. weapon_balance (adjusted_price_g takes priority over current_price_g)
+    const weapons = {};
+    const wSh = bss.getSheetByName('weapon_balance');
+    if (wSh && wSh.getLastRow() >= 2) {
+      wSh.getRange(2, 1, wSh.getLastRow() - 1, 13).getValues().forEach(r => {
+        const id = String(r[0] || '').trim();
+        if (!id) return;
+        const curP = parseNum_(r[5], 0);
+        const adjP = (r[6] !== '' && r[6] !== null && r[6] !== undefined) ? parseNum_(r[6], curP) : curP;
+        weapons[id] = {
+          id: id,
+          heroClass: String(r[1] || '').trim(),
+          tier: parseNum_(r[2], 1),
+          grade: String(r[3] || '').trim(),
+          name: String(r[4] || '').trim(),
+          price: adjP,
+          atkBonus: parseNum_(r[7], 10),
+          totalAtk: parseNum_(r[8], 30),
+          targetStageLv: parseNum_(r[9], 1),
+          vfxType: String(r[12] || '').trim()
+        };
+      });
+    }
+
+    // 3. armor_balance (adjusted_price_g takes priority over current_price_g)
+    const armors = {};
+    const aSh = bss.getSheetByName('armor_balance');
+    if (aSh && aSh.getLastRow() >= 2) {
+      aSh.getRange(2, 1, aSh.getLastRow() - 1, 11).getValues().forEach(r => {
+        const id = String(r[0] || '').trim();
+        if (!id) return;
+        const curP = parseNum_(r[6], 0);
+        const adjP = (r[7] !== '' && r[7] !== null && r[7] !== undefined) ? parseNum_(r[7], curP) : curP;
+        armors[id] = {
+          id: id,
+          heroClass: String(r[1] || '').trim(),
+          slot: String(r[2] || '').trim(),
+          tier: parseNum_(r[3], 1),
+          grade: String(r[4] || '').trim(),
+          name: String(r[5] || '').trim(),
+          price: adjP,
+          hpBonus: parseNum_(r[8], 0),
+          defBonus: parseNum_(r[9], 0),
+          collectionHpBonus: parseNum_(r[10], 0)
+        };
+      });
+    }
+
+    // 4. stage_balance
+    const stages = [];
+    const sSh = bss.getSheetByName('stage_balance');
+    if (sSh && sSh.getLastRow() >= 2) {
+      sSh.getRange(2, 1, sSh.getLastRow() - 1, 23).getValues().forEach(r => {
+        const lv = parseNum_(r[0], 0);
+        if (!lv) return;
+        stages.push({
+          lv: lv,
+          gradeName: String(r[1] || '').trim(),
+          bossName: String(r[2] || '').trim(),
+          recTier: parseNum_(r[3], lv * 2),
+          recWeaponPrice: parseNum_(r[4], 0),
+          recTotalAtk: parseNum_(r[5], 50),
+          normalMobHp: parseNum_(r[6], 50),
+          doubleMobEachHp: parseNum_(r[7], 45),
+          bossHp: parseNum_(r[8], 250),
+          mobRawAtk: parseNum_(r[13], 35),
+          bossRawAtk: parseNum_(r[14], 45),
+          estGoldPerRun: parseNum_(r[21], 620)
+        });
+      });
+    }
+
+    return {
+      formulas: formulas,
+      weapons: weapons,
+      armors: armors,
+      stages: stages,
+      updatedAt: new Date().toISOString()
+    };
+  } catch (err) {
+    return null;
+  }
+}
+
 function doGet(e) {
   try {
-    if (e && e.parameter && e.parameter.action === 'ping') {
-      return jsonResponse_({ ok: true, version: 'Code.gs v4.2 (Words Quest v24)', time: new Date().toISOString() });
+    const act = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : '';
+    if (act === 'ping') {
+      return jsonResponse_({ ok: true, version: 'Code.gs v5.0 (Words Quest RPG Balance Live-Ops)', time: new Date().toISOString() });
+    }
+    if (act === 'get_balance') {
+      const bal = readBalanceConfig_();
+      return jsonResponse_({
+        ok: !!bal,
+        balance: bal,
+        updatedAt: new Date().toISOString()
+      });
     }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     return jsonResponse_({
       ok: true,
-      version: 'Code.gs v4.2 (Words Quest v24)',
+      version: 'Code.gs v5.0 (Words Quest RPG Balance Live-Ops)',
       words: readGradeWords_(ss),
+      balance: readBalanceConfig_(),
       syncedAt: new Date().toISOString()
     });
   } catch (err) {

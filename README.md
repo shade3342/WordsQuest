@@ -1,10 +1,11 @@
-# 워즈 퀘스트 (Words Quest) v30
+# 워즈 퀘스트 (Words Quest) v31 — 모듈화 아키텍처
 
-## 주요 수정 내역 (v30)
-1. **전 화면 판타지 이미지 버튼 100% 원복 및 통일**: `.fantasy-btn-gold`, `.f-btn-sky`, `.f-btn-wood`, `.f-btn-crimson`, 4지선다 정답/오답 보석 버튼, 엄지 존 필살기 발동 버튼(`#ultBtn`), 로그인 비밀번호 보기 버튼(`#togglePwBtn`)까지 모두 원본 2D 판타지 이미지 버튼으로 통일
-2. **모바일 크롬 "탭이 중지되었습니다."(OOM 크래시) 근본 해결**:
-   - **텍스처 지연 로딩 및 미사용 영웅 메모리 해제**: 앱 시작 시 3캐릭터+9배경 전체(136MB RGBA)를 한꺼번에 디코딩하던 구조를 현재 출전 영웅·스테이지만 로드하고 영웅 교체 시 이전 텍스처를 즉시 해제하도록 개편 (GPU/RAM 사용량 약 75% 절감)
-   - **모바일 GPU 4096px 한계 초과 해소**: `6240×260` / `4160×260` 초광폭 스트립 9종을 최대 `2080×780` 2D 그리드(8열)로 무손실 재배치
-   - **중복 Base64 제거 (`attack2`/`heal` 공유)** 및 **오디오 풀 재사용** (`new Audio()` 누수 차단)
-   - **모바일 캔버스 `ctx.filter` 제거** 및 **전투 외 `requestAnimationFrame` 정지**
-3. **PWA 캐시 갱신**: `words-quest-v30-cache`
+단일 대용량 `index.html` 구조를 주제별 소스 파일(모든 소스 파일 100KB 이하)과 독립 바이너리 에셋 폴더(`assets/`)로 전면 분리했습니다. 별도 빌드 과정 없이 GitHub Pages에 그대로 업로드하여 실행할 수 있습니다.
+
+## 폴더 구조
+- `index.html` — 시맨틱 마크업 및 모듈 로더
+- `css/` — `theme.css`(UI 에셋 경로), `base.css`(판타지 UI 컴포넌트), `battle.css`(모바일 1스크린 전투 레이아웃)
+- `data/` — `vocab.js`(1,450 영단어), `assets-manifest.js`(에셋 경로·메타), `cosmetics.js`(장비 카탈로그), `stages.js`(9개 스테이지)
+- `js/` — `assets.js`(지연 로딩/메모리 해제), `auth-cloud.js`(인증/클라우드 동기화), `ui-lobby.js`(영웅 선택/로비), `shop-inventory.js`(인벤토리/상점), `audio.js`(음성 풀/BGM/TTS), `systems.js`(토스트/업적/결과/도감), `battle-engine.js`(전투 로직), `battle-renderer.js`(30FPS 캔버스 렌더러), `main.js`(이벤트/부트스트랩)
+- `assets/` — `ui/`, `bg/`, `heroes/`, `monsters/`, `items/`, `audio/` 독립 파일
+- `Code.gs`, `sw.js` (`words-quest-v31-cache`), `manifest.json`
