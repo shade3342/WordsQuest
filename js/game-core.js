@@ -381,7 +381,7 @@ function createDefaultProfile(uid, provider, displayName, pwHash = '', email = '
 }
 
 // Google Apps Script Web App URL (설정 모달에서 입력하거나 여기에 직접 기입하면 즉시 클라우드 동기화)
-const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbz5B3Ft-AUY1sAf7OMcgdUdItgBgzEIW1tgzYe7Oo1DbL-W7cJe4GYvQ3__LdntCDTF/exec';
+const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxPmsV_uErYNAGAjCsMSGruZZMyhilpmD6XqFW7sNjKsdMxXqcQCHmcros6D4xF5ywp/exec';
 
 let lastCloudSyncInfo = { ok: null, msg: '아직 동기화 전', at: '' };
 

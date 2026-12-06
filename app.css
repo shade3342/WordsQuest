@@ -1,18 +1,18 @@
 /* === theme.css === */
 /* 워즈 퀘스트 UI 테마 에셋 경로 */
 :root {
-      --bg-login: url("./assets_ui/ui/bg_login.webp");
-      --bg-hero: url("./assets_ui/ui/bg_hero.webp");
-      --bg-map: url("./assets_ui/ui/bg_map.webp");
-      --bg-inv: url("./assets_ui/ui/bg_inv.webp");
-      --ui-btn-gold: url("./assets_ui/ui/ui_btn_gold.webp");
-      --ui-btn-sky: url("./assets_ui/ui/ui_btn_sky.webp");
-      --ui-panel: url("./assets_ui/ui/ui_panel.webp");
-      --ui-slot: url("./assets_ui/ui/ui_slot.webp");
-      --ui-btn-wood: url("./assets_ui/ui/ui_btn_wood.webp");
-      --ui-gold-banner: url("./assets_ui/ui/ui_gold_banner.webp");
-      --ui-btn-crimson: url("./assets_ui/ui/ui_btn_crimson.webp");
-      --bg-inv-pedestal: url("./assets_ui/ui/bg_inv_pedestal.webp");
+      --bg-login: url("./assets/ui/bg_login.webp");
+      --bg-hero: url("./assets/ui/bg_hero.webp");
+      --bg-map: url("./assets/ui/bg_map.webp");
+      --bg-inv: url("./assets/ui/bg_inv.webp");
+      --ui-btn-gold: url("./assets/ui/ui_btn_gold.webp");
+      --ui-btn-sky: url("./assets/ui/ui_btn_sky.webp");
+      --ui-panel: url("./assets/ui/ui_panel.webp");
+      --ui-slot: url("./assets/ui/ui_slot.webp");
+      --ui-btn-wood: url("./assets/ui/ui_btn_wood.webp");
+      --ui-gold-banner: url("./assets/ui/ui_gold_banner.webp");
+      --ui-btn-crimson: url("./assets/ui/ui_btn_crimson.webp");
+      --bg-inv-pedestal: url("./assets/ui/bg_inv_pedestal.webp");
     }
 
 
@@ -265,7 +265,7 @@ body {
       color: #4a250b !important;
       text-shadow: 0 1px 0 rgba(255, 250, 230, 0.9);
     }
-    .shopkeeper-banner { background-image: url("./assets_ui/ui/shopkeeper_banner.webp"); background-size: cover; background-position: 28% center; }
+    .shopkeeper-banner { background-image: url("./assets/ui/shopkeeper_banner.webp"); background-size: cover; background-position: 28% center; }
     .inv-pedestal-bg {
       background-image: var(--bg-inv-pedestal);
       background-size: cover;
@@ -280,7 +280,7 @@ body {
     button:active:not(:disabled) { transform: scale(0.96); }
     #diabloModal > div, #shopModal > div, #battleResultModal > div, #codexModal > div, #googleModal > div { overscroll-behavior: contain; }
     .choice-correct {
-      background-image: url('./assets_ui/ui/choice_correct.webp') !important;
+      background-image: url('./assets/ui/choice_correct.webp') !important;
       background-size: 100% 100% !important;
       background-color: transparent !important;
       border: none !important;
@@ -289,7 +289,7 @@ body {
       transform: scale(1.03);
     }
     .choice-wrong {
-      background-image: url('./assets_ui/ui/choice_wrong.webp') !important;
+      background-image: url('./assets/ui/choice_wrong.webp') !important;
       background-size: 100% 100% !important;
       background-color: transparent !important;
       border: none !important;

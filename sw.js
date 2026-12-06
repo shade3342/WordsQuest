@@ -1,4 +1,4 @@
-const CACHE_NAME = 'words-quest-v34-cache';
+const CACHE_NAME = 'words-quest-v35-cache';
 const ASSETS = [
   './',
   './index.html',
@@ -7,24 +7,32 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './js/data-world.js',
+  './js/pack-items-1.js',
+  './js/pack-items-2.js',
+  './js/pack-audio-1.js',
+  './js/pack-audio-2.js',
+  './js/pack-audio-3.js',
+  './js/pack-audio-4.js',
+  './js/pack-audio-5.js',
+  './js/pack-audio-6.js',
   './js/data-items.js',
   './js/game-core.js',
   './js/game-battle.js',
-  './assets_ui/ui/bg_hero.webp',
-  './assets_ui/ui/bg_inv.webp',
-  './assets_ui/ui/bg_inv_pedestal.webp',
-  './assets_ui/ui/bg_login.webp',
-  './assets_ui/ui/bg_map.webp',
-  './assets_ui/ui/choice_correct.webp',
-  './assets_ui/ui/choice_wrong.webp',
-  './assets_ui/ui/shopkeeper_banner.webp',
-  './assets_ui/ui/ui_btn_crimson.webp',
-  './assets_ui/ui/ui_btn_gold.webp',
-  './assets_ui/ui/ui_btn_sky.webp',
-  './assets_ui/ui/ui_btn_wood.webp',
-  './assets_ui/ui/ui_gold_banner.webp',
-  './assets_ui/ui/ui_panel.webp',
-  './assets_ui/ui/ui_slot.webp'
+  './assets/ui/bg_hero.webp',
+  './assets/ui/bg_inv.webp',
+  './assets/ui/bg_inv_pedestal.webp',
+  './assets/ui/bg_login.webp',
+  './assets/ui/bg_map.webp',
+  './assets/ui/choice_correct.webp',
+  './assets/ui/choice_wrong.webp',
+  './assets/ui/shopkeeper_banner.webp',
+  './assets/ui/ui_btn_crimson.webp',
+  './assets/ui/ui_btn_gold.webp',
+  './assets/ui/ui_btn_sky.webp',
+  './assets/ui/ui_btn_wood.webp',
+  './assets/ui/ui_gold_banner.webp',
+  './assets/ui/ui_panel.webp',
+  './assets/ui/ui_slot.webp'
 ];
 
 self.addEventListener('install', (e) => {
