@@ -1,4 +1,4 @@
-const CACHE_NAME = 'words-quest-v28-cache';
+const CACHE_NAME = 'words-quest-v30-cache';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
