@@ -533,7 +533,9 @@ function openFullHeroSelect(initialHc = null) {
 function renderFullHeroSelect() {
   const hc = HERO_ORDER[selectHeroIdx];
   const m = HERO_META[hc];
-  document.getElementById('fullHeroImg').src = HERO_FULL_SRC[hc] || HERO_PORTRAITS_SRC[hc];
+  const _fhi = document.getElementById('fullHeroImg');
+  _fhi.src = HERO_FULL_SRC[hc] || HERO_PORTRAITS_SRC[hc];
+  _fhi.dataset.hero = hc;
   document.getElementById('fullHeroBadge').textContent = m.badge;
   document.getElementById('fullHeroRole').textContent = m.role || '';
   document.getElementById('fullHeroName').textContent = m.name;

@@ -449,3 +449,20 @@
 #loginMeadowCard #authSubmitBtn {
   margin-top: 2px !important;
 }
+
+/* v60: Relative Hero Select Height Ratio (Light Mage tallest, Knight & Ranger scaled down proportionally) */
+#fullHeroImg[data-hero="mage"] {
+  height: 86% !important;
+  max-height: 86% !important;
+  bottom: 40px !important;
+}
+#fullHeroImg[data-hero="knight"] {
+  height: 75% !important;
+  max-height: 75% !important;
+  bottom: 40px !important;
+}
+#fullHeroImg[data-hero="archer"] {
+  height: 71% !important;
+  max-height: 71% !important;
+  bottom: 40px !important;
+}

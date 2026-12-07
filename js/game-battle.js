@@ -1050,7 +1050,7 @@ function gameLoop(ts) {
       gCtx.restore();
     }
 
-    // FOREGROUND LAYER: Real Sprite-Sheet Projectile & Ultimate VFX for BOTH 레인저 & 대마도사!
+    // FOREGROUND LAYER: Real Sprite-Sheet Projectile & Ultimate VFX for BOTH 레인저 & 빛의 마법사!
     if ((activeHc === 'archer' || activeHc === 'mage') && b.vfx) {
       b.vfx.elapsed += dt;
       if (b.vfx.elapsed >= b.vfx.delay) {
@@ -1059,35 +1059,60 @@ function gameLoop(ts) {
         const vImg = IMGS.vfx[activeHc] && IMGS.vfx[activeHc][b.vfx.type];
         if (vImg && vImg.complete && vImg.naturalWidth && vfIdx < b.vfx.frames) {
           const isUltVfx = b.vfx.type === 'ultimate';
-          const vsz = isUltVfx ? 245 : 165;
+          const isMageUlt = (activeHc === 'mage' && isUltVfx);
+          const flyFrames = isMageUlt ? 9 : 7;
+          const isFlying = (flyFrames > 0 && vfIdx < flyFrames);
+          const vsz = isUltVfx ? (isFlying ? 175 : 255) : 165;
           const frontHitX = b.enemyX - (b.isBoss ? 48 : 18);
-          const flyFrames = (activeHc === 'mage' && isUltVfx) ? 0 : 7;
           let vx, vy;
-          if (flyFrames > 0 && vfIdx < flyFrames) {
+          if (isFlying) {
             const flyT = Math.min(1, (t * b.vfx.fps) / flyFrames);
-            const startPx = heroX + 42;
+            const startPx = heroX + (isMageUlt ? 52 : 42);
             vx = startPx + flyT * (frontHitX - startPx);
-            vy = groundY - (b.isBoss ? 128 : 96) - Math.sin(flyT * Math.PI) * 14;
+            vy = groundY - (b.isBoss ? 132 : 104) - Math.sin(flyT * Math.PI) * (isMageUlt ? 24 : 14);
             // Glowing projectile flight trail across wide central battlefield
             gCtx.save();
-            const tCol = activeHc === 'mage' ? 'rgba(125,211,252,' : 'rgba(250,204,21,';
-            const grad = gCtx.createLinearGradient(Math.max(startPx, vx - 120), vy, vx, vy);
+            const tailLen = isMageUlt ? 185 : 120;
+            const tailX = Math.max(startPx, vx - tailLen);
+            const tCol = isMageUlt ? 'rgba(253,224,71,' : (activeHc === 'mage' ? 'rgba(125,211,252,' : 'rgba(250,204,21,');
+            const grad = gCtx.createLinearGradient(tailX, vy, vx, vy);
             grad.addColorStop(0, tCol + '0)');
-            grad.addColorStop(0.65, tCol + '0.55)');
-            grad.addColorStop(1, 'rgba(255,255,255,0.92)');
+            grad.addColorStop(0.55, isMageUlt ? 'rgba(125,211,252,0.68)' : tCol + '0.55)');
+            grad.addColorStop(0.85, tCol + '0.92)');
+            grad.addColorStop(1, 'rgba(255,255,255,0.98)');
             gCtx.strokeStyle = grad;
-            gCtx.lineWidth = isUltVfx ? 10 : 5.5;
+            gCtx.lineWidth = isMageUlt ? 16 : (isUltVfx ? 10 : 5.5);
             gCtx.lineCap = 'round';
             gCtx.beginPath();
-            gCtx.moveTo(Math.max(startPx, vx - 120), vy);
+            gCtx.moveTo(tailX, vy);
             gCtx.lineTo(vx, vy);
             gCtx.stroke();
-            for (let k = 1; k <= 4; k++) {
-              const px = vx - k * 22;
+            if (isMageUlt) {
+              // Radiant golden-sky celestial orb + outer star halo flying from staff to monster
+              const orbGrad = gCtx.createRadialGradient(vx, vy, 4, vx, vy, 44);
+              orbGrad.addColorStop(0, 'rgba(255,255,255,1)');
+              orbGrad.addColorStop(0.32, 'rgba(254,240,138,0.95)');
+              orbGrad.addColorStop(0.68, 'rgba(125,211,252,0.55)');
+              orbGrad.addColorStop(1, 'rgba(125,211,252,0)');
+              gCtx.fillStyle = orbGrad;
+              gCtx.beginPath();
+              gCtx.arc(vx, vy, 44, 0, Math.PI * 2);
+              gCtx.fill();
+              // Crisp 4-point celestial star at orb head
+              gCtx.fillStyle = 'rgba(255,255,245,0.95)';
+              gCtx.beginPath();
+              gCtx.moveTo(vx, vy - 28); gCtx.lineTo(vx + 5, vy - 5); gCtx.lineTo(vx + 28, vy);
+              gCtx.lineTo(vx + 5, vy + 5); gCtx.lineTo(vx, vy + 28); gCtx.lineTo(vx - 5, vy + 5);
+              gCtx.lineTo(vx - 28, vy); gCtx.lineTo(vx - 5, vy - 5); gCtx.closePath();
+              gCtx.fill();
+            }
+            const sparkCount = isMageUlt ? 7 : 4;
+            for (let k = 1; k <= sparkCount; k++) {
+              const px = vx - k * (isMageUlt ? 24 : 22);
               if (px > startPx) {
-                gCtx.fillStyle = tCol + (0.75 - k * 0.14) + ')';
+                gCtx.fillStyle = (k % 2 === 0 && isMageUlt ? 'rgba(186,230,253,' : tCol) + Math.max(0.18, 0.85 - k * 0.1) + ')';
                 gCtx.beginPath();
-                gCtx.arc(px, vy + Math.sin(ts * 0.03 + k) * 4, Math.max(1.5, 5 - k), 0, Math.PI * 2);
+                gCtx.arc(px, vy + Math.sin(ts * 0.03 + k * 1.3) * (isMageUlt ? 10 : 4), Math.max(2, (isMageUlt ? 7 : 5) - k * 0.65), 0, Math.PI * 2);
                 gCtx.fill();
               }
             }
