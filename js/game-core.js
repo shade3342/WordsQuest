@@ -17,7 +17,9 @@ const DEFAULT_COMBAT_FORMULAS = {
   DEF_K_PER_LV: 20,
   POTION_HEAL_RATIO: 0.35,
   FULL_HP_POTION_BONUS_G: 50,
-  BOSS_HIT_BONUS_SEC: 2
+  BOSS_HIT_BONUS_SEC: 2,
+  REWARD_AD_MULT: 3,
+  REWARD_AD_DAILY_CAP: 5
 };
 
 const DEFAULT_TIER_ATK_BONUS = {
@@ -548,7 +550,7 @@ function renderFullHeroSelect() {
   const cBtn = document.getElementById('confirmHeroSelectBtn');
   if (cBtn) {
     if (currentUser && currentUser.needs_hero_select) cBtn.textContent = '✦ 이 영웅으로 모험 시작! ✦';
-    else if (isAlreadyActive) cBtn.textContent = '✓ 현재 출전 중 · 로비로 돌아가기';
+    else if (isAlreadyActive) cBtn.innerHTML = '✓ 현재 출전 중 · 로비로 돌아가기';
     else cBtn.textContent = `✦ ${m.name}로 변경하기 ✦`;
   }
   document.querySelectorAll('#fullSelectTabs .fs-tab').forEach(btn => {
@@ -652,7 +654,7 @@ function renderStageMap() {
   if (cxBadge) cxBadge.textContent = `${cleared.size}/9`;
   const contBtn = document.getElementById('continueStageBtn');
   if (contBtn) {
-    contBtn.textContent = `▶ Lv.${curLv} 이어서 도전`;
+    contBtn.innerHTML = `▶ Lv.${curLv} 이어서 도전`;
     contBtn.dataset.startlv = String(curLv);
   }
   const grid = document.getElementById('stageGrid');
@@ -676,10 +678,10 @@ function renderStageMap() {
           </div>
           <p class="text-[11px] text-amber-900/85 font-bold mt-2">단어 ${wc}개 · 제한 ${st.time}초 · 보스 HP ${(st.bossHp||250).toLocaleString()}</p>
           <div class="flex flex-wrap items-center justify-between gap-1 mt-1.5 text-[10px] font-black">
-            <span class="px-2 py-0.5 rounded-md bg-amber-100 border border-amber-400 text-amber-950">⚔️ 권장 ATK ${st.recTotalAtk || 50} (T${st.recTier || st.lv*2})</span>
+            <span class="wq-atk-badge whitespace-nowrap">⚔️권장 ATK ${st.recTotalAtk || 50} (T${st.recTier || st.lv*2})</span>
             ${unlocked && getCurrentHeroStats(st.lv).totalAtk < (st.recTotalAtk || 50)
-              ? '<span class="px-2 py-0.5 rounded-md bg-orange-100 border border-orange-500 text-orange-900">⚠ 무기 강화 추천</span>'
-              : '<span class="px-2 py-0.5 rounded-md bg-emerald-100 border border-emerald-400 text-emerald-900">✓ 적정 전투력</span>'}
+              ? '<span class="wq-warn-badge whitespace-nowrap">⚠ 무기 강화 추천</span>'
+              : '<span class="wq-ok-badge whitespace-nowrap">✓ 적정 전투력</span>'}
           </div>
         </div>
         <button data-startlv="${st.lv}" ${unlocked ? '' : 'disabled'} class="start-lv-btn mt-4 mb-2 w-full py-2.5 rounded-xl text-xs font-black transition ${unlocked ? 'fantasy-btn-gold shadow-lg' : 'bg-stone-300 border-2 border-stone-400 text-stone-700 cursor-not-allowed'}">
@@ -808,7 +810,7 @@ function renderDiabloModal() {
     grid.innerHTML = list.map(it => {
       const isEq = eq[it.slot] === it.id;
       return `
-        <div class="f-card-item rar-${it.rarity} px-3 pt-3 pb-4 text-left flex flex-col justify-between ${isEq ? 'ring-2 ring-emerald-600' : ''}">
+        <div class="f-card-item rar-${it.rarity} px-2.5 pt-3 pb-3 text-left flex flex-col justify-between ${isEq ? 'ring-2 ring-emerald-600' : ''}">
           <div class="flex items-center justify-between gap-1 text-[10px]">
             <span class="font-black text-amber-900 whitespace-nowrap">T${it.tier} · ${it.rarLabel}</span>
             ${isEq ? '<span class="px-1.5 py-0.5 rounded-full f-badge-cleared text-[10px] font-black whitespace-nowrap">장착중</span>' : ''}
@@ -817,8 +819,10 @@ function renderDiabloModal() {
             <img src="${ITEM_IMGS[it.icon]}" alt="${it.name}" style="${itemImgStyle(it)}" class="max-h-12 max-w-full object-contain drop-shadow" />
           </div>
           <div class="text-xs font-black text-amber-950 leading-snug line-clamp-2 min-h-[32px]">${it.name}</div>
-          <div class="text-[10px] font-extrabold ${it.slot==='weapon' ? 'text-amber-800' : 'text-emerald-800'} leading-tight mt-0.5">
-            ${it.slot==='weapon' ? `⚔️ 공격력 +${it.atkBonus||10}` : `❤️+${(it.hpBonus||0).toLocaleString()} · 🛡️+${(it.defBonus||0).toLocaleString()}`}
+          <div class="wq-stat-plate">
+            ${it.slot==='weapon'
+              ? `<div class="wq-stat-row wq-stat-atk">⚔️공격력 +${(it.atkBonus||10).toLocaleString()}</div>`
+              : `<div class="wq-stat-row wq-stat-hp">❤️체력 +${(it.hpBonus||0).toLocaleString()}</div><div class="wq-stat-row wq-stat-def">🛡️방어 +${(it.defBonus||0).toLocaleString()}</div>`}
           </div>
           ${(() => {
             if (isEq) return '';
@@ -903,7 +907,7 @@ function renderShopModal(dialogueMsg = null) {
       btnHtml = `<button data-shopact="short" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 f-btn-wood text-[11px] font-black whitespace-nowrap opacity-80">${it.price.toLocaleString()}G</button>`;
     }
     return `
-      <div class="f-card-item rar-${it.rarity} px-3 pt-3 pb-4 text-left flex flex-col justify-between relative ${isEq ? 'ring-2 ring-emerald-600' : ''}">
+      <div class="f-card-item rar-${it.rarity} px-2.5 pt-3 pb-3 text-left flex flex-col justify-between relative ${isEq ? 'ring-2 ring-emerald-600' : ''}">
         ${it.tier === ((currentUser.unlocked_level || 1) * 2) ? `<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 border border-amber-900 text-[9px] font-black shadow whitespace-nowrap z-10">⭐ Lv.${currentUser.unlocked_level || 1} 추천</span>` : ''}
         <div class="flex items-center justify-between gap-1 text-[10px]">
           <span class="font-black text-amber-900 whitespace-nowrap">T${it.tier} · ${it.rarLabel}</span>
@@ -913,8 +917,10 @@ function renderShopModal(dialogueMsg = null) {
           <img src="${ITEM_IMGS[it.icon]}" alt="${it.name}" style="${itemImgStyle(it)}" class="max-h-12 max-w-full object-contain drop-shadow" />
         </div>
         <div class="text-xs font-black text-amber-950 leading-snug line-clamp-2 min-h-[32px]">${it.name}</div>
-        <div class="text-[10px] font-black ${it.slot==='weapon' ? 'text-amber-800 bg-amber-100/85 border border-amber-300' : 'text-emerald-900 bg-emerald-50 border border-emerald-300'} px-1.5 py-0.5 rounded-md mt-1 truncate">
-          ${it.slot==='weapon' ? `⚔️ 공격력 +${it.atkBonus||10}` : `❤️ 체력 +${(it.hpBonus||0).toLocaleString()} · 🛡️ 방어 +${(it.defBonus||0).toLocaleString()}`}
+        <div class="wq-stat-plate">
+          ${it.slot==='weapon'
+            ? `<div class="wq-stat-row wq-stat-atk">⚔️공격력 +${(it.atkBonus||10).toLocaleString()}</div>`
+            : `<div class="wq-stat-row wq-stat-hp">❤️체력 +${(it.hpBonus||0).toLocaleString()}</div><div class="wq-stat-row wq-stat-def">🛡️방어 +${(it.defBonus||0).toLocaleString()}</div>`}
         </div>
         ${btnHtml}
       </div>
@@ -1251,6 +1257,139 @@ function spawnFloatingText(text, x, y, color = '#facc15') {
   battle.floatingTexts.push({ text, x, y: y - staggerY, color, t: 0, dur: 1.05 });
 }
 
+
+// ==================== REWARDED AD ABSTRACTION (v24 Ch.10 Opt-in 3x Policy) ====================
+window.WordsQuestAds = (() => {
+  const getInitialMode = () => {
+    try {
+      const qs = new URLSearchParams(window.location.search || '');
+      if (qs.get('ad_mock') === '1') return 'MOCK';
+    } catch {}
+    return 'PLACEHOLDER';
+  };
+
+  const getLocalDateKey = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
+  const getCap = () => {
+    const c = Number((typeof COMBAT_FORMULAS !== 'undefined' && COMBAT_FORMULAS.REWARD_AD_DAILY_CAP) || 5);
+    return isFinite(c) && c > 0 ? Math.round(c) : 5;
+  };
+
+  const getMult = () => {
+    const m = Number((typeof COMBAT_FORMULAS !== 'undefined' && COMBAT_FORMULAS.REWARD_AD_MULT) || 3);
+    return isFinite(m) && m >= 2 ? m : 3;
+  };
+
+  const storageKey = (userId) => `wq_reward_ad_daily_${userId || 'guest'}`;
+  const _memDaily = {};
+
+  const getDailyStatus = (userId) => {
+    const today = getLocalDateKey();
+    const cap = getCap();
+    const k = storageKey(userId);
+    let used = 0;
+    try {
+      const raw = localStorage.getItem(k);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.date === today) {
+          used = Math.max(0, Math.min(cap, Number(parsed.used) || 0));
+        }
+      }
+    } catch {
+      const m = _memDaily[k];
+      if (m && m.date === today) used = Math.max(0, Math.min(cap, Number(m.used) || 0));
+    }
+    return { date: today, used, remaining: Math.max(0, cap - used), cap };
+  };
+
+  const recordDailyUse = (userId) => {
+    const st = getDailyStatus(userId);
+    const nextUsed = Math.min(st.cap, st.used + 1);
+    const k = storageKey(userId);
+    _memDaily[k] = { date: st.date, used: nextUsed };
+    try {
+      localStorage.setItem(k, JSON.stringify({ date: st.date, used: nextUsed }));
+    } catch {}
+    return { date: st.date, used: nextUsed, remaining: Math.max(0, st.cap - nextUsed), cap: st.cap };
+  };
+
+  const api = {
+    mode: getInitialMode(),
+    getMult,
+    getCap,
+    getDailyStatus,
+    recordDailyUse,
+    showRewardedAd({ stageLv, baseGold, onReward, onDismiss, onError } = {}) {
+      const mode = api.mode || 'PLACEHOLDER';
+      if (mode === 'PLACEHOLDER') {
+        if (typeof showToast === 'function') {
+          showToast('구글 보상형 광고 연동 준비 중입니다.', 2200);
+        }
+        return;
+      }
+      if (mode === 'MOCK') {
+        // Developer Mock Mode (?ad_mock=1): 2s countdown overlay with early-dismiss option
+        const existing = document.getElementById('wqMockAdOverlay');
+        if (existing) existing.remove();
+        const ov = document.createElement('div');
+        ov.id = 'wqMockAdOverlay';
+        let sec = 2;
+        ov.innerHTML = `
+          <div class="wq-mock-ad-box space-y-3">
+            <div class="text-[11px] font-black text-amber-400 tracking-wider uppercase">DEVELOPER MOCK AD (?ad_mock=1)</div>
+            <div class="text-base font-black">🎬 보상형 광고 시뮬레이션</div>
+            <div id="wqMockAdTimer" class="text-2xl font-black text-amber-300">${sec}초 후 보상 지급</div>
+            <div class="text-xs text-amber-100/80">Lv.${stageLv || 1} 클리어 · 기본 +${(baseGold || 0).toLocaleString()}G</div>
+            <button id="wqMockAdDismissBtn" type="button" class="mt-2 px-4 py-2 rounded-lg f-btn-crimson text-xs font-black">✕ 중도 닫기 (보상 미지급)</button>
+          </div>
+        `;
+        document.body.appendChild(ov);
+        let finished = false;
+        const cleanup = () => {
+          clearInterval(iv);
+          if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+        };
+        const dismissBtn = ov.querySelector('#wqMockAdDismissBtn');
+        if (dismissBtn) {
+          dismissBtn.onclick = () => {
+            if (finished) return;
+            finished = true;
+            cleanup();
+            if (typeof onDismiss === 'function') onDismiss();
+          };
+        }
+        const iv = setInterval(() => {
+          sec -= 1;
+          const tEl = ov.querySelector('#wqMockAdTimer');
+          if (sec > 0) {
+            if (tEl) tEl.textContent = `${sec}초 후 보상 지급`;
+          } else {
+            if (finished) return;
+            finished = true;
+            cleanup();
+            if (typeof onReward === 'function') onReward();
+          }
+        }, 1000);
+        return;
+      }
+      if (mode === 'LIVE') {
+        // TODO: Google H5 Games Ads (adBreak) 또는 AdMob WebView 브리지 연결 지점
+        if (typeof onError === 'function') onError(new Error('LIVE_AD_SDK_NOT_BOUND'));
+        return;
+      }
+      if (typeof onError === 'function') onError(new Error('UNKNOWN_AD_MODE'));
+    }
+  };
+  return api;
+})();
+
 function showBattleResultModal(isVictory) {
   const b = battle;
   const modal = document.getElementById('battleResultModal');
@@ -1278,6 +1417,86 @@ function showBattleResultModal(isVictory) {
   } else {
     wWrap.classList.add('hidden');
     wList.innerHTML = '';
+  }
+
+  // Configure Opt-in Rewarded Ad Slot (Victory Only!)
+  const adSlot = document.getElementById('rewardAdSlot');
+  const adBtn = document.getElementById('btn-reward-ad-claim');
+  const adMain = document.getElementById('rewardAdMainTxt');
+  const adSub = document.getElementById('rewardAdSubTxt');
+  const adPrep = document.getElementById('rewardAdPrepBadge');
+  if (adSlot && adBtn && window.WordsQuestAds) {
+    const uid = (currentUser && (currentUser.id || currentUser.user_id || currentUser.email)) || 'guest';
+    const baseGold = Math.max(0, Math.round(b.earnedGold || 0));
+    if (isVictory && baseGold > 0) {
+      adSlot.classList.remove('hidden');
+      const mult = window.WordsQuestAds.getMult();
+      const extraGold = Math.round(baseGold * Math.max(0, mult - 1));
+      const renderAdBtnState = () => {
+        const st = window.WordsQuestAds.getDailyStatus(uid);
+        adBtn.classList.remove('claimed', 'exhausted');
+        if (adPrep) adPrep.classList.toggle('hidden', window.WordsQuestAds.mode !== 'PLACEHOLDER' || !!b.rewardAdClaimed || st.remaining <= 0);
+        if (b.rewardAdClaimed) {
+          adBtn.disabled = true;
+          adBtn.classList.add('claimed');
+          if (adMain) adMain.innerHTML = `✓ ${mult}배 보상 수령 완료 (+${extraGold.toLocaleString()}G)`;
+          if (adSub) adSub.textContent = `오늘 ${st.remaining}/${st.cap} 남음`;
+        } else if (st.remaining <= 0) {
+          adBtn.disabled = true;
+          adBtn.classList.add('exhausted');
+          if (adMain) adMain.textContent = `오늘의 광고 보상 완료 (0/${st.cap})`;
+          if (adSub) adSub.textContent = '내일 자정(00:00) 초기화';
+        } else {
+          adBtn.disabled = false;
+          if (adMain) adMain.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" class="inline-block mr-1 -mt-0.5 shrink-0" fill="#fef08a" stroke="#4a2c15" stroke-width="2.2"><path d="M3 18h18v2H3zM4 16L2 7l5 4 5-6 5 6 5-4-2 9z"/></svg><span>광고 보고 ${mult}배 받기 (+${extraGold.toLocaleString()}G 추가!)</span>`;
+          if (adSub) adSub.textContent = `오늘 ${st.remaining}/${st.cap} 남음`;
+        }
+      };
+      renderAdBtnState();
+      adBtn.onclick = () => {
+        if (b.rewardAdClaimed || b._rewardAdPending) return;
+        const st = window.WordsQuestAds.getDailyStatus(uid);
+        if (st.remaining <= 0) { renderAdBtnState(); return; }
+        b._rewardAdPending = true;
+        window.WordsQuestAds.showRewardedAd({
+          stageLv: b.st.lv,
+          baseGold,
+          onReward: () => {
+            b._rewardAdPending = false;
+            if (b.rewardAdClaimed) return;
+            b.rewardAdClaimed = true;
+            window.WordsQuestAds.recordDailyUse(uid);
+            b.earnedGold = (b.earnedGold || 0) + extraGold;
+            if (currentUser) currentUser.gold = (currentUser.gold || 0) + extraGold;
+            document.getElementById('resGold').textContent = `+${b.earnedGold.toLocaleString()}G (${mult}배!)`;
+            updateHUD();
+            saveCurrentUser(`reward_ad_${mult}x`);
+            if (typeof showToast === 'function') {
+              showToast(`🎉 ${mult}배 보상 수령 완료! +${extraGold.toLocaleString()}G 획득!`, 2400);
+            }
+            renderAdBtnState();
+          },
+          onDismiss: () => {
+            b._rewardAdPending = false;
+            if (typeof showToast === 'function') {
+              showToast('광고를 끝까지 시청해야 보상이 지급됩니다.', 2000);
+            }
+          },
+          onError: () => {
+            b._rewardAdPending = false;
+            if (typeof showToast === 'function') {
+              showToast('광고를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', 2000);
+            }
+          }
+        });
+        if (window.WordsQuestAds.mode === 'PLACEHOLDER') {
+          b._rewardAdPending = false;
+        }
+      };
+    } else {
+      adSlot.classList.add('hidden');
+      adBtn.onclick = null;
+    }
   }
 
   const pBtn = document.getElementById('resPrimaryBtn');

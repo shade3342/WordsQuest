@@ -99,7 +99,7 @@ function setupWave() {
   if (bcm) bcm.classList.add('hidden');
   const _shortGrade = b.st.name.split('·')[0].trim().replace('초등 ', '초').replace('중학교 ', '중').replace('중등 ', '중').replace('학년', '');
   document.getElementById('battleLevelTag').textContent = `Lv.${b.st.lv}·${_shortGrade}`;
-  document.getElementById('battleWaveText').textContent = b.isBoss ? '👑 BOSS' : `W${b.wave}/${b.maxWaves - 1}`;
+  document.getElementById('battleWaveText').innerHTML = b.isBoss ? '👑 BOSS' : `W${b.wave}/${b.maxWaves - 1}`;
   document.getElementById('bossHpWrap').classList.toggle('hidden', !b.isBoss);
   updateBattleHUD();
   buildQuestion();
@@ -157,10 +157,10 @@ function buildQuestion() {
   b.qStartTime = Date.now();
 
   document.getElementById('battleBanner').classList.add('hidden');
-  document.getElementById('enemyTypeBadge').textContent = b.isBoss ? `👑 보스전 · 타격 시 +${COMBAT_FORMULAS.BOSS_HIT_BONUS_SEC}초 보너스` : b.isDouble ? '⚔️ 더블 몬스터 · 2배 광역 필살기 (+5초)' : b.hasPotion ? (b.hp >= b.maxHp ? `🧪 물약 수호 몬스터 · 풀피 보너스 +${COMBAT_FORMULAS.FULL_HP_POTION_BONUS_G}G` : `🧪 물약 수호 몬스터 · 처치 시 HP ${Math.round(COMBAT_FORMULAS.POTION_HEAL_RATIO*100)}% 회복`) : `일반 몬스터 · HP ${(b.enemies[0]?b.enemies[0].currentHp:50).toLocaleString()}`;
+  /* v50: enemyTypeBadge removed */
   const qpEl = document.getElementById('questionPrompt');
   if (b.currentQ.promptParts) {
-    qpEl.innerHTML = `<span class="px-3 py-0.5 rounded-xl f-badge-parch">${b.currentQ.promptParts[0]}</span><span class="text-amber-700 font-black">+</span><span class="px-3 py-0.5 rounded-xl f-badge-parch">${b.currentQ.promptParts[1]}</span>`;
+    qpEl.innerHTML = `<span class="wq-double-word">${b.currentQ.promptParts[0]}</span><span class="wq-double-plus">+</span><span class="wq-double-word">${b.currentQ.promptParts[1]}</span>`;
   } else {
     qpEl.textContent = b.currentQ.prompt;
   }
@@ -187,7 +187,7 @@ function updateBattleHUD() {
     hpFill.style.width = `${Math.max(0, Math.min(100, ratio * 100))}%`;
     hpFill.className = 'player-hp-fill ' + (ratio > 0.5 ? 'hp-high' : ratio >= 0.25 ? 'hp-mid' : 'hp-low');
     if (hpWrap) hpWrap.classList.toggle('hp-danger', ratio < 0.25 && curHp > 0);
-    hpTxt.textContent = `HP ${curHp.toLocaleString()} / ${maxHp.toLocaleString()}`;
+    hpTxt.innerHTML = `❤️${curHp.toLocaleString()} / ${maxHp.toLocaleString()}`;
   }
   // Thumb-zone ultimate bar (skip overriding while wrong feedback bar is showing)
   const wfBar = document.getElementById('wrongFeedbackBar');
@@ -214,7 +214,7 @@ function updateBattleHUD() {
       if (uDbl) uDbl.classList.add('hidden');
       if (uWrap) uWrap.classList.remove('hidden');
       if (uFill) uFill.style.width = `${(b.ult / 2) * 100}%`;
-      if (uLbl) uLbl.textContent = `⚡ 필살기 충전 ${b.ult}/2`;
+      if (uLbl) uLbl.innerHTML = `⚡필살기 충전 ${b.ult}/2`;
     }
   }
   if (b.isBoss) {
@@ -479,6 +479,14 @@ function triggerHeroAction(anim, isUlt = false) {
       showWrongReviewToast(b.currentQ.word2 ? `${b.currentQ.word} + ${b.currentQ.word2}` : b.currentQ.word, b.currentQ.prompt, b.currentQ.speak);
     }
     updateBattleHUD();
+    // [Item 7] If fatal hit (HP <= 0), immediately fade out & lock quiz choices so stale answer is NEVER left exposed!
+    if (b.hp <= 0) {
+      const cg = document.getElementById('choicesGrid');
+      if (cg) {
+        cg.classList.add('quiz-clearing');
+        cg.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
+      }
+    }
     setTimeout(() => {
       if (!battle) return;
       if (b.hp <= 0) {
@@ -499,7 +507,7 @@ function triggerHeroAction(anim, isUlt = false) {
         buildQuestion();
         updateBattleHUD();
       }
-    }, Math.max(strikeMs + 120, 1450));
+    }, Math.max(strikeMs + 120, 1200));
   }
 }
 
@@ -546,11 +554,19 @@ function gameLoop(ts) {
     const _visW = (_cRect.width > 0 && _cRect.height > 0) ? Math.min(W, H * (_cRect.width / _cRect.height)) : W;
     const _visLeft = (W - _visW) / 2;
     const _visRight = (W + _visW) / 2;
-    const _dynBossSz = Math.min(256, Math.max(196, Math.round(_visW * 0.46)));
-    b.baseHeroX = Math.round(_visLeft + Math.max(72, _visW * 0.22));
+    const _dynMobSz = 106;
+    const _dynDoubleSz = 90;
+    const _dynBossSz = Math.min(202, Math.max(162, Math.round(_dynMobSz * 1.88)));
+    b.baseHeroX = Math.round(_visLeft + Math.max(32, _visW * 0.125));
+    const _d1X = Math.round(_visLeft + _visW * 0.70);
+    const _d2X = Math.round(Math.min(_visLeft + _visW * 0.87, _visRight - _dynDoubleSz * 0.5 - 8));
+    b.doubleX1 = _d1X;
+    b.doubleX2 = _d2X;
     b.targetEnemyX = b.isBoss
-      ? Math.round(_visRight - _dynBossSz * 0.5 - 18)
-      : Math.round(_visRight - (b.isDouble ? 112 : 86));
+      ? Math.round(Math.min(_visLeft + _visW * 0.82, _visLeft + _visW * 0.95 - _dynBossSz * 0.5, _visRight - _dynBossSz * 0.5 - 16))
+      : b.isDouble
+        ? Math.round((_d1X + _d2X) / 2)
+        : Math.round(Math.min(_visLeft + _visW * 0.83, _visRight - _dynMobSz * 0.5 - 12));
     if (b.phase !== 'approach') b.enemyX = b.targetEnemyX;
     // Per-hero sprite frame ticker (Knight 30fps / Archer 10fps / Mage 9fps)
     const activeHc = getActiveHeroClass();
@@ -643,15 +659,35 @@ function gameLoop(ts) {
       b.heroX = b.baseHeroX || 215;
     }
 
-    // Draw natural non-mirrored scrolling biome background (eliminates decalcomania mirror symmetry!)
+    // [Item 6] Seamless feathered biome background tiling (64px alpha cross-fade -> ZERO vertical seam!)
     const bg = ensureBgLoaded(b.st.bg);
     if (bg && bg.complete && bg.naturalWidth) {
-      const tileW = Math.round(W * 1.24);
-      const overlap = 90;
+      const tileW = Math.round(W * 1.26);
+      const overlap = 64;
       const stepW = tileW - overlap;
-      const shift = (((b.scrollX * 0.55) + 140) % stepW + stepW) % stepW;
-      for (let tx = -shift; tx < W + stepW; tx += stepW) {
-        gCtx.drawImage(bg, tx, 0, tileW, H);
+      if (!window._featheredBgCache) window._featheredBgCache = {};
+      let fBg = window._featheredBgCache[b.st.bg];
+      if (!fBg) {
+        fBg = document.createElement('canvas');
+        fBg.width = tileW;
+        fBg.height = H;
+        const fc = fBg.getContext('2d');
+        fc.drawImage(bg, 0, 0, tileW, H);
+        fc.globalCompositeOperation = 'destination-in';
+        const fg = fc.createLinearGradient(0, 0, overlap, 0);
+        fg.addColorStop(0, 'rgba(0,0,0,0)');
+        fg.addColorStop(1, 'rgba(0,0,0,1)');
+        fc.fillStyle = fg;
+        fc.fillRect(0, 0, overlap, H);
+        fc.fillStyle = '#000';
+        fc.fillRect(overlap, 0, tileW - overlap, H);
+        window._featheredBgCache[b.st.bg] = fBg;
+      }
+      const shift = (((b.scrollX * 0.55) + 120) % stepW + stepW) % stepW;
+      // Draw base tile first, then feathered overlapping tiles so seam blends invisibly!
+      gCtx.drawImage(bg, -shift, 0, tileW, H);
+      for (let tx = -shift + stepW; tx < W + stepW; tx += stepW) {
+        gCtx.drawImage(fBg, tx, 0, tileW, H);
       }
     } else {
       gCtx.fillStyle = '#0f172a';
@@ -753,14 +789,14 @@ function gameLoop(ts) {
       if (p >= 1) b.enemyAttack = null;
     }
 
-    const drawEnemy = (ex, sz, isBossUnit = false) => {
+    const drawEnemy = (ex, sz, isBossUnit = false, yOffset = 0) => {
       const shouldFlip = FLIP_MONSTERS.has(monKey);
       let curEx = ex + enemyAttackOffsetX;
       // Guarantee boss never clips past right edge on narrow mobile viewports
       if (isBossUnit && b.phase !== 'approach') {
         curEx = Math.min(curEx, _visRight - sz * 0.5 - 16);
       }
-      const curBob = mBob + enemyAttackLiftY;
+      const curBob = mBob + enemyAttackLiftY + yOffset;
       const idleBreath = b.enemyDeath || b.enemyAttack ? 0 : Math.sin(ts * 0.0055) * 0.025;
       const sx = (enemyAttackScaleX + idleBreath) * (shouldFlip ? -1 : 1);
       const sy = enemyAttackScaleY - idleBreath;
@@ -786,7 +822,7 @@ function gameLoop(ts) {
       const fadeAlpha = b.enemyDeath ? (dProg < 0.72 ? 1 : Math.max(0, 1 - (dProg - 0.72) / 0.28)) : 1;
       gCtx.globalAlpha = fadeAlpha;
       gCtx.fillStyle = 'rgba(0,0,0,0.45)';
-      gCtx.beginPath(); gCtx.ellipse(curEx + (b.enemyDeath ? dProg * 16 : 0), groundY + 4, sz * (isBossUnit ? 0.37 : 0.34), isBossUnit ? 14 : 10, 0, 0, Math.PI * 2); gCtx.fill();
+      gCtx.beginPath(); gCtx.ellipse(curEx + (b.enemyDeath ? dProg * 16 : 0), groundY + 4 + yOffset, sz * (isBossUnit ? 0.37 : 0.34), isBossUnit ? 13 : 8, 0, 0, Math.PI * 2); gCtx.fill();
 
       if (b.enemyDeath && dStrip && dStrip.complete && dStrip.naturalWidth) {
         const frameIdx = Math.min(3, Math.floor(dProg * 4.35));
@@ -879,16 +915,22 @@ function gameLoop(ts) {
         drawUnitHpBar((_visLeft + _visRight) / 2, 46, Math.min(220, Math.round(_visW * 0.56)), 14, b.enemies[0], false, b.st.bossName || 'BOSS');
       }
     } else if (b.isDouble) {
-      drawEnemy(b.enemyX - 48, 148, false);
-      drawEnemy(b.enemyX + 58, 148, false);
+      const _offD = b.enemyX - b.targetEnemyX;
+      const _ex1 = b.doubleX1 + _offD;
+      const _ex2 = b.doubleX2 + _offD;
+      // Draw back monster (Y - 14px) first, then front monster (Y = baseline) for crisp RPG depth!
+      drawEnemy(_ex2, Math.round(_dynDoubleSz * 0.94), false, -14);
+      drawEnemy(_ex1, _dynDoubleSz, false, 0);
       if (!b.enemyDeath && b.enemies) {
-        if (b.enemies[0]) drawUnitHpBar(b.enemyX - 48, groundY - 156, 72, 7, b.enemies[0], false);
-        if (b.enemies[1]) drawUnitHpBar(b.enemyX + 58, groundY - 156, 72, 7, b.enemies[1], false);
+        const _hp1Y = groundY - _dynDoubleSz - 10;
+        const _hp2Y = groundY - _dynDoubleSz - 32;
+        if (b.enemies[0]) drawUnitHpBar(_ex1, _hp1Y, 64, 7, b.enemies[0], false);
+        if (b.enemies[1]) drawUnitHpBar(_ex2, _hp2Y, 64, 7, b.enemies[1], false);
       }
     } else {
-      drawEnemy(b.enemyX, 174, false);
+      drawEnemy(b.enemyX, _dynMobSz, false);
       if (!b.enemyDeath && b.enemies && b.enemies[0]) {
-        drawUnitHpBar(b.enemyX, groundY - 182, 84, 8, b.enemies[0], !!b.hasPotion);
+        drawUnitHpBar(b.enemyX, groundY - _dynMobSz - 12, 80, 8, b.enemies[0], !!b.hasPotion);
       }
     }
 
@@ -937,7 +979,7 @@ function gameLoop(ts) {
     // 2) Draw HERO Sprite IN FRONT OF Enemies (so Knight melee sword & golden ultimate effects are never behind monsters!)
     const heroX = b.heroX || 215;
     gCtx.fillStyle = 'rgba(0,0,0,0.42)';
-    gCtx.beginPath(); gCtx.ellipse(heroX, groundY + 4, 48, 10, 0, 0, Math.PI * 2); gCtx.fill();
+    gCtx.beginPath(); gCtx.ellipse(heroX, groundY + 4, 30, 7, 0, 0, Math.PI * 2); gCtx.fill();
     if (b.healGlow > 0) {
       b.healGlow = Math.max(0, b.healGlow - dt);
       gCtx.save();
@@ -953,12 +995,12 @@ function gameLoop(ts) {
     const heroStrips = ensureHeroLoaded(activeHc);
     const strip = heroStrips[b.heroAnim] || heroStrips.idle;
     if (strip && strip.complete && strip.naturalWidth) {
-      const ds = 315;
+      const ds = 196;
       gCtx.save();
       gCtx.imageSmoothingEnabled = true;
       gCtx.imageSmoothingQuality = 'high';
       let drawX = heroX;
-      let drawY = groundY - ds + 18;
+      let drawY = groundY - ds + 11;
       if (b.heroHurtRecoil > 0) {
         b.heroHurtRecoil = Math.max(0, b.heroHurtRecoil - dt * 2.8);
         drawX -= b.heroHurtRecoil * 20;
@@ -1017,14 +1059,39 @@ function gameLoop(ts) {
         const vImg = IMGS.vfx[activeHc] && IMGS.vfx[activeHc][b.vfx.type];
         if (vImg && vImg.complete && vImg.naturalWidth && vfIdx < b.vfx.frames) {
           const isUltVfx = b.vfx.type === 'ultimate';
-          const vsz = isUltVfx ? 290 : 195;
-          const frontHitX = b.enemyX - (b.isBoss ? 58 : 22);
-          const flyFrames = (activeHc === 'mage' && isUltVfx) ? 0 : 4;
+          const vsz = isUltVfx ? 245 : 165;
+          const frontHitX = b.enemyX - (b.isBoss ? 48 : 18);
+          const flyFrames = (activeHc === 'mage' && isUltVfx) ? 0 : 7;
           let vx, vy;
           if (flyFrames > 0 && vfIdx < flyFrames) {
-            const flyT = (vfIdx + 0.5) / flyFrames;
-            vx = heroX + 54 + flyT * (frontHitX - (heroX + 54));
-            vy = groundY - (b.isBoss ? 148 : 118);
+            const flyT = Math.min(1, (t * b.vfx.fps) / flyFrames);
+            const startPx = heroX + 42;
+            vx = startPx + flyT * (frontHitX - startPx);
+            vy = groundY - (b.isBoss ? 128 : 96) - Math.sin(flyT * Math.PI) * 14;
+            // Glowing projectile flight trail across wide central battlefield
+            gCtx.save();
+            const tCol = activeHc === 'mage' ? 'rgba(125,211,252,' : 'rgba(250,204,21,';
+            const grad = gCtx.createLinearGradient(Math.max(startPx, vx - 120), vy, vx, vy);
+            grad.addColorStop(0, tCol + '0)');
+            grad.addColorStop(0.65, tCol + '0.55)');
+            grad.addColorStop(1, 'rgba(255,255,255,0.92)');
+            gCtx.strokeStyle = grad;
+            gCtx.lineWidth = isUltVfx ? 10 : 5.5;
+            gCtx.lineCap = 'round';
+            gCtx.beginPath();
+            gCtx.moveTo(Math.max(startPx, vx - 120), vy);
+            gCtx.lineTo(vx, vy);
+            gCtx.stroke();
+            for (let k = 1; k <= 4; k++) {
+              const px = vx - k * 22;
+              if (px > startPx) {
+                gCtx.fillStyle = tCol + (0.75 - k * 0.14) + ')';
+                gCtx.beginPath();
+                gCtx.arc(px, vy + Math.sin(ts * 0.03 + k) * 4, Math.max(1.5, 5 - k), 0, Math.PI * 2);
+                gCtx.fill();
+              }
+            }
+            gCtx.restore();
           } else {
             if (!b.vfx.hitTriggered) {
               b.vfx.hitTriggered = true;
@@ -1322,6 +1389,8 @@ document.getElementById('choicesGrid').addEventListener('click', (e) => {
       triggerHeroAction('attack1', false);
     }
   } else {
+    // [Item 7] Immediately lock all 4 choices on wrong tap (prevent double-tap & stale UI)
+    document.querySelectorAll('#choicesGrid button').forEach(btn => { btn.disabled = true; });
     b.classList.add('choice-wrong');
     const correctIdx = battle.currentQ.opts.findIndex(o => o.ok);
     const cBtn = document.querySelector(`#choicesGrid button[data-idx="${correctIdx}"]`);
@@ -1514,9 +1583,9 @@ function openBuyConfirmModal(it) {
     const sim = simulateStatsWithItem(it);
     if (sim) {
       if (it.slot === 'weapon') {
-        spEl.textContent = `⚔️ 장착 시 공격력: ${sim.before.totalAtk} → ${sim.after.totalAtk} (${sim.dAtk >= 0 ? '+' : ''}${sim.dAtk} ${sim.dAtk >= 0 ? '▲' : '▼'})`;
+        spEl.innerHTML = `⚔️ 장착 시 공격력: ${sim.before.totalAtk} → ${sim.after.totalAtk} (${sim.dAtk >= 0 ? '+' : ''}${sim.dAtk} ${sim.dAtk >= 0 ? '▲' : '▼'})`;
       } else {
-        spEl.textContent = `❤️ 최대 체력: ${sim.before.maxHp.toLocaleString()} → ${sim.after.maxHp.toLocaleString()} (${sim.dHp >= 0 ? '+' : ''}${sim.dHp.toLocaleString()} ▲) · 🛡️ 방어력: ${sim.before.totalDef} → ${sim.after.totalDef} (+${sim.dDef})`;
+        spEl.innerHTML = `❤️ 최대 체력: ${sim.before.maxHp.toLocaleString()} → ${sim.after.maxHp.toLocaleString()} (${sim.dHp >= 0 ? '+' : ''}${sim.dHp.toLocaleString()} ▲) · 🛡️ 방어력: ${sim.before.totalDef} → ${sim.after.totalDef} (+${sim.dDef})`;
       }
     }
   }

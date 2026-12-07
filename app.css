@@ -700,3 +700,1820 @@ body {
       white-space: nowrap;
       letter-spacing: -0.01em;
     }
+
+/* ============================================================================
+   v36 MEDIEVAL FANTASY UI/UX OVERHAUL (VARIABLE .wq-btn, 0% OVERFLOW, 2-ROW STATS)
+   ============================================================================ */
+
+/* [Item 2] Variable Fantasy Button System (Replaces stretched 100% 100% PNGs on small/medium buttons!) */
+.fantasy-btn-gold, .f-btn-wood, .f-btn-crimson, .fantasy-btn-royal, .f-btn-sky, .wq-btn {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  background-image: none !important;
+  border-radius: 10px !important;
+  padding: 6px 12px !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.01em;
+  line-height: 1.15 !important;
+  box-sizing: border-box !important;
+  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease !important;
+}
+/* 4-corner micro metallic rivets confined strictly to outer 4px corners (NEVER collides with center text) */
+.fantasy-btn-gold::before, .f-btn-wood::before, .f-btn-crimson::before, .fantasy-btn-royal::before, .f-btn-sky::before,
+.fantasy-btn-gold::after,  .f-btn-wood::after,  .f-btn-crimson::after,  .fantasy-btn-royal::after,  .f-btn-sky::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: 4px;
+  right: 4px;
+  height: 3px;
+  background:
+    radial-gradient(circle 1.5px at 2px 1.5px, rgba(255,248,220,0.88) 70%, transparent 100%),
+    radial-gradient(circle 1.5px at calc(100% - 2px) 1.5px, rgba(255,248,220,0.88) 70%, transparent 100%);
+  opacity: 0.85;
+}
+.fantasy-btn-gold::before, .f-btn-wood::before, .f-btn-crimson::before, .fantasy-btn-royal::before, .f-btn-sky::before { top: 3px; }
+.fantasy-btn-gold::after,  .f-btn-wood::after,  .f-btn-crimson::after,  .fantasy-btn-royal::after,  .f-btn-sky::after  { bottom: 3px; }
+
+.fantasy-btn-gold {
+  background: linear-gradient(180deg, #fff1b8 0%, #f5c344 48%, #d48a18 100%) !important;
+  border: 2px solid #8a5108 !important;
+  color: #3a1d06 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 214, 0.85) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.72), inset 0 -2px 0 rgba(120,53,15,0.35), 0 3px 6px rgba(59,35,20,0.28) !important;
+}
+.f-btn-wood {
+  background: linear-gradient(180deg, #f3d5a3 0%, #d8a35c 50%, #a86c2c 100%) !important;
+  border: 2px solid #6b3f16 !important;
+  color: #3b1d07 !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 208, 0.65) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255,245,220,0.58), inset 0 -2px 0 rgba(78,42,14,0.38), 0 2px 5px rgba(59,35,20,0.22) !important;
+}
+.fantasy-btn-royal, .f-btn-sky {
+  background: linear-gradient(180deg, #d8f3ff 0%, #63c5f7 48%, #1d86cb 100%) !important;
+  border: 2px solid #0f4c7a !important;
+  color: #072642 !important;
+  text-shadow: 0 1px 0 rgba(235, 249, 255, 0.8) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.75), inset 0 -2px 0 rgba(12,74,110,0.38), 0 3px 6px rgba(12,74,110,0.25) !important;
+}
+.f-btn-crimson {
+  background: linear-gradient(180deg, #fb7185 0%, #dc2626 52%, #991b1b 100%) !important;
+  border: 2px solid #5c0f0f !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255,228,230,0.45), inset 0 -2px 0 rgba(69,10,10,0.45), 0 3px 6px rgba(69,10,10,0.28) !important;
+}
+.fantasy-btn-gold:active, .f-btn-wood:active, .f-btn-sky:active, .f-btn-crimson:active {
+  transform: scale(0.97) !important;
+}
+
+/* Keep 4-choice battle gem buttons with ornate image frame + safe 28px side padding! */
+.choice-btn.f-btn-sky {
+  background-color: transparent !important;
+  background-image: var(--ui-btn-sky) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 4px 28px !important;
+  color: #0b2c4d !important;
+}
+.choice-btn.f-btn-sky::before, .choice-btn.f-btn-sky::after { display: none !important; }
+.choice-btn.choice-correct {
+  background-image: url('./assets/ui/choice_correct.webp') !important;
+  background-size: 100% 100% !important;
+  color: #064e3b !important;
+}
+.choice-btn.choice-wrong {
+  background-image: url('./assets/ui/choice_wrong.webp') !important;
+  background-size: 100% 100% !important;
+  color: #7f1d1d !important;
+}
+
+/* Top 4-Tab Primary Navigation: Equal 4-col grid, 0px overflow even at 360px! */
+#headerMetaNav:not(.hidden) {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+body.battle-mode #headerMetaNav, #headerMetaNav.hidden {
+  display: none !important;
+}
+#headerMetaNav .nav-tab-btn {
+  padding: 7px 4px !important;
+  font-size: clamp(11px, 3vw, 13px) !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+}
+#headerMetaNav .nav-tab-btn svg {
+  width: 12px !important;
+  height: 12px !important;
+  flex-shrink: 0 !important;
+}
+@media (max-width: 375px) {
+  #headerMetaNav .nav-tab-btn svg { width: 10px !important; height: 10px !important; }
+  #headerMetaNav .nav-tab-btn { font-size: 10.5px !important; padding: 6px 3px !important; gap: 2px !important; }
+}
+
+/* [Item 4] Top Battle HUD: Guaranteed >= 8px separation between HP bar and BGM button */
+#battleHudBar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  padding: 5px 8px !important;
+  min-height: 40px !important;
+  background: linear-gradient(180deg, #fff7e2 0%, #f1d9a8 100%) !important;
+  border-bottom: 2px solid #b57c24 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 2px 6px rgba(59,35,20,0.2) !important;
+}
+#battleHudLeft {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin-right: 4px !important;
+}
+#battleHudControls {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex-shrink: 0 !important;
+}
+#battleHudControls button {
+  padding: 5px 8px !important;
+  font-size: 10px !important;
+  border-radius: 8px !important;
+  gap: 2px !important;
+}
+#battleHudControls button::before, #battleHudControls button::after { display: none !important; }
+@media (max-width: 375px) {
+  #battleHudControls button { padding: 4px 6px !important; font-size: 9.5px !important; }
+  #battleHudControls button svg { width: 10px !important; height: 10px !important; }
+}
+
+/* [Item 5-3] Fantasy Forged-Gold Glass-Tube Player HP Bar & Badges */
+#playerHpWrap.player-hp-bar {
+  position: relative !important;
+  flex: 1 1 84px !important;
+  min-width: 84px !important;
+  max-width: 170px !important;
+  height: 22px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #1b120c 0%, #2f1f14 100%) !important;
+  border: 2px solid #b88224 !important;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.75), 0 1px 0 rgba(255,248,220,0.6) !important;
+  overflow: hidden !important;
+}
+#playerHpWrap::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  right: 6px;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0));
+  pointer-events: none;
+  z-index: 3;
+}
+.player-hp-fill.hp-high { background: linear-gradient(180deg, #4ade80 0%, #16a34a 55%, #15803d 100%) !important; }
+.player-hp-fill.hp-mid  { background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 55%, #b45309 100%) !important; }
+.player-hp-fill.hp-low  { background: linear-gradient(180deg, #fb7185 0%, #e11d48 55%, #9f1239 100%) !important; }
+.player-hp-text {
+  position: relative;
+  z-index: 4;
+  font-size: 10.5px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.95) !important;
+}
+#battleLevelTag {
+  background: linear-gradient(180deg, #fff2c2 0%, #e8b84b 100%) !important;
+  border: 1.5px solid #8a5108 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.75), 0 1px 3px rgba(59,35,20,0.22) !important;
+  color: #3a1d06 !important;
+}
+#timerSecBadge {
+  background: linear-gradient(180deg, #2b1d12 0%, #18100a 100%) !important;
+  border: 1.5px solid #eab308 !important;
+  color: #fef3c7 !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,248,220,0.22) !important;
+}
+
+/* [Item 5-1] Thumb-Zone Fantasy Forged-Metal Ultimate Gauge & Glowing Rune Ready Button */
+#thumbActionBar {
+  background: linear-gradient(180deg, #2b1b0e 0%, #1b1109 100%) !important;
+  border-top: 2px solid #c9913b !important;
+  border-bottom: 2px solid #8a5108 !important;
+  padding: 5px 10px !important;
+}
+.ult-charge-track {
+  position: relative !important;
+  height: 32px !important;
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, #16100b 0%, #271b12 100%) !important;
+  border: 2px solid #b57c24 !important;
+  box-shadow: inset 0 3px 6px rgba(0,0,0,0.75), 0 1px 0 rgba(255,235,180,0.25) !important;
+  overflow: hidden !important;
+}
+.ult-charge-track::before, .ult-charge-track::after {
+  content: "◆";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #facc15;
+  font-size: 9px;
+  text-shadow: 0 0 6px rgba(250,204,21,0.75);
+  z-index: 4;
+  pointer-events: none;
+}
+.ult-charge-track::before { left: 8px; }
+.ult-charge-track::after  { right: 8px; }
+.ult-charge-fill {
+  background: linear-gradient(90deg, #b45309 0%, #f59e0b 55%, #fde047 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 0 10px rgba(250,204,21,0.5) !important;
+}
+.ult-charge-label {
+  position: relative;
+  z-index: 5;
+  color: #fef3c7 !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.95) !important;
+}
+.ult-ready-btn {
+  position: relative !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 48%, #b45309 100%) !important;
+  border: 2px solid #fef9c3 !important;
+  color: #3a1d06 !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.8) !important;
+  box-shadow: 0 0 14px rgba(250,204,21,0.75), inset 0 2px 0 rgba(255,255,255,0.8) !important;
+}
+.ult-double-banner {
+  position: relative !important;
+  height: 32px !important;
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, #6d28d9 0%, #4c1d95 100%) !important;
+  border: 2px solid #e9d5ff !important;
+  color: #fef3c7 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 0 10px rgba(168,85,247,0.5) !important;
+}
+
+/* [Item 5-2] Fantasy Crimson Warning Scroll Banner for Wrong Feedback */
+.wrong-feedback-inline {
+  position: relative !important;
+  min-height: 32px !important;
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, #7f1d1d 0%, #450a0a 100%) !important;
+  border: 2px solid #eab308 !important;
+  color: #fef2f2 !important;
+  padding: 4px 12px !important;
+  font-size: 11.5px !important;
+  font-weight: 900 !important;
+  box-shadow: inset 0 1px 0 rgba(254,202,202,0.35), 0 3px 10px rgba(0,0,0,0.45) !important;
+}
+
+/* [Item 5-4] Quiz Card Engraved Nameplate & Parchment Word Plaque */
+#quizCard {
+  background: linear-gradient(180deg, #fdf3d8 0%, #f1dca9 100%) !important;
+  border-top: 2px solid #c9913b !important;
+}
+#enemyTypeBadge {
+  background: linear-gradient(180deg, #432814 0%, #261509 100%) !important;
+  border: 1.5px solid #d99b2e !important;
+  color: #fef3c7 !important;
+  box-shadow: inset 0 1px 0 rgba(255,235,180,0.3), 0 2px 5px rgba(0,0,0,0.28) !important;
+}
+#questionPrompt {
+  background: linear-gradient(180deg, #fffdf6 0%, #f5e5be 100%) !important;
+  border: 2px solid #c48c32 !important;
+  border-radius: 12px !important;
+  padding: 4px 14px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 6px rgba(92,54,18,0.16) !important;
+  min-width: 140px;
+}
+
+/* [Item 1 & 5-5] Fantasy Item Cards + 2-Row Recessed Stat Plate (ZERO Ellipsis!) */
+.f-card-item {
+  background: linear-gradient(180deg, #fffcf2 0%, #f4e2bc 100%) !important;
+  border: 2px solid #a67130 !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.9), inset 0 -2px 0 rgba(120,68,18,0.18), 0 4px 10px rgba(59,35,20,0.18) !important;
+}
+.f-card-item.rar-common { border-color: #9c6b34 !important; }
+.f-card-item.rar-rare   { border-color: #2563eb !important; background: linear-gradient(180deg, #f5faff 0%, #dbeafe 100%) !important; box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.95), 0 4px 12px rgba(37,99,235,0.22) !important; }
+.f-card-item.rar-epic   { border-color: #7c3aed !important; background: linear-gradient(180deg, #faf5ff 0%, #ede9fe 100%) !important; box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.95), 0 4px 14px rgba(124,58,237,0.26) !important; }
+.f-card-item.rar-mythic { border-color: #d97706 !important; background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%) !important; box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.95), 0 0 14px rgba(245,158,11,0.42) !important; }
+
+.wq-stat-plate {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 5px 6px;
+  margin-top: 4px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #2a1d12 0%, #1d140c 100%);
+  border: 1.5px solid #b57c24;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.65);
+  box-sizing: border-box;
+}
+.wq-stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: clamp(10.5px, 2.9vw, 12.5px);
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+.wq-stat-atk { color: #fde047; }
+.wq-stat-hp  { color: #6ee7b7; }
+.wq-stat-def { color: #7dd3fc; }
+
+/* [Item 5-6] Lobby Carved Fantasy Badges & Gold Coin Pouch */
+.f-badge-gold {
+  background: linear-gradient(180deg, #fff5c7 0%, #f3c654 100%) !important;
+  border: 1.5px solid #9a6110 !important;
+  color: #3a1d06 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 2px 4px rgba(74,37,11,0.2) !important;
+}
+.f-badge-parch {
+  background: linear-gradient(180deg, #fffdf5 0%, #eed7a8 100%) !important;
+  border: 1.5px solid #b07a2a !important;
+  color: #422209 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 3px rgba(74,37,11,0.15) !important;
+}
+.f-badge-cleared {
+  background: linear-gradient(180deg, #fef08a 0%, #eab308 100%) !important;
+  border: 1.5px solid #854d0e !important;
+  color: #422006 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 2px 4px rgba(133,77,14,0.25) !important;
+}
+.ribbon-pill {
+  background: linear-gradient(180deg, #fff8e3 0%, #edd49d 100%) !important;
+  border: 2px solid #b57c24 !important;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.85), 0 4px 10px rgba(59,35,20,0.18) !important;
+}
+.wq-atk-badge {
+  background: linear-gradient(180deg, #3b2412 0%, #241509 100%) !important;
+  border: 1.5px solid #d99b2e !important;
+  color: #fde68a !important;
+  padding: 2px 7px;
+  border-radius: 7px;
+}
+.wq-warn-badge {
+  background: linear-gradient(180deg, #9a3412 0%, #7c2d12 100%) !important;
+  border: 1.5px solid #fbbf24 !important;
+  color: #fef3c7 !important;
+  padding: 2px 7px;
+  border-radius: 7px;
+}
+.wq-ok-badge {
+  background: linear-gradient(180deg, #065f46 0%, #064e3b 100%) !important;
+  border: 1.5px solid #6ee7b7 !important;
+  color: #ecfdf5 !important;
+  padding: 2px 7px;
+  border-radius: 7px;
+}
+
+/* [Item 5-7] Top Ad Slot Solid Dark-Wood & Gold Trim Frame (No Flat Dashed Box!) */
+#ad-banner-top {
+  background: linear-gradient(180deg, #24170d 0%, #160e08 100%) !important;
+  border-bottom: 2px solid #c9913b !important;
+  box-shadow: inset 0 -1px 0 rgba(255,235,180,0.22) !important;
+}
+.ad-banner-placeholder {
+  border: 1px solid rgba(201, 145, 59, 0.55) !important;
+  background: rgba(14, 9, 5, 0.55) !important;
+  color: #d6b67c !important;
+  border-radius: 6px !important;
+}
+
+/* [Item 8] Shop & Inventory Bottom Gradient Fade Mask + Header Gap */
+.wq-scroll-fade-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.wq-scroll-fade-wrap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28px;
+  background: linear-gradient(180deg, rgba(253, 246, 227, 0) 0%, rgba(253, 246, 227, 0.96) 100%);
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* ============================================================================
+   v37 ORIGINAL FANTASY BUTTON 9-SLICE (border-image) + BREATHING ROOM OVERHAUL
+   ============================================================================ */
+
+/* [Item 1] Restore 100% Original Fantasy Button PNG/WebP via True CSS 9-Slice (border-image)
+   Left & Right ornate endcaps live strictly inside border-width -> ZERO text collision! */
+.fantasy-btn-gold, .f-btn-wood, .f-btn-crimson, .fantasy-btn-royal, .f-btn-sky {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border-image-repeat: stretch !important;
+  box-sizing: border-box !important;
+  line-height: 1.15 !important;
+  font-weight: 900 !important;
+  filter: drop-shadow(0 2px 3px rgba(59, 35, 20, 0.28));
+  transition: transform 0.12s ease, filter 0.12s ease !important;
+}
+/* Remove v36 pseudo-rivets so original ornate PNG artwork shines cleanly */
+.fantasy-btn-gold::before, .f-btn-wood::before, .f-btn-crimson::before, .fantasy-btn-royal::before, .f-btn-sky::before,
+.fantasy-btn-gold::after,  .f-btn-wood::after,  .f-btn-crimson::after,  .fantasy-btn-royal::after,  .f-btn-sky::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Exact PIL-measured 9-slice coordinates for all 4 original button sheets */
+.fantasy-btn-gold {
+  border-image-source: var(--ui-btn-gold) !important;
+  border-image-slice: 18 105 18 105 fill !important;
+  color: #3a1d06 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 214, 0.9) !important;
+}
+.fantasy-btn-royal, .f-btn-sky {
+  border-image-source: var(--ui-btn-sky) !important;
+  border-image-slice: 16 88 16 88 fill !important;
+  color: #072642 !important;
+  text-shadow: 0 1px 0 rgba(235, 249, 255, 0.9) !important;
+}
+.f-btn-crimson {
+  border-image-source: var(--ui-btn-crimson) !important;
+  border-image-slice: 18 108 18 108 fill !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72) !important;
+}
+.f-btn-wood {
+  border-image-source: var(--ui-btn-wood) !important;
+  border-image-slice: 24 128 24 128 fill !important;
+  color: #3b1d07 !important;
+  text-shadow: 0 1px 0 rgba(255, 246, 224, 0.85) !important;
+}
+
+/* Tier B (Default Medium Buttons: 내 인벤토리, 닫기, 이어서 도전, 몬스터 도감, 상점 탭/구매) */
+.fantasy-btn-gold, .f-btn-wood, .f-btn-crimson, .fantasy-btn-royal, .f-btn-sky {
+  border-width: 7px 14px !important;
+  padding: 1px 4px !important;
+}
+
+/* Tier A (Small Buttons: BGM, 발음, 나가기, 상단 4탭) */
+#battleHudControls button,
+#headerMetaNav .nav-tab-btn {
+  border-width: 5px 10px !important;
+  padding: 0 3px !important;
+  font-size: clamp(10.5px, 2.8vw, 12px) !important;
+}
+@media (max-width: 375px) {
+  #headerMetaNav .nav-tab-btn {
+    border-width: 5px 8px !important;
+    padding: 0 2px !important;
+    font-size: 10.5px !important;
+  }
+  #battleHudControls button {
+    border-width: 5px 8px !important;
+    padding: 0 2px !important;
+    font-size: 10px !important;
+  }
+}
+
+/* Tier C (Large CTA Buttons: 모험 출발, 로그인하고 모험 시작, 이 영웅으로 모험 시작) */
+.start-lv-btn.fantasy-btn-gold,
+#authSubmitBtn,
+#confirmHeroSelectBtn {
+  border-width: 9px 20px !important;
+  padding: 2px 6px !important;
+}
+
+/* 4-Choice Blue Gem Buttons: Keep crisp v36 image frame + safe side padding + 8px 10px grid gap */
+.choice-btn.f-btn-sky {
+  border-width: 0 !important;
+  border-image-source: none !important;
+  background-color: transparent !important;
+  background-image: var(--ui-btn-sky) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  padding: 4px 28px !important;
+  min-height: 46px !important;
+  height: 46px !important;
+}
+@media (min-height: 780px) {
+  .choice-btn.f-btn-sky {
+    min-height: 50px !important;
+    height: 50px !important;
+  }
+}
+.choice-btn.choice-correct {
+  background-image: url('./assets/ui/choice_correct.webp') !important;
+  border-image-source: none !important;
+  color: #064e3b !important;
+}
+.choice-btn.choice-wrong {
+  background-image: url('./assets/ui/choice_wrong.webp') !important;
+  border-image-source: none !important;
+  color: #7f1d1d !important;
+}
+
+/* [Item 3] Full-Screen Breathing Room & Spacing Polish */
+/* Battle 2x2 Choice Grid & Quiz Card */
+#choicesGrid {
+  gap: 8px 10px !important;
+}
+#quizCard {
+  padding: 8px 10px 10px 10px !important;
+}
+#quizCard > div:first-child {
+  gap: 6px !important;
+  margin-bottom: 8px !important;
+}
+
+/* Battle Thumb Action Bar (Ultimate / Wrong Scroll) Breathing Room */
+#thumbActionBar {
+  padding: 6px 10px !important;
+}
+
+/* Battle Top 1-Row HUD */
+#battleHudBar {
+  padding: 6px 8px !important;
+  gap: 6px !important;
+}
+#battleWaveText {
+  margin: 0 4px !important;
+}
+
+/* Main Lobby Header & Quest Board & Stage Cards */
+header.fantasy-header > div {
+  gap: 8px !important;
+  padding-bottom: 8px !important;
+}
+#headerMetaNav:not(.hidden) {
+  gap: 6px !important;
+}
+#viewMap > .diablo-panel {
+  gap: 10px !important;
+  padding-bottom: 14px !important;
+}
+#viewMap > .diablo-panel .flex-wrap {
+  gap: 8px !important;
+}
+#stageGrid .fantasy-card {
+  padding-bottom: 14px !important;
+}
+#stageGrid .start-lv-btn {
+  margin-top: 10px !important;
+  margin-bottom: 4px !important;
+}
+
+/* Shop & Inventory Modal Flex Split (ZERO Top Clipping on Guide Text!) + Spacious Grid */
+#shopModal > div, #diabloModal > div {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+#shopModal > div > div:first-child,
+#diabloModal > div > div:first-child {
+  flex-shrink: 0 !important;
+  position: relative !important;
+}
+#shopModal .wq-scroll-fade-wrap {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+#shopModal .bag-scroll {
+  padding: 12px 10px 28px 10px !important;
+}
+#shopSlotFilters, #invSlotFilters {
+  gap: 6px !important;
+}
+#shopGrid, #diabloGrid {
+  gap: 10px !important;
+  padding: 0 2px 14px 2px !important;
+}
+.f-card-item {
+  padding: 12px 10px !important;
+  gap: 6px !important;
+}
+
+/* ============================================================================
+   v39 HYBRID FANTASY UI POLISH & FULL PADDING/SPACING OVERHAUL
+   ============================================================================ */
+
+/* 1. Hybrid Hierarchy: Secondary Tabs, Filter Chips, Battle Controls -> Clean Refined Parchment/Leather/Gold-Trim
+   (No cramped 9-slice border eating into text; Active tab gets warm golden aura!) */
+#headerMetaNav .nav-tab-btn,
+#shopSlotFilters .sf-btn,
+#invSlotFilters .if-btn,
+#shopToggleUnowned,
+#shopToggleAfford,
+#battleHudControls button,
+#goToInvFromShopBtn,
+#goToShopFromInvBtn,
+#closeShopBtn,
+#closeDiabloBtn,
+#openCodexBtn {
+  border-image-source: none !important;
+  border-style: solid !important;
+  border-width: 1.5px !important;
+  border-radius: 10px !important;
+  filter: none !important;
+}
+
+/* Secondary Inactive Wood/Parchment Tone */
+#headerMetaNav .nav-tab-btn.f-btn-wood,
+#shopSlotFilters .sf-btn.f-btn-wood,
+#invSlotFilters .if-btn.f-btn-wood,
+#shopToggleUnowned.f-btn-wood,
+#shopToggleAfford.f-btn-wood,
+#battleHudControls button.f-btn-wood,
+#openCodexBtn.f-btn-wood {
+  background: linear-gradient(180deg, #f8e7c4 0%, #e4c084 100%) !important;
+  border-color: #8c5c22 !important;
+  color: #3b1d07 !important;
+  box-shadow: inset 0 1px 0 rgba(255,250,235,0.8), 0 2px 4px rgba(59,35,20,0.18) !important;
+}
+
+/* Secondary Active Tab: Subtle Golden Glow (immediately distinguishes active vs inactive!) */
+#headerMetaNav .nav-tab-btn.fantasy-btn-gold,
+#shopSlotFilters .sf-btn.fantasy-btn-gold,
+#invSlotFilters .if-btn.fantasy-btn-gold,
+#shopToggleUnowned.fantasy-btn-gold,
+#shopToggleAfford.fantasy-btn-gold,
+#goToShopFromInvBtn.fantasy-btn-gold {
+  background: linear-gradient(180deg, #fff4bd 0%, #f5c344 55%, #d99116 100%) !important;
+  border-color: #eab308 !important;
+  color: #3a1d06 !important;
+  box-shadow: 0 0 8px rgba(234, 179, 8, 0.55), inset 0 1px 0 rgba(255,255,255,0.9) !important;
+}
+
+/* Secondary Sky & Crimson Hybrid Buttons */
+#battleHudControls button.f-btn-sky,
+#goToInvFromShopBtn.f-btn-sky {
+  background: linear-gradient(180deg, #e0f5ff 0%, #7dd3fc 55%, #38bdf8 100%) !important;
+  border-color: #0369a1 !important;
+  color: #082f49 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 2px 4px rgba(8,47,73,0.18) !important;
+}
+#battleHudControls button.f-btn-crimson,
+#closeShopBtn.f-btn-crimson,
+#closeDiabloBtn.f-btn-crimson {
+  background: linear-gradient(180deg, #fb7185 0%, #dc2626 55%, #991b1b 100%) !important;
+  border-color: #7f1d1d !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255,228,230,0.45), 0 2px 4px rgba(69,10,10,0.25) !important;
+}
+
+/* 2. [Shop & Inventory] Custom Fantasy Parchment Dropdown (Replaces Plain White Web <select>!) */
+#shopSortSelect {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-color: #fdf6e3 !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239a6b32' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #fdf6e3 0%, #f3e2c0 100%) !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: right 10px center, 0 0 !important;
+  background-size: 13px 13px, 100% 100% !important;
+  border: 1.5px solid #9a6b32 !important;
+  border-radius: 10px !important;
+  color: #3a1d06 !important;
+  font-weight: 900 !important;
+  padding: 8px 32px 8px 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.88), 0 2px 5px rgba(74,37,11,0.16) !important;
+  cursor: pointer;
+}
+
+/* Shop Category 6-Tabs & Filter 2-Chips Generous Padding (>= 5px all around) */
+#shopSlotFilters, #invSlotFilters {
+  gap: 8px !important;
+}
+#shopSlotFilters .sf-btn, #invSlotFilters .if-btn {
+  min-height: 34px !important;
+  padding: 6px 8px !important;
+  font-size: 11px !important;
+}
+#shopToggleUnowned, #shopToggleAfford {
+  min-height: 34px !important;
+  padding: 6px 12px !important;
+  font-size: 11px !important;
+}
+#shopModal .bg-amber-100\/70 {
+  margin: 10px 0 !important;
+  padding: 8px 10px !important;
+  gap: 8px !important;
+  background: linear-gradient(180deg, #faeccf 0%, #f1dab0 100%) !important;
+  border: 1.5px solid #c48d3a !important;
+}
+
+/* Shop Header Buttons & Leo Dialogue Box Padding */
+#goToInvFromShopBtn, #goToShopFromInvBtn, #closeShopBtn, #closeDiabloBtn {
+  padding: 6px 12px !important;
+  min-height: 32px !important;
+}
+#shopModal .sm\:col-span-7 {
+  padding: 12px 14px !important;
+}
+.f-card-item {
+  padding: 12px 10px 12px 10px !important;
+}
+.wq-stat-plate {
+  padding: 7px 10px !important;
+  margin-top: 6px !important;
+  border-radius: 8px !important;
+}
+
+/* 3. [Main Lobby] Breathing Room & Generous Badge/Button Padding */
+header.fantasy-header > div {
+  padding-bottom: 10px !important;
+}
+#headerMetaNav:not(.hidden) {
+  margin-top: 8px !important;
+  gap: 6px !important;
+}
+#headerMetaNav .nav-tab-btn {
+  padding: 6px 6px !important;
+  min-height: 34px !important;
+  gap: 3px !important;
+  font-size: clamp(10.5px, 2.8vw, 12px) !important;
+}
+@media (max-width: 375px) {
+  #headerMetaNav .nav-tab-btn {
+    padding: 6px 4px !important;
+    font-size: 10.5px !important;
+    gap: 2px !important;
+  }
+}
+
+/* Quest Board Card & Bottom 2 Buttons */
+#viewMap > .diablo-panel {
+  padding-bottom: 16px !important;
+}
+#viewMap > .diablo-panel .flex-wrap {
+  margin-top: 10px !important;
+  gap: 8px !important;
+}
+#continueStageBtn {
+  padding: 7px 12px !important;
+  border-width: 6px 12px !important;
+}
+#openCodexBtn {
+  padding: 7px 12px !important;
+  min-height: 36px !important;
+}
+
+/* Middle Banner & Stage Card Badges & CTA Margin */
+#viewMap > .ribbon-pill {
+  margin: 12px 0 !important;
+  padding: 12px 16px !important;
+}
+#stageGrid .f-badge-cleared,
+#stageGrid .f-badge-parch,
+#stageGrid .f-badge-gold,
+#stageGrid .wq-atk-badge,
+#stageGrid .wq-warn-badge,
+#stageGrid .wq-ok-badge {
+  padding: 4px 10px !important;
+}
+#stageGrid .fantasy-card {
+  padding-bottom: 14px !important;
+}
+#stageGrid .start-lv-btn {
+  margin-top: 12px !important;
+  width: calc(100% - 12px) !important;
+  margin-left: 6px !important;
+  margin-right: 6px !important;
+}
+
+/* 4. [Battle Screen] Top 1-Row HUD Spacing, Timer Badge, Thumb Bar, Quiz Bottom Safe Margin */
+#battleHudBar {
+  padding: 6px 8px !important;
+  gap: 6px !important;
+  margin-top: 3px !important;
+  margin-bottom: 3px !important;
+}
+#battleLevelTag {
+  padding: 4px 8px !important;
+}
+#battleWaveText {
+  padding: 0 6px !important;
+  margin: 0 2px !important;
+}
+#battleHudControls {
+  gap: 5px !important;
+}
+#battleHudControls button {
+  padding: 5px 8px !important;
+  min-height: 28px !important;
+  gap: 3px !important;
+}
+@media (max-width: 375px) {
+  #battleHudControls button {
+    padding: 5px 6px !important;
+    font-size: 9.5px !important;
+  }
+}
+
+#timerSecBadge {
+  top: 8px !important;
+  right: 8px !important;
+  padding: 4px 10px !important;
+}
+#thumbActionBar {
+  padding: 6px 10px !important;
+}
+#enemyTypeBadge {
+  margin-top: 4px !important;
+  padding: 4px 14px !important;
+}
+#questionPrompt {
+  margin: 6px 0 8px 0 !important;
+  padding: 6px 16px !important;
+}
+#choicesGrid {
+  gap: 8px 10px !important;
+}
+#quizCard {
+  padding: 6px 10px max(12px, env(safe-area-inset-bottom)) 10px !important;
+}
+
+/* Guarantee HP <-> W1/5 >= 6px AND W1/5 <-> BGM >= 8px on 360x640 & 390x844 */
+#battleHudLeft {
+  margin-right: 6px !important;
+  gap: 6px !important;
+}
+#playerHpWrap.player-hp-bar {
+  min-width: 74px !important;
+}
+#battleWaveText {
+  padding: 0 2px !important;
+  margin-left: 2px !important;
+  margin-right: 4px !important;
+}
+
+/* ============================================================================
+   v40 UNIFIED BATTLE HUD + 3D GAME BUTTON BEVELS + SHOP ABOVE-THE-FOLD POLISH
+   ============================================================================ */
+
+/* Subtle parchment micro-grain overlay for commercial 2D RPG surface richness */
+:root {
+  --wq-parch-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='64' height='64' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+}
+
+/* [Item 4] Top Ad Slot: Solid dark-wood & thin metallic gold frame (Zero dashed lines!) */
+#ad-banner-top {
+  background: var(--wq-parch-grain), linear-gradient(180deg, #27180d 0%, #170e07 100%) !important;
+  border-bottom: 1.5px solid #9e6e27 !important;
+  box-shadow: inset 0 -1px 0 rgba(255,236,184,0.18) !important;
+}
+.ad-banner-placeholder {
+  border: 1px solid rgba(184, 134, 48, 0.5) !important;
+  border-style: solid !important;
+  background: linear-gradient(180deg, rgba(36, 22, 12, 0.85) 0%, rgba(20, 12, 7, 0.92) 100%) !important;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.6) !important;
+  color: #d9be8b !important;
+  border-radius: 6px !important;
+}
+
+/* [Item 1] Unified Seamless Battle Top Header + 2nd Row Battle HUD (0px External Gap!) */
+body.battle-mode main {
+  padding: 0 !important;
+}
+body.battle-mode header.fantasy-header {
+  background: var(--wq-parch-grain), linear-gradient(180deg, #fff6df 0%, #f5dfaf 100%) !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+body.battle-mode header.fantasy-header > div {
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+}
+body.battle-mode #battleHudBar {
+  position: relative !important;
+  margin: 0 !important;
+  padding: 6px 8px 7px 8px !important;
+  background: var(--wq-parch-grain), linear-gradient(180deg, #f5dfaf 0%, #ead098 100%) !important;
+  border-top: none !important;
+  border-bottom: 2px solid #8c5a2b !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 248, 220, 0.45) !important;
+}
+/* Engraved 1px gold hairline divider INSIDE the unified header */
+body.battle-mode #battleHudBar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8px;
+  right: 8px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, #c89b4b 20%, #b37e28 50%, #c89b4b 80%, transparent 100%);
+  pointer-events: none;
+}
+
+/* [Item 2] 3D Game Button Bevel Upgrade (Top 4 Tabs, Battle Controls, Shop/Inv Tabs, Filters, Dropdown) */
+#headerMetaNav .nav-tab-btn.f-btn-wood,
+#shopSlotFilters .sf-btn.f-btn-wood,
+#invSlotFilters .if-btn.f-btn-wood,
+#shopToggleUnowned.f-btn-wood,
+#shopToggleAfford.f-btn-wood,
+#battleHudControls button.f-btn-wood,
+#openCodexBtn.f-btn-wood {
+  background: linear-gradient(180deg, #fae8c4 0%, #e4be7e 52%, #c9974c 100%) !important;
+  border: 1.5px solid #6e4214 !important;
+  color: #381b05 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 225, 0.78) !important;
+  box-shadow:
+    0 3px 0 #6e4214,
+    0 4px 8px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1px 0 rgba(92, 48, 12, 0.28) !important;
+}
+#headerMetaNav .nav-tab-btn.f-btn-wood:active,
+#shopSlotFilters .sf-btn.f-btn-wood:active,
+#invSlotFilters .if-btn.f-btn-wood:active,
+#shopToggleUnowned.f-btn-wood:active,
+#shopToggleAfford.f-btn-wood:active,
+#battleHudControls button.f-btn-wood:active,
+#openCodexBtn.f-btn-wood:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 #6e4214, inset 0 2px 4px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Active Tab / Gold 3D Metallic Bevel + Subtle Golden Lift Glow */
+#headerMetaNav .nav-tab-btn.fantasy-btn-gold,
+#shopSlotFilters .sf-btn.fantasy-btn-gold,
+#invSlotFilters .if-btn.fantasy-btn-gold,
+#shopToggleUnowned.fantasy-btn-gold,
+#shopToggleAfford.fantasy-btn-gold,
+#goToShopFromInvBtn.fantasy-btn-gold {
+  background: linear-gradient(180deg, #fff6c2 0%, #f8c83c 48%, #d48912 100%) !important;
+  border: 1.5px solid #8a4f06 !important;
+  color: #3a1d06 !important;
+  text-shadow: 0 1px 0 rgba(255, 250, 224, 0.9) !important;
+  box-shadow:
+    0 3px 0 #7c4706,
+    0 0 10px rgba(234, 179, 8, 0.55),
+    0 4px 8px rgba(0, 0, 0, 0.25),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(120, 53, 15, 0.32) !important;
+}
+#headerMetaNav .nav-tab-btn.fantasy-btn-gold:active,
+#shopSlotFilters .sf-btn.fantasy-btn-gold:active,
+#invSlotFilters .if-btn.fantasy-btn-gold:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 #7c4706, inset 0 2px 4px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Sapphire Sky 3D Action Buttons (발음, 내 인벤토리) */
+#battleHudControls button.f-btn-sky,
+#goToInvFromShopBtn.f-btn-sky {
+  background: linear-gradient(180deg, #e0f6ff 0%, #6acbf8 48%, #2292d4 100%) !important;
+  border: 1.5px solid #0b4a73 !important;
+  color: #06253d !important;
+  text-shadow: 0 1px 0 rgba(235, 250, 255, 0.85) !important;
+  box-shadow:
+    0 3px 0 #0b4a73,
+    0 4px 8px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(7, 56, 89, 0.3) !important;
+}
+#battleHudControls button.f-btn-sky:active,
+#goToInvFromShopBtn.f-btn-sky:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 #0b4a73, inset 0 2px 4px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Crimson Ruby 3D Alert Buttons (× 나가기, 닫기 ×) */
+#battleHudControls button.f-btn-crimson,
+#closeShopBtn.f-btn-crimson,
+#closeDiabloBtn.f-btn-crimson {
+  background: linear-gradient(180deg, #fb7185 0%, #dc2626 50%, #991b1b 100%) !important;
+  border: 1.5px solid #5c0c0c !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72) !important;
+  box-shadow:
+    0 3px 0 #5c0c0c,
+    0 4px 8px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 228, 230, 0.55),
+    inset 0 -1px 0 rgba(69, 10, 10, 0.42) !important;
+}
+#battleHudControls button.f-btn-crimson:active,
+#closeShopBtn.f-btn-crimson:active,
+#closeDiabloBtn.f-btn-crimson:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 #5c0c0c, inset 0 2px 4px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Battle HUD 2nd-Row Compact 3D Bevel Tuning (2px bottom bevel so 1-row stays crisp) */
+#battleHudControls button {
+  margin-bottom: 2px !important;
+  box-shadow:
+    0 2px 0 rgba(59, 30, 10, 0.75),
+    0 3px 5px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22) !important;
+}
+#battleHudControls button.f-btn-sky { box-shadow: 0 2px 0 #0b4a73, 0 3px 5px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.8), inset 0 -1px 0 rgba(7,56,89,0.28) !important; }
+#battleHudControls button.f-btn-crimson { box-shadow: 0 2px 0 #5c0c0c, 0 3px 5px rgba(0,0,0,0.26), inset 0 1px 0 rgba(255,228,230,0.5), inset 0 -1px 0 rgba(69,10,10,0.38) !important; }
+
+/* 3D Forged-Iron Engraved Badges (Lv.1·초1, 정복 완료, 권장 ATK, 적정 전투력, +250G) */
+#battleLevelTag, .f-badge-gold, .f-badge-cleared {
+  box-shadow:
+    0 2px 0 #7c4d0f,
+    0 3px 5px rgba(59, 35, 20, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+.f-badge-parch {
+  background: var(--wq-parch-grain), linear-gradient(180deg, #fffdf6 0%, #ecd4a2 100%) !important;
+  box-shadow:
+    0 2px 0 #916424,
+    0 2px 4px rgba(59, 35, 20, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+}
+.wq-atk-badge {
+  box-shadow: 0 2px 0 #140b04, inset 0 1px 0 rgba(255, 232, 163, 0.32) !important;
+}
+.wq-ok-badge {
+  box-shadow: 0 2px 0 #022c22, inset 0 1px 0 rgba(167, 243, 208, 0.42) !important;
+}
+.wq-warn-badge {
+  box-shadow: 0 2px 0 #431407, inset 0 1px 0 rgba(254, 215, 170, 0.42) !important;
+}
+
+/* Fantasy Parchment Dropdown 3D Bevel */
+#shopSortSelect {
+  box-shadow:
+    0 2.5px 0 #7a5220,
+    0 3px 6px rgba(59, 35, 20, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Wrong Warning Scroll Banner: Crimson Velvet + Double Gold Line + Left/Right Diamond Seals */
+.wrong-feedback-inline {
+  background: var(--wq-parch-grain), linear-gradient(180deg, #881337 0%, #580b1d 55%, #3b0712 100%) !important;
+  border: 2px solid #eab308 !important;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(254, 240, 138, 0.28),
+    inset 0 2px 4px rgba(0, 0, 0, 0.45),
+    0 3px 10px rgba(0, 0, 0, 0.45) !important;
+  padding: 5px 24px !important;
+}
+.wrong-feedback-inline::before, .wrong-feedback-inline::after {
+  content: "◆";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #fde047;
+  font-size: 9px;
+  text-shadow: 0 0 5px rgba(250, 204, 21, 0.7);
+  pointer-events: none;
+}
+.wrong-feedback-inline::before { left: 8px; }
+.wrong-feedback-inline::after  { right: 8px; }
+
+/* Quiz Card & Parchment Word Plaque */
+#quizCard {
+  background: var(--wq-parch-grain), linear-gradient(180deg, #fdf3d8 0%, #efd6a0 100%) !important;
+  border-top: 2px solid #b57c24 !important;
+}
+#questionPrompt {
+  background: var(--wq-parch-grain), linear-gradient(180deg, #fffdf7 0%, #f4e1b4 100%) !important;
+  border: 2px solid #b57c24 !important;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 248, 224, 0.85),
+    inset 0 -2px 3px rgba(146, 92, 24, 0.16),
+    0 3px 6px rgba(74, 37, 11, 0.2) !important;
+}
+
+/* Lobby Middle Banner & Modal Parchment Grain */
+.ribbon-pill {
+  background: var(--wq-parch-grain), linear-gradient(180deg, #fff9e6 0%, #ebd096 100%) !important;
+  box-shadow: 0 3px 0 #8a5b1e, 0 5px 12px rgba(59, 35, 20, 0.22), inset 0 1.5px 0 rgba(255,255,255,0.9) !important;
+}
+#shopModal > div, #diabloModal > div {
+  background: var(--wq-parch-grain), #fdf6e3 !important;
+}
+.f-card-item {
+  background: var(--wq-parch-grain), linear-gradient(180deg, #fffdf5 0%, #f2deaf 100%) !important;
+  box-shadow: 0 3px 0 rgba(120, 68, 18, 0.35), 0 4px 10px rgba(59, 35, 20, 0.18), inset 0 1.5px 0 rgba(255,255,255,0.92) !important;
+}
+.f-card-item.rar-mythic {
+  background: var(--wq-parch-grain), linear-gradient(180deg, #fffbeb 0%, #fde68a 100%) !important;
+  box-shadow: 0 3px 0 #b45309, 0 0 14px rgba(245, 158, 11, 0.45), inset 0 1.5px 0 rgba(255,255,255,0.95) !important;
+}
+
+/* [Item 3] Shop First-Screen (390x844) Optimization:
+   Expose Row-1 Armor Card 2-Row Stat Box (❤️ 체력 / 🛡️ 방어) completely above the fold with ZERO text-padding loss! */
+@media (max-width: 639px) {
+  #shopModal > div > div:first-child {
+    padding: 8px 12px !important;
+    gap: 6px !important;
+  }
+  #shopModal .bag-scroll {
+    padding: 8px 10px 24px 10px !important;
+    gap: 8px !important;
+  }
+  #shopModal .bag-scroll.space-y-3 > * + * {
+    margin-top: 8px !important;
+  }
+  #shopModal .shopkeeper-banner {
+    min-height: 98px !important;
+    max-height: 102px !important;
+    background-position: 28% 20% !important;
+  }
+  #shopModal .sm\:col-span-7 {
+    padding: 8px 12px !important;
+    gap: 3px !important;
+  }
+  #shopDialogue {
+    font-size: 11.5px !important;
+    line-height: 1.3 !important;
+  }
+  #shopModal .sm\:col-span-7 p:last-child {
+    font-size: 9.5px !important;
+    line-height: 1.25 !important;
+  }
+  #shopSlotFilters {
+    gap: 6px !important;
+  }
+  #shopSlotFilters .sf-btn {
+    min-height: 31px !important;
+    padding: 5px 8px !important;
+  }
+  #shopModal .bg-amber-100\/70 {
+    margin: 6px 0 !important;
+    padding: 6px 8px !important;
+    gap: 6px !important;
+  }
+  #shopToggleUnowned, #shopToggleAfford {
+    min-height: 30px !important;
+    padding: 5px 10px !important;
+  }
+  #shopSortSelect {
+    padding: 5px 28px 5px 10px !important;
+    font-size: 10.5px !important;
+  }
+  #shopGrid .f-card-item {
+    padding: 9px 9px 9px 9px !important;
+    gap: 4px !important;
+  }
+  #shopGrid .f-card-item .h-14 {
+    height: 40px !important;
+    margin: 2px 0 !important;
+  }
+  #shopGrid .f-card-item .max-h-12 {
+    max-height: 36px !important;
+  }
+  #shopGrid .f-card-item .min-h-\[32px\] {
+    min-height: 22px !important;
+    font-size: 11.5px !important;
+  }
+  #shopGrid .wq-stat-plate {
+    padding: 5px 8px !important;
+    margin-top: 2px !important;
+  }
+}
+
+/* ============================================================================
+   v41 REWARDED AD SLOT (OPT-IN 3X BONUS) & DEVELOPER MOCK OVERLAY
+   ============================================================================ */
+.reward-ad-slot {
+  margin: 12px 0 !important;
+  padding: 2px 0;
+}
+.reward-ad-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #fff3b0 0%, #f59e0b 48%, #b45309 100%);
+  border: 2px solid #78350f;
+  color: #3a1d06;
+  box-shadow:
+    0 3px 0 #78350f,
+    0 0 12px rgba(245, 158, 11, 0.45),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1.5px 0 rgba(120, 53, 15, 0.35);
+  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+  cursor: pointer;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.reward-ad-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.reward-ad-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #78350f, inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+.reward-ad-btn.claimed {
+  background: linear-gradient(180deg, #d1fae5 0%, #34d399 55%, #059669 100%) !important;
+  border-color: #065f46 !important;
+  color: #022c22 !important;
+  box-shadow: 0 2px 0 #064e3b, inset 0 1px 0 rgba(255,255,255,0.75) !important;
+  cursor: default;
+}
+.reward-ad-btn.exhausted {
+  background: linear-gradient(180deg, #e7e5e4 0%, #a8a29e 100%) !important;
+  border-color: #57534e !important;
+  color: #292524 !important;
+  box-shadow: 0 2px 0 #44403c, inset 0 1px 0 rgba(255,255,255,0.5) !important;
+  opacity: 0.88;
+  cursor: not-allowed;
+}
+.reward-ad-main-txt {
+  font-size: clamp(12px, 3.3vw, 14px);
+  font-weight: 900;
+  line-height: 1.25;
+  text-shadow: 0 1px 0 rgba(255, 250, 224, 0.85);
+  white-space: nowrap;
+  max-width: 100%;
+}
+.reward-ad-sub-txt {
+  font-size: 11px;
+  font-weight: 800;
+  color: #451a03;
+  background: rgba(255, 250, 230, 0.65);
+  border: 1px solid rgba(120, 53, 15, 0.35);
+  border-radius: 999px;
+  padding: 1px 10px;
+}
+.reward-ad-btn.claimed .reward-ad-sub-txt {
+  color: #064e3b;
+  background: rgba(236, 253, 245, 0.78);
+  border-color: rgba(6, 95, 70, 0.35);
+}
+.reward-ad-prep-badge {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #3b2412 0%, #1e1208 100%);
+  border: 1px solid #eab308;
+  color: #fde68a;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+/* Developer Mock Rewarded Ad Fullscreen Overlay (?ad_mock=1 only) */
+#wqMockAdOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(12, 10, 9, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.wq-mock-ad-box {
+  width: 100%;
+  max-width: 340px;
+  background: linear-gradient(180deg, #291c12 0%, #170f09 100%);
+  border: 2.5px solid #eab308;
+  border-radius: 18px;
+  padding: 20px 18px;
+  text-align: center;
+  color: #fef3c7;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+}
+
+.reward-ad-prep-badge {
+  position: static !important;
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 8px !important;
+  font-size: 10px !important;
+}
+
+/* ============================================================================
+   v43 AUTHENTIC HAND-PAINTED 2D FANTASY RPG UI (ORIGINAL 4 + AI 19 ASSETS)
+   ============================================================================ */
+
+/* --- A. ORIGINAL 4 HAND-PAINTED BUTTONS (TRUE 9-SLICE border-image) --- */
+.fantasy-btn-gold, .f-btn-wood, .f-btn-crimson, .fantasy-btn-royal, .f-btn-sky,
+#headerMetaNav .nav-tab-btn,
+#shopSlotFilters .sf-btn,
+#invSlotFilters .if-btn,
+#shopToggleUnowned,
+#shopToggleAfford,
+#battleHudControls button,
+#goToInvFromShopBtn,
+#goToShopFromInvBtn,
+#closeShopBtn,
+#closeDiabloBtn,
+#openCodexBtn,
+#accountMenuPopover button {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-repeat: stretch !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 2px 3px rgba(58, 30, 10, 0.3)) !important;
+}
+
+/* Original Gold Winged-Gem CTA */
+.fantasy-btn-gold, #goToShopFromInvBtn.fantasy-btn-gold {
+  border-image-source: var(--ui-btn-gold) !important;
+  border-image-slice: 18 105 18 105 fill !important;
+  border-width: 7px 14px !important;
+  padding: 1px 4px !important;
+  color: #3a1d06 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 214, 0.9) !important;
+}
+/* Original Crystal Sky-Blue Action Button */
+.f-btn-sky, .fantasy-btn-royal, #goToInvFromShopBtn.f-btn-sky, #battleHudControls button.f-btn-sky {
+  border-image-source: var(--ui-btn-sky) !important;
+  border-image-slice: 16 88 16 88 fill !important;
+  border-width: 7px 14px !important;
+  padding: 1px 4px !important;
+  color: #072642 !important;
+  text-shadow: 0 1px 0 rgba(235, 249, 255, 0.9) !important;
+}
+/* Original Filigree Ruby Crimson Alert/Close Button */
+.f-btn-crimson, #closeShopBtn.f-btn-crimson, #closeDiabloBtn.f-btn-crimson, #battleHudControls button.f-btn-crimson {
+  border-image-source: var(--ui-btn-crimson) !important;
+  border-image-slice: 18 108 18 108 fill !important;
+  border-width: 7px 14px !important;
+  padding: 1px 4px !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75) !important;
+}
+/* Original Carved-Leaf Wood Secondary Button */
+.f-btn-wood, #openCodexBtn.f-btn-wood, #battleHudControls button.f-btn-wood {
+  border-image-source: var(--ui-btn-wood) !important;
+  border-image-slice: 24 128 24 128 fill !important;
+  border-width: 7px 14px !important;
+  padding: 1px 4px !important;
+  color: #3b1d07 !important;
+  text-shadow: 0 1px 0 rgba(255, 246, 224, 0.85) !important;
+}
+
+/* Compact 1.8:1 Dedicated Hand-Painted AI Fantasy Tabs (Top 4 Tabs & Shop/Inv Category Tabs) */
+#headerMetaNav .nav-tab-btn.f-btn-wood,
+#shopSlotFilters .sf-btn.f-btn-wood,
+#invSlotFilters .if-btn.f-btn-wood,
+#shopToggleUnowned.f-btn-wood,
+#shopToggleAfford.f-btn-wood {
+  border-image-source: var(--ai-tab-wood) !important;
+  border-image-slice: 22 46 22 46 fill !important;
+  border-width: 6px 10px !important;
+  padding: 1px 3px !important;
+  min-height: 32px !important;
+}
+#headerMetaNav .nav-tab-btn.fantasy-btn-gold,
+#shopSlotFilters .sf-btn.fantasy-btn-gold,
+#invSlotFilters .if-btn.fantasy-btn-gold,
+#shopToggleUnowned.fantasy-btn-gold,
+#shopToggleAfford.fantasy-btn-gold {
+  border-image-source: var(--ai-tab-active) !important;
+  border-image-slice: 22 46 22 46 fill !important;
+  border-width: 6px 10px !important;
+  padding: 1px 3px !important;
+  min-height: 32px !important;
+  filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.6)) !important;
+}
+/* Compact Battle HUD Controls (BGM / 발음 / × 나가기) */
+#battleHudControls button {
+  border-width: 5px 10px !important;
+  padding: 0 3px !important;
+  min-height: 28px !important;
+  margin-bottom: 0 !important;
+}
+@media (max-width: 375px) {
+  #battleHudControls button { border-width: 5px 7px !important; padding: 0 2px !important; font-size: 9.5px !important; }
+  #headerMetaNav .nav-tab-btn { border-width: 5px 7px !important; padding: 1px 2px !important; }
+}
+/* Large CTA Buttons */
+.start-lv-btn.fantasy-btn-gold, #authSubmitBtn, #confirmHeroSelectBtn {
+  border-width: 9px 18px !important;
+  padding: 2px 6px !important;
+}
+/* Locked Stage Buttons -> Hand-Painted Ancient Carved Stone */
+.start-lv-btn:disabled {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-reward-disabled) !important;
+  border-image-slice: 14 74 14 74 fill !important;
+  border-width: 7px 18px !important;
+  border-radius: 0 !important;
+  padding: 2px 6px !important;
+  color: #292524 !important;
+}
+/* 4-Choice Blue Gem Buttons */
+.choice-btn.f-btn-sky {
+  border-width: 0 !important;
+  border-image-source: none !important;
+  background-image: var(--ui-btn-sky) !important;
+  background-size: 100% 100% !important;
+  padding: 4px 28px !important;
+}
+.choice-btn.choice-correct { background-image: url('./assets/ui/choice_correct.webp') !important; }
+.choice-btn.choice-wrong   { background-image: url('./assets/ui/choice_wrong.webp') !important; }
+
+/* [Bug Fix #3] Login Password '보기' Button: Strictly Inside Right End of Input! */
+#togglePwBtn {
+  position: absolute !important;
+  right: 6px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  border-width: 4px 8px !important;
+  padding: 1px 4px !important;
+  z-index: 5 !important;
+}
+#authPwInput {
+  padding-right: 68px !important;
+}
+
+/* --- B. AI HAND-PAINTED REWARDED AD BANNERS & CLEAR MODAL (Bug Fix #4) --- */
+#battleResultModal > div, #buyConfirmModal > div {
+  padding: 28px 24px 30px 24px !important;
+}
+#battleResultModal .grid.grid-cols-3 > .f-subbox {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-stat-plaque) !important;
+  border-image-slice: 24 24 24 24 fill !important;
+  border-width: 9px 9px !important;
+  padding: 4px 4px !important;
+  min-height: 74px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  box-shadow: none !important;
+}
+#rewardAdSlot {
+  margin: 14px 0 !important;
+}
+#btn-reward-ad-claim.reward-ad-btn {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-reward-gold) !important;
+  border-image-slice: 14 78 14 78 fill !important;
+  border-width: 8px 24px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 3px 4px !important;
+  filter: drop-shadow(0 3px 6px rgba(120, 53, 15, 0.42)) !important;
+}
+#btn-reward-ad-claim.reward-ad-btn.claimed {
+  border-image-source: var(--ai-reward-claimed) !important;
+  border-image-slice: 14 74 14 74 fill !important;
+  color: #022c22 !important;
+}
+#btn-reward-ad-claim.reward-ad-btn.exhausted {
+  border-image-source: var(--ai-reward-disabled) !important;
+  border-image-slice: 14 74 14 74 fill !important;
+  color: #292524 !important;
+}
+.reward-ad-main-txt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(11.5px, 3.1vw, 13.5px) !important;
+}
+.reward-ad-sub-txt {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-badge-parch) !important;
+  border-image-slice: 18 22 18 22 fill !important;
+  border-width: 4px 8px !important;
+  border-radius: 0 !important;
+  padding: 0 4px !important;
+  color: #3a1d06 !important;
+}
+.reward-ad-prep-badge {
+  position: static !important;
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-ribbon-dark) !important;
+  border-image-slice: 12 72 12 72 fill !important;
+  border-width: 4px 12px !important;
+  border-radius: 0 !important;
+  padding: 0 3px !important;
+  color: #fde68a !important;
+}
+
+/* --- C. AI HAND-PAINTED GAUGES, SCROLLS, RIBBONS, BADGES, INPUTS, DROPDOWN --- */
+header.fantasy-header {
+  background-image: var(--ai-hud-plate) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+}
+body.battle-mode header.fantasy-header {
+  background-image: var(--ai-word-plaque) !important;
+  background-size: 100% 100% !important;
+}
+body.battle-mode #battleHudBar {
+  background-image: var(--ai-hud-plate) !important;
+  background-size: 100% 100% !important;
+}
+#playerHpWrap.player-hp-bar {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-hp-bar) !important;
+  border-image-slice: 12 46 12 68 fill !important;
+  border-width: 3px 8px 3px 16px !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  min-width: 84px !important;
+  padding: 0 2px !important;
+}
+#playerHpWrap .player-hp-text {
+  font-size: 9.5px !important;
+  letter-spacing: -0.35px !important;
+  white-space: nowrap !important;
+  padding: 0 1px !important;
+}
+#battleHudLeft {
+  gap: 4px !important;
+  margin-right: 4px !important;
+}
+#battleStageBadge {
+  border-width: 5px 8px !important;
+  padding: 0 2px !important;
+}
+.ult-charge-track {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-ult-gauge) !important;
+  border-image-slice: 14 70 14 70 fill !important;
+  border-width: 5px 18px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.ult-charge-track::before, .ult-charge-track::after { display: none !important; }
+.ult-ready-btn {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-reward-gold) !important;
+  border-image-slice: 14 78 14 78 fill !important;
+  border-width: 6px 22px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.72));
+}
+.wrong-feedback-inline {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-wrong-scroll) !important;
+  border-image-slice: 14 96 14 96 fill !important;
+  border-width: 5px 24px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 2px 6px !important;
+}
+.wrong-feedback-inline::before, .wrong-feedback-inline::after { display: none !important; }
+
+#enemyTypeBadge, #bossHpWrap, .wq-atk-badge, #fullHeroUltTag, #globalToast, #battleBanner {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-ribbon-dark) !important;
+  border-image-slice: 12 72 12 72 fill !important;
+  border-width: 5px 18px !important;
+  border-radius: 0 !important;
+  padding: 1px 6px !important;
+  box-shadow: none !important;
+  color: #fde68a !important;
+}
+#globalToast, #battleBanner {
+  border-width: 7px 22px !important;
+  padding: 3px 8px !important;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
+}
+/* [Bug Fix #5] Hero Select Active Badge & OK Badge -> Hand-Painted Emerald Crystal Banner! */
+.wq-ok-badge, #heroCurrentActivePill {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-reward-claimed) !important;
+  border-image-slice: 14 74 14 74 fill !important;
+  border-width: 5px 14px !important;
+  border-radius: 0 !important;
+  padding: 1px 4px !important;
+  box-shadow: none !important;
+  color: #022c22 !important;
+  text-shadow: 0 1px 0 rgba(236, 253, 245, 0.85) !important;
+}
+.wq-warn-badge {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-wrong-scroll) !important;
+  border-image-slice: 14 96 14 96 fill !important;
+  border-width: 4px 14px !important;
+  border-radius: 0 !important;
+  padding: 1px 4px !important;
+  box-shadow: none !important;
+  color: #fef2f2 !important;
+}
+.f-badge-gold, .f-badge-parch, .f-badge-cleared, #battleLevelTag, #heroIndexPill {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-badge-parch) !important;
+  border-image-slice: 18 22 18 22 fill !important;
+  border-width: 5px 8px !important;
+  border-radius: 0 !important;
+  padding: 1px 4px !important;
+  box-shadow: none !important;
+  color: #3a1d06 !important;
+}
+#timerSecBadge {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-ribbon-dark) !important;
+  border-image-slice: 12 72 12 72 fill !important;
+  border-width: 4px 14px !important;
+  border-radius: 0 !important;
+  padding: 1px 4px !important;
+  color: #fef3c7 !important;
+}
+.wq-wallet-pill {
+  border-image-source: var(--ai-wallet-bar) !important;
+  border-image-slice: 14 28 14 68 fill !important;
+  border-width: 5px 10px 5px 22px !important;
+  padding: 1px 4px !important;
+}
+#questionPrompt, #progressSummary, input.f-input, .ribbon-pill, #shopModal .bg-amber-100\/70, #resWrongWrap, #buyConfirmModal .f-subbox {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-word-plaque) !important;
+  border-image-slice: 18 28 18 28 fill !important;
+  border-width: 7px 12px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#shopSortSelect {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  background-image: var(--ai-dropdown) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 7px 38px 7px 14px !important;
+  color: #3a1d06 !important;
+}
+#ad-banner-top .ad-banner-placeholder {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-ad-frame) !important;
+  border-image-slice: 16 40 16 40 fill !important;
+  border-width: 6px 14px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#accountMenuPopover {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-stat-plaque) !important;
+  border-image-slice: 24 24 24 24 fill !important;
+  border-width: 10px 10px !important;
+  padding: 4px !important;
+  box-shadow: none !important;
+}
+#accountMenuPopover button {
+  border-image-source: var(--ai-badge-parch) !important;
+  border-image-slice: 18 22 18 22 fill !important;
+  border-width: 4px 8px !important;
+  padding: 3px 6px !important;
+  color: #3a1d06 !important;
+}
+#accountMenuPopover #logoutBtn {
+  border-image-source: var(--ui-btn-crimson) !important;
+  border-image-slice: 18 108 18 108 fill !important;
+  color: #ffffff !important;
+}
+
+/* --- D. ITEM CARDS (Bug Fix #1), INV 3-STAT BOXES (Bug Fix #2), DARK STAT SLATE, HERO ARROWS --- */
+.f-card-item, #codexGrid > div {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-item-card) !important;
+  border-image-slice: 34 30 34 30 fill !important;
+  border-width: 11px 10px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 4px !important;
+}
+.f-card-item.rar-rare   { filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.45)); }
+.f-card-item.rar-epic   { filter: drop-shadow(0 0 7px rgba(124, 58, 237, 0.52)); }
+.f-card-item.rar-mythic { filter: drop-shadow(0 0 9px rgba(245, 158, 11, 0.65)); }
+
+/* [Bug Fix #2] Inventory 3-Stat Dashboard: Clean Typography Hierarchy & ZERO Overflow! */
+#invStatDashboard .f-subbox {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-stat-plaque) !important;
+  border-image-slice: 24 24 24 24 fill !important;
+  border-width: 8px 8px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 2px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  overflow: hidden !important;
+}
+#invStatAtk, #invStatHp, #invStatDef {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  line-height: 1.15 !important;
+}
+#invStatAtkSub, #invStatHpSub, #invStatDefSub {
+  font-size: 9px !important;
+  line-height: 1.2 !important;
+  word-break: keep-all !important;
+  white-space: normal !important;
+  max-width: 100% !important;
+}
+
+.wq-stat-plate {
+  background: transparent !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image-source: var(--ai-dark-slate) !important;
+  border-image-slice: 20 20 20 20 fill !important;
+  border-width: 6px 8px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 2px 3px !important;
+}
+
+/* Winged-Gold Hero Selection Arrow Medallions */
+#heroPrevBtn, #heroNextBtn {
+  width: 52px !important;
+  height: 36px !important;
+  background-color: transparent !important;
+  background-image: var(--ai-arrow-nav) !important;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#heroPrevBtn { transform: translateY(-50%) scaleX(-1) !important; }
+#heroPrevBtn svg, #heroNextBtn svg { display: none !important; }

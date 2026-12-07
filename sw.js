@@ -1,8 +1,8 @@
-const CACHE_NAME = 'words-quest-v35-cache';
+const CACHE_NAME = 'words-quest-v57-cache';
 const ASSETS = [
   './',
   './index.html',
-  './app.css',
+  './app.css', './ui-art-1.css', './ui-art-2.css', './ui-art-3.css', './ui-v52-bridge.css',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

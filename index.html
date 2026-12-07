@@ -16,6 +16,14 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./app.css" />
+  <link rel="stylesheet" href="./ui-art-1.css" />
+  <link rel="stylesheet" href="./ui-art-2.css" />
+  <link rel="stylesheet" href="./ui-art-3.css" />
+  <link rel="stylesheet" href="./ui-v52-bridge.css" />
+  <link rel="stylesheet" href="./ui-art-1.css" />
+  <link rel="stylesheet" href="./ui-art-2.css" />
+  <link rel="stylesheet" href="./ui-art-3.css" />
+  <link rel="stylesheet" href="./ui-v52-bridge.css" />
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -30,67 +38,42 @@
   </div>
 
 
-  <!-- ==================== LOGIN SCREEN ==================== -->
-  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 scene-bg-login overflow-y-auto">
-    <div class="w-full max-w-md diablo-panel rounded-2xl my-auto" style="padding: 32px 26px 34px 26px;">
-      <div class="text-center mb-4">
-        <div class="w-20 h-20 mx-auto rounded-2xl f-slot p-2 flex items-center justify-center overflow-hidden mb-2.5">
-          <img id="loginHeroImg" src="" alt="성기사" class="w-16 h-16 object-contain" />
-        </div>
-        <div class="text-[10px] font-black tracking-[0.2em] text-amber-800 uppercase mb-0.5">✦ BRIGHT FANTASY ADVENTURE ✦</div>
-        <h1 class="fantasy-title text-2xl sm:text-3xl font-black text-amber-950 tracking-wide">워즈 퀘스트</h1>
-        <p class="text-xs text-amber-950/75 mt-1 font-bold">초1~중3 영단어 판타지 액션 RPG</p>
+    <!-- ==================== LOGIN SCREEN (v57 MEADOW SPLASH + BOTTOM LOGIN CONTROLS) ==================== -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-end justify-center scene-bg-login overflow-y-auto">
+    <img id="loginHeroImg" src="" alt="" class="hidden" />
+    <div id="loginMeadowCard" class="w-full max-w-md diablo-panel rounded-2xl">
+      <!-- Auth Mode Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 mb-2">
+        <button id="tabLogin" class="py-1.5 px-2 text-xs font-black fantasy-btn-gold whitespace-nowrap">ID 로그인</button>
+        <button id="tabRegister" class="py-1.5 px-2 f-btn-wood text-xs font-black whitespace-nowrap">신규 회원가입</button>
       </div>
 
-      <!-- Auth Mode Tabs (Compact responsive labels, zero frame overlap!) -->
-      <div class="grid grid-cols-2 gap-1.5 bg-amber-100/80 p-1.5 rounded-xl border-2 border-amber-500/50 mb-3.5">
-        <button id="tabLogin" class="py-2 px-2 rounded-lg text-[clamp(11px,3vw,13px)] font-black fantasy-btn-gold whitespace-nowrap">ID 로그인</button>
-        <button id="tabRegister" class="py-2 px-2 f-btn-wood text-[clamp(11px,3vw,13px)] font-black whitespace-nowrap">신규 회원가입</button>
-      </div>
-
-      <!-- ID / PW Form -->
-      <div class="space-y-2.5">
-        <div>
-          <label class="block text-[11px] font-black text-amber-950 mb-1">아이디 (ID)</label>
-          <input id="authIdInput" type="text" placeholder="영문/숫자 아이디 입력" class="w-full px-3 py-2.5 rounded-xl f-input text-sm font-bold focus:outline-none" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-black text-amber-950 mb-1">비밀번호 (PW)</label>
-          <div class="relative">
-            <input id="authPwInput" type="password" placeholder="비밀번호 입력 (4자 이상)" class="w-full px-3 pr-11 py-2.5 rounded-xl f-input text-sm font-bold focus:outline-none" />
-            <button id="togglePwBtn" type="button" aria-label="비밀번호 표시 전환" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1 f-btn-wood text-[11px] font-black">보기</button>
-          </div>
+      <!-- Compact ID / PW Form -->
+      <div class="space-y-1.5">
+        <input id="authIdInput" type="text" placeholder="아이디 (영문/숫자)" class="w-full px-3 py-2 rounded-xl f-input text-xs font-bold focus:outline-none" />
+        <div class="relative">
+          <input id="authPwInput" type="password" placeholder="비밀번호 (4자 이상)" class="w-full px-3 pr-14 py-2 rounded-xl f-input text-xs font-bold focus:outline-none" />
+          <button id="togglePwBtn" type="button" aria-label="비밀번호 표시 전환" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2 py-0.5 f-btn-wood text-[10.5px] font-black">보기</button>
         </div>
         <div id="nicknameWrap" class="hidden">
-          <label class="block text-[11px] font-black text-amber-950 mb-1">캐릭터 닉네임</label>
-          <input id="authNickInput" type="text" placeholder="예: 빛의기사, 민수" class="w-full px-3 py-2.5 rounded-xl f-input text-sm font-bold focus:outline-none" />
+          <input id="authNickInput" type="text" placeholder="캐릭터 닉네임 (예: 빛의기사)" class="w-full px-3 py-2 rounded-xl f-input text-xs font-bold focus:outline-none" />
         </div>
-        <div id="authError" class="hidden text-xs font-black text-rose-900 bg-rose-100 border-2 border-rose-400 rounded-xl px-3 py-2"></div>
-        <button id="authSubmitBtn" class="w-full py-2.5 px-3 rounded-xl fantasy-btn-gold font-black text-[clamp(12px,3.3vw,14px)] whitespace-nowrap transition">로그인하고 모험 시작</button>
+        <div id="authError" class="hidden text-[11px] font-black text-rose-900 bg-rose-100 border-2 border-rose-400 rounded-xl px-2.5 py-1.5"></div>
+        <button id="authSubmitBtn" class="w-full py-2 px-3 fantasy-btn-gold font-black text-xs whitespace-nowrap transition">로그인하고 모험 시작</button>
       </div>
 
-      <!-- Divider -->
-      <div class="flex items-center gap-3 my-3.5">
-        <div class="flex-1 h-px bg-amber-900/30"></div>
-        <span class="text-[11px] text-amber-900/75 font-black">간편 시작</span>
-        <div class="flex-1 h-px bg-amber-900/30"></div>
-      </div>
-
-      <!-- Honest Email Quick Login + Guest Play (Fantasy SVG Icons, Generous Bottom Margin!) -->
-      <div class="space-y-2 pb-1">
-        <button id="googleLoginBtn" class="w-full py-2.5 px-3 rounded-xl f-btn-sky font-black text-[clamp(11px,3.2vw,13px)] flex items-center justify-center gap-2 whitespace-nowrap transition">
-          <span class="w-6 h-6 rounded-full bg-white flex items-center justify-center shadow-sm shrink-0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg></span>
-          <span>이메일로 간편 로그인</span>
+      <!-- Quick Start Row (Side-by-Side Email & Guest) -->
+      <div class="grid grid-cols-2 gap-1.5 mt-2">
+        <button id="googleLoginBtn" class="w-full py-1.5 px-2 f-btn-sky font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition">
+          <span>이메일 로그인</span>
         </button>
-        <button id="guestPlayBtn" class="w-full py-2.5 px-3 rounded-xl f-btn-wood font-black text-[clamp(11px,3.2vw,13px)] flex items-center justify-center gap-1.5 whitespace-nowrap transition">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V5l-8-3z"/></svg>
-          <span>게스트로 바로 체험하기</span>
+        <button id="guestPlayBtn" class="w-full py-1.5 px-2 f-btn-wood font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition">
+          <span>게스트 체험</span>
         </button>
       </div>
 
-      <!-- Saved Accounts Quick Picker -->
-      <div id="savedAccountsBox" class="hidden mt-3.5 pt-3 border-t border-amber-900/25">
-        <div class="text-[11px] text-amber-900/80 font-black mb-1.5">이 기기에 저장된 계정 (탭하여 바로 로그인)</div>
+      <div id="savedAccountsBox" class="hidden mt-2 pt-2 border-t border-amber-900/25">
+        <div class="text-[10px] font-black text-amber-950/80 mb-1">이 기기에 저장된 계정 (탭하여 바로 로그인)</div>
         <div id="savedAccountsList" class="flex flex-wrap gap-1.5"></div>
       </div>
     </div>
@@ -157,7 +140,7 @@
             </button>
           </div>
         </div>
-        <div class="px-4 py-1 f-badge-gold rounded-full text-xs font-black whitespace-nowrap shrink-0 flex items-center gap-1">
+        <div class="wq-wallet-pill px-4 py-1 f-badge-gold text-xs font-black whitespace-nowrap shrink-0 flex items-center gap-1">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="#F59E0B" stroke="#78350F" stroke-width="2"><circle cx="12" cy="12" r="9"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#78350F" stroke="none">G</text></svg>
           <span><span id="hudGold">0</span>G</span>
         </div>
@@ -187,59 +170,45 @@
 
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-3 py-3 sm:py-4 overflow-x-hidden">
-    <!-- VIEW 0: HERO SELECTION SCREEN (SINGLE CTA, HIGH CONTRAST TABS, ACTIVE HERO INDICATOR) -->
+            <!-- VIEW 0: HERO SELECTION SCREEN (v56 FULL-BLEED SANCTUARY + HERO, ZERO TITLE CLUTTER) -->
     <section id="viewHeroSelect" class="hidden">
-      <div class="rounded-3xl overflow-hidden shadow-2xl border-4 border-amber-500/80 bg-amber-50">
-        <div class="px-4 py-3 bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-b-2 border-amber-500/70 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-[10px] font-black text-amber-800 uppercase tracking-wider">HERO SELECTION</div>
-            <h2 class="fantasy-title text-base sm:text-xl font-black text-amber-950">빛의 성소 — 출전 영웅 선택</h2>
+      <div class="rounded-2xl overflow-hidden shadow-2xl">
+        <!-- FULL-HEIGHT SANCTUARY STAGE WITH FLOATING CLASS TABS -->
+        <div id="fullHeroStage" class="relative scene-bg-hero">
+          <div id="fullHeroAura" class="pointer-events-none absolute bottom-12 w-72 h-14 rounded-full blur-2xl opacity-75"></div>
+
+          <!-- Compact Floating Class Tabs at Top Center -->
+          <div class="hero-floating-tabs" id="fullSelectTabs">
+            <button data-pick="knight" class="fs-tab f-btn-wood px-3 py-1 text-xs font-black whitespace-nowrap">성기사</button>
+            <button data-pick="archer" class="fs-tab f-btn-wood px-3 py-1 text-xs font-black whitespace-nowrap">레인저</button>
+            <button data-pick="mage" class="fs-tab f-btn-wood px-3 py-1 text-xs font-black whitespace-nowrap">대마도사</button>
           </div>
-          <div class="flex items-center gap-1.5 flex-wrap" id="fullSelectTabs">
-            <button data-pick="knight" class="fs-tab f-btn-wood px-3.5 py-1.5 text-xs font-black transition whitespace-nowrap">성기사</button>
-            <button data-pick="archer" class="fs-tab f-btn-wood px-3.5 py-1.5 text-xs font-black transition whitespace-nowrap">레인저</button>
-            <button data-pick="mage" class="fs-tab f-btn-wood px-3.5 py-1.5 text-xs font-black transition whitespace-nowrap">대마도사</button>
+
+          <!-- Hidden Index Pill (JS compat) & Top-Left 1/3 Hand-Painted Active Badge -->
+          <span id="heroIndexPill" class="hidden">1 / 3</span>
+          <span id="heroCurrentActivePill" class="hidden">✓ 현재 출전 중</span>
+
+          <!-- Left/Right Winged Fantasy Arrows -->
+          <button id="heroPrevBtn" aria-label="이전 영웅" class="flex items-center justify-center"></button>
+          <button id="heroNextBtn" aria-label="다음 영웅" class="flex items-center justify-center"></button>
+
+          <!-- Massive Full-Body Hero Artwork -->
+          <img id="fullHeroImg" src="" alt="선택된 영웅" class="select-none" />
+
+          <!-- Bottom Nameplate Overlay (Hero Name + Short Role) -->
+          <div class="hero-stage-nameplate">
+            <span id="fullHeroBadge" class="hidden">레인저</span>
+            <h3 id="fullHeroName" class="fantasy-title"></h3>
+            <span id="fullHeroRole"></span>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12">
-          <!-- LEFT: Full-Size Hero Pedestal (No duplicate CTA button!) -->
-          <div id="fullHeroStage" class="lg:col-span-7 relative flex flex-col items-center justify-end px-4 pt-3 pb-3 overflow-hidden min-h-[260px] sm:min-h-[440px] scene-bg-hero">
-            <div id="fullHeroAura" class="pointer-events-none absolute bottom-10 w-64 h-12 rounded-full blur-2xl opacity-70"></div>
-
-            <!-- Fantasy Gold Chevron Arrows (Replaces plain black triangles) -->
-            <button id="heroPrevBtn" aria-label="이전 영웅" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full f-badge-gold flex items-center justify-center shadow-lg transition active:scale-95">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4a250b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <button id="heroNextBtn" aria-label="다음 영웅" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full f-badge-gold flex items-center justify-center shadow-lg transition active:scale-95">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4a250b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-
-            <!-- Hero Image -->
-            <img id="fullHeroImg" src="" alt="선택된 영웅" class="relative z-10 max-h-[240px] sm:max-h-[410px] w-auto object-contain drop-shadow-[0_14px_22px_rgba(64,40,12,0.45)] select-none transition-all duration-300" />
-
-            <!-- Top-Left Counter + Active Status Pill -->
-            <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5">
-              <span id="heroIndexPill" class="px-2.5 py-0.5 rounded-full f-badge-parch text-xs font-black shadow">1 / 3</span>
-              <span id="heroCurrentActivePill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-900 text-amber-100 border border-amber-400 text-[11px] font-black shadow">✓ 현재 출전 중</span>
-            </div>
-          </div>
-
-          <!-- RIGHT: Hero Details + Single Clear CTA -->
-          <div class="lg:col-span-5 bg-[#fdf6e3] border-t-2 lg:border-t-0 lg:border-l-2 border-amber-500/70 p-4 sm:p-6 flex flex-col justify-between gap-3">
-            <div class="space-y-2">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span id="fullHeroBadge" class="px-2.5 py-0.5 rounded-full f-badge-gold text-xs font-black">레인저</span>
-                <span id="fullHeroRole" class="text-xs font-extrabold text-amber-900/80"></span>
-              </div>
-              <h3 id="fullHeroName" class="fantasy-title text-2xl font-black text-amber-950 leading-tight"></h3>
-              <p id="fullHeroDesc" class="text-xs sm:text-sm text-amber-900/90 leading-relaxed font-medium"></p>
-            </div>
-
-            <div class="space-y-2.5 pt-1">
-              <div id="fullHeroUltTag" class="px-3 py-1.5 rounded-xl bg-amber-950 text-amber-200 border border-amber-500 text-xs font-black text-center shadow-sm"></div>
-              <button id="confirmHeroSelectBtn" class="w-full py-3 rounded-2xl fantasy-btn-gold fantasy-title font-black text-sm sm:text-base shadow-xl transition active:scale-[0.99]">✦ 이 영웅으로 모험 시작! ✦</button>
-            </div>
+        <!-- SINGLE GOLD CTA BUTTON BAR AT BOTTOM -->
+        <div class="hero-bottom-cta-bar">
+          <button id="confirmHeroSelectBtn" class="w-full py-3 fantasy-btn-gold text-sm sm:text-base font-black">✦ 이 영웅으로 모험 시작! ✦</button>
+          <div id="heroDescCard" class="hidden">
+            <div id="fullHeroUltTag"></div>
+            <p id="fullHeroDesc"></p>
           </div>
         </div>
       </div>
@@ -265,10 +234,7 @@
         </div>
       </div>
 
-      <div class="ribbon-pill rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <h3 class="fantasy-title text-sm sm:text-base font-black text-amber-950">모험 대륙 — 학년별 스테이지 (초1 ~ 중3)</h3>
-        <span class="text-xs text-amber-900 font-extrabold">✦ 스테이지 클리어 시 다음 학년 관문 개방</span>
-      </div>
+      <div class="wq-lobby-section-hdr"><span>✦ 모험 스테이지 (초1 ~ 중3)</span><span class="wq-lobby-section-sub">클리어 시 다음 관문 개방</span></div>
       <div id="stageGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
     </section>
 
@@ -276,15 +242,15 @@
     <section id="viewBattle" class="hidden battle-flex-root">
       <!-- Tier 3: Compact 1-Row Battle HUD (38px) -->
       <div id="battleHudBar">
-        <div class="flex items-center gap-1 min-w-0">
+        <div id="battleHudLeft">
           <span id="battleLevelTag" class="px-1.5 py-0.5 rounded-md f-badge-gold text-[10px] font-black whitespace-nowrap shrink-0">Lv.1·초1</span>
           <div id="playerHpWrap" class="player-hp-bar" aria-label="플레이어 체력">
             <div id="playerHpFill" class="player-hp-fill hp-high" style="width:100%"></div>
-            <span id="playerHpText" class="player-hp-text">HP 100 / 100</span>
+            <span id="playerHpText" class="player-hp-text">❤️100 / 100</span>
           </div>
-          <span id="battleWaveText" class="text-[10.5px] font-black text-amber-950 whitespace-nowrap ml-0.5">W1/5</span>
+          <span id="battleWaveText" class="text-[10px] font-black text-amber-950 whitespace-nowrap shrink-0">W1/5</span>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
+        <div id="battleHudControls">
           <button id="bgmToggleBtn" type="button" class="px-2 py-1 f-btn-wood text-[10px] font-black whitespace-nowrap">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
             <span id="bgmToggleLabel">BGM</span>
@@ -293,7 +259,7 @@
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
             <span>발음</span>
           </button>
-          <button id="exitBattleBtn" type="button" class="px-2 py-1 f-btn-crimson text-[10px] font-black whitespace-nowrap">✕ 나가기</button>
+          <button id="exitBattleBtn" type="button" class="px-2 py-1 f-btn-crimson text-[10px] font-black whitespace-nowrap">✕나가기</button>
         </div>
       </div>
 
@@ -311,10 +277,10 @@
       <div id="thumbActionBar">
         <div id="ultChargeWrap" class="ult-charge-track">
           <div id="ultBarFill" class="ult-charge-fill" style="width:0%"></div>
-          <span id="ultChargeLabel" class="ult-charge-label">⚡ 필살기 충전 0/2</span>
+          <span id="ultChargeLabel" class="ult-charge-label">⚡필살기 충전 0/2</span>
         </div>
-        <button id="ultBtn" type="button" class="hidden ult-ready-btn">🔥 필살기 발동! (적 즉사 / 보스 2배 타격)</button>
-        <div id="ultDoubleBanner" class="hidden ult-double-banner">⚔️ 더블 몬스터! 정답 시 필살기 자동 발동</div>
+        <button id="ultBtn" type="button" class="hidden ult-ready-btn">⚡필살기 발동! (적 즉사 / 보스 2배 타격)</button>
+        <div id="ultDoubleBanner" class="hidden ult-double-banner">⚔️더블 몬스터! 정답 시 필살기 자동 발동</div>
         <div id="wrongFeedbackBar" class="hidden wrong-feedback-inline"></div>
       </div>
 
@@ -322,7 +288,6 @@
       <div id="quizCard" class="space-y-2">
         <div class="flex flex-col items-center text-center gap-1">
           <div class="flex flex-wrap items-center justify-center gap-1.5">
-            <span id="enemyTypeBadge" class="px-2.5 py-0.5 rounded-full bg-amber-950 text-amber-100 border border-amber-500 text-[11px] font-extrabold shadow">일반 몬스터</span>
             <div id="bossHpWrap" class="hidden px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-100 border border-rose-400 text-[11px] font-black flex items-center gap-1">
               <span>보스 HP:</span>
               <span id="bossHpHearts" class="inline-flex items-center"></span>
@@ -344,8 +309,8 @@
           <h2 class="fantasy-title text-base sm:text-xl font-black text-amber-950 leading-tight">영웅 인벤토리 — 장비 장착</h2>
           <p class="text-[11px] text-amber-900/80 font-bold mt-0.5">보유한 수집 장비를 탭하여 장착하거나 해제합니다.</p>
         </div>
-        <div class="flex items-center gap-1.5 flex-wrap justify-end shrink-0">
-          <div class="px-3 py-1 f-badge-gold rounded-full text-xs font-black whitespace-nowrap"><span id="invGold">0</span>G</div>
+        <div class="flex items-center gap-2 flex-wrap justify-end shrink-0">
+          <div class="wq-wallet-pill px-3 py-1 f-badge-gold text-xs font-black whitespace-nowrap"><span id="invGold">0</span>G</div>
           <button id="goToShopFromInvBtn" class="px-3 py-1.5 fantasy-btn-gold text-xs font-black whitespace-nowrap">무기 상점</button>
           <button id="closeDiabloBtn" class="px-3 py-1.5 f-btn-crimson text-xs font-black whitespace-nowrap">닫기 ✕</button>
         </div>
@@ -354,75 +319,80 @@
       <div class="flex-1 overflow-y-auto bag-scroll p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
         <!-- LEFT: Compact Pedestal on Mobile so Owned Bag Appears Above the Fold! -->
         <div class="lg:col-span-5 flex flex-col gap-2">
-          <div class="inv-pedestal-bg rounded-2xl p-2.5 sm:p-4 flex flex-col items-center">
-            <!-- Live RPG Stat Dashboard (ATK / Max HP / DEF + Count-up Animation) -->
-            <div id="invStatDashboard" class="w-full grid grid-cols-3 gap-1.5 mb-2.5">
-              <div class="f-subbox px-2 py-1.5 text-center rounded-xl">
-                <div class="text-[10px] font-black text-amber-800">⚔️ 공격력</div>
-                <div id="invStatAtk" class="text-sm font-black text-amber-950">30</div>
-                <div id="invStatAtkSub" class="text-[9px] font-bold text-amber-900/75">기본20+무기10</div>
-              </div>
-              <div class="f-subbox px-2 py-1.5 text-center rounded-xl relative">
-                <div class="text-[10px] font-black text-emerald-800">❤️ 최대 체력</div>
-                <div id="invStatHp" class="text-sm font-black text-emerald-950">100</div>
-                <div id="invStatHpSub" class="text-[9px] font-bold text-emerald-900/75">방어구+0·수집+0</div>
-                <span id="invStatHpDelta" class="hidden absolute -top-2 right-1 px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-black shadow animate-bounce">+0 HP ▲</span>
-              </div>
-              <div class="f-subbox px-2 py-1.5 text-center rounded-xl">
-                <div class="text-[10px] font-black text-sky-800">🛡️ 방어력</div>
-                <div id="invStatDef" class="text-sm font-black text-sky-950">0</div>
-                <div id="invStatDefSub" class="text-[9px] font-bold text-sky-900/75">피격 0% 감소</div>
-              </div>
+                    <!-- v51 Compact 1-Row 3-Stat Bar -->
+          <div id="invStatDashboard" class="w-full grid grid-cols-3 gap-1.5 mb-2">
+            <div>
+              <div class="text-[10px] font-black text-amber-800">⚔️ 공격력</div>
+              <div id="invStatAtk">30</div>
+              <div id="invStatAtkSub">기본20+무기10</div>
             </div>
-            <div class="px-3 py-1 f-badge-parch rounded-full text-[11px] font-black mb-2 text-center">장착 중인 장비 · 슬롯 탭하여 해제</div>
+            <div class="relative">
+              <div class="text-[10px] font-black text-emerald-800">❤️ 최대 체력</div>
+              <div id="invStatHp">100</div>
+              <div id="invStatHpSub">방어구+0·수집+0</div>
+              <span id="invStatHpDelta" class="hidden absolute -top-2 right-1 px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-black shadow">+0 HP ▲</span>
+            </div>
+            <div>
+              <div class="text-[10px] font-black text-sky-800">🛡️ 방어력</div>
+              <div id="invStatDef">0</div>
+              <div id="invStatDefSub">피격 0% 감소</div>
+            </div>
+          </div>
 
-            <div class="flex items-center justify-center gap-2 sm:gap-3 w-full">
-              <!-- Left column slots: Helm & Weapon -->
-              <div class="flex flex-col gap-1.5 items-center">
-                <div class="flex flex-col items-center">
-                  <span class="text-[10px] font-black text-amber-950 bg-amber-100/95 border border-amber-500 px-1.5 rounded-full mb-0.5">투구</span>
-                  <button data-eqslot="helm" class="eq-slot-btn f-slot w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center p-2 relative">
+          <!-- v51 HUGE Full-Body Character Showcase Stage (Left 3 + Center Hero >=218px + Right 2) -->
+          <div class="inv-showcase-stage">
+            <div class="inv-showcase-hdr">
+              <div id="diabloHeroName" class="px-2.5 py-0.5 f-badge-gold text-[10.5px] font-black whitespace-nowrap"></div>
+              <span class="px-2 py-0.5 rounded-full bg-[#1C2742]/90 text-[#FFF4CC] border border-[#F2BE49] text-[9.5px] font-extrabold">슬롯 탭하여 해제</span>
+            </div>
+
+            <div class="inv-showcase-grid">
+              <!-- Left 3 Slots: 투구, 무기, 망토 -->
+              <div class="inv-slot-col">
+                <div class="inv-slot-unit">
+                  <button data-eqslot="helm" class="eq-slot-btn flex items-center justify-center relative">
                     <img id="eqImg_helm" class="hidden max-w-full max-h-full object-contain" alt="투구" />
-                    <span id="eqEmpty_helm" class="text-[10px] text-amber-900/50 font-extrabold">비어있음</span>
+                    <span id="eqEmpty_helm" class="text-[9.5px] text-amber-900/60 font-extrabold">비어있음</span>
                   </button>
+                  <span class="inv-slot-chip">투구</span>
                 </div>
-                <div class="flex flex-col items-center">
-                  <span class="text-[10px] font-black text-amber-950 bg-amber-100/95 border border-amber-500 px-1.5 rounded-full mb-0.5">무기</span>
-                  <button data-eqslot="weapon" class="eq-slot-btn f-slot w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center p-2 relative">
+                <div class="inv-slot-unit">
+                  <button data-eqslot="weapon" class="eq-slot-btn flex items-center justify-center relative">
                     <img id="eqImg_weapon" class="hidden max-w-full max-h-full object-contain" alt="무기" />
-                    <span id="eqEmpty_weapon" class="text-[10px] text-amber-900/50 font-extrabold">비어있음</span>
+                    <span id="eqEmpty_weapon" class="text-[9.5px] text-amber-900/60 font-extrabold">비어있음</span>
                   </button>
+                  <span class="inv-slot-chip">무기</span>
                 </div>
-              </div>
-
-              <!-- Center Hero Portrait + Name Pill (Auto-width, Zero Overflow!) -->
-              <div class="flex flex-col items-center justify-center px-1">
-                <img id="diabloHeroPortrait" src="" alt="영웅" class="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-md" />
-                <div id="diabloHeroName" class="px-2.5 py-0.5 f-badge-gold rounded-full text-[11px] font-black mt-1 text-center leading-tight whitespace-nowrap"></div>
-                <div class="mt-1.5 flex flex-col items-center">
-                  <span class="text-[10px] font-black text-amber-950 bg-amber-100/95 border border-amber-500 px-1.5 rounded-full mb-0.5">펫</span>
-                  <button data-eqslot="pet" class="eq-slot-btn f-slot w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center p-2 relative">
-                    <img id="eqImg_pet" class="hidden max-w-full max-h-full object-contain" alt="펫" />
-                    <span id="eqEmpty_pet" class="text-[10px] text-amber-900/50 font-extrabold">비어있음</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Right column slots: Armor & Cape -->
-              <div class="flex flex-col gap-1.5 items-center">
-                <div class="flex flex-col items-center">
-                  <span class="text-[10px] font-black text-amber-950 bg-amber-100/95 border border-amber-500 px-1.5 rounded-full mb-0.5">갑옷</span>
-                  <button data-eqslot="armor" class="eq-slot-btn f-slot w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center p-2 relative">
-                    <img id="eqImg_armor" class="hidden max-w-full max-h-full object-contain" alt="갑옷" />
-                    <span id="eqEmpty_armor" class="text-[10px] text-amber-900/50 font-extrabold">비어있음</span>
-                  </button>
-                </div>
-                <div class="flex flex-col items-center">
-                  <span class="text-[10px] font-black text-amber-950 bg-amber-100/95 border border-amber-500 px-1.5 rounded-full mb-0.5">망토</span>
-                  <button data-eqslot="cape" class="eq-slot-btn f-slot w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center p-2 relative">
+                <div class="inv-slot-unit">
+                  <button data-eqslot="cape" class="eq-slot-btn flex items-center justify-center relative">
                     <img id="eqImg_cape" class="hidden max-w-full max-h-full object-contain" alt="망토" />
-                    <span id="eqEmpty_cape" class="text-[10px] text-amber-900/50 font-extrabold">비어있음</span>
+                    <span id="eqEmpty_cape" class="text-[9.5px] text-amber-900/60 font-extrabold">비어있음</span>
                   </button>
+                  <span class="inv-slot-chip">망토</span>
+                </div>
+              </div>
+
+              <!-- Center Full-Body Hero (>= 218px tall, 0px overlapped!) -->
+              <div class="inv-hero-center">
+                <div class="inv-hero-pedestal-glow"></div>
+                <img id="diabloHeroPortrait" src="" alt="영웅" />
+              </div>
+
+              <!-- Right 2 Slots: 갑옷, 펫 -->
+              <div class="inv-slot-col">
+                <div class="inv-slot-unit">
+                  <button data-eqslot="armor" class="eq-slot-btn flex items-center justify-center relative">
+                    <img id="eqImg_armor" class="hidden max-w-full max-h-full object-contain" alt="갑옷" />
+                    <span id="eqEmpty_armor" class="text-[9.5px] text-amber-900/60 font-extrabold">비어있음</span>
+                  </button>
+                  <span class="inv-slot-chip">갑옷</span>
+                </div>
+                <div class="inv-slot-unit">
+                  <button data-eqslot="pet" class="eq-slot-btn flex items-center justify-center relative">
+                    <img id="eqImg_pet" class="hidden max-w-full max-h-full object-contain" alt="펫" />
+                    <span id="eqEmpty_pet" class="text-[9.5px] text-amber-900/60 font-extrabold">비어있음</span>
+                  </button>
+                  <span class="inv-slot-chip">펫</span>
                 </div>
               </div>
             </div>
@@ -457,14 +427,14 @@
           <h2 class="fantasy-title text-base sm:text-xl font-black text-amber-950 leading-tight">대장장이 레오의 무기·장비 상점</h2>
           <p id="shopClassBanner" class="text-[11px] text-amber-900 font-bold mt-0.5"></p>
         </div>
-        <div class="flex items-center gap-1.5 flex-wrap justify-end shrink-0">
-          <div class="px-3 py-1 f-badge-gold rounded-full text-xs font-black whitespace-nowrap"><span id="shopGold">0</span>G</div>
+        <div class="flex items-center gap-2 flex-wrap justify-end shrink-0">
+          <div class="wq-wallet-pill px-3 py-1 f-badge-gold text-xs font-black whitespace-nowrap"><span id="shopGold">0</span>G</div>
           <button id="goToInvFromShopBtn" class="px-3 py-1.5 f-btn-sky text-xs font-black whitespace-nowrap">내 인벤토리</button>
           <button id="closeShopBtn" class="px-3 py-1.5 f-btn-crimson text-xs font-black whitespace-nowrap">닫기 ✕</button>
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto bag-scroll p-3 sm:p-5 space-y-3">
+      <div class="wq-scroll-fade-wrap"><div class="flex-1 overflow-y-auto bag-scroll p-3 sm:p-5 pb-8 space-y-3">
         <!-- Blacksmith Leo Banner: Split Layout so Leo's Face is 100% Visible (NEVER Covered by Dialogue!) -->
         <div class="rounded-2xl border-[3px] border-[#c9913b] overflow-hidden bg-[#fffaf0] shadow-lg grid grid-cols-1 sm:grid-cols-12">
           <div class="shopkeeper-banner sm:col-span-5 min-h-[135px] sm:min-h-[170px] bg-cover bg-top"></div>
@@ -503,8 +473,8 @@
         </div>
 
         <!-- Shop Item Grid -->
-        <div id="shopGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 pb-2"></div>
-      </div>
+        <div id="shopGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 pb-6"></div>
+      </div></div>
     </div>
   </div>
 
@@ -550,7 +520,17 @@
         <div class="text-xs font-black text-rose-800">오답 복습 단어 (탭하여 발음 듣기)</div>
         <div id="resWrongList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
       </div>
-      <div class="grid grid-cols-2 gap-2 pt-1">
+      <!-- Opt-in Rewarded Ad Slot (Victory Only, Clearly Separated From Navigation Buttons) -->
+      <div id="rewardAdSlot" class="hidden reward-ad-slot">
+        <button id="btn-reward-ad-claim" type="button" class="reward-ad-btn w-full">
+          <span id="rewardAdMainTxt" class="reward-ad-main-txt">광고 보고 3배 받기 (+0G 추가!)</span>
+          <span class="flex items-center justify-center gap-1.5 mt-0.5">
+            <span id="rewardAdSubTxt" class="reward-ad-sub-txt">오늘 5/5 남음</span>
+            <span id="rewardAdPrepBadge" class="hidden reward-ad-prep-badge">연동 준비 중</span>
+          </span>
+        </button>
+      </div>
+      <div id="resNavRow" class="grid grid-cols-2 gap-2 pt-1">
         <button id="resPrimaryBtn" class="py-2.5 rounded-xl fantasy-btn-gold text-xs font-black">다음 스테이지</button>
         <button id="resLobbyBtn" class="py-2.5 rounded-xl f-btn-wood text-xs font-black">스테이지로 돌아가기</button>
       </div>

@@ -168,49 +168,49 @@ const HERO_META = {
   },
   "mage": {
     "name": "대마도사",
-    "sub": "ActionGameAsset 풀 모션 · 아케인 투사체 & 24f 성운 폭발 VFX",
-    "desc": "성운의 마력을 다루는 매혹적인 대마도사입니다. 고위 마법진을 전개해 강력한 아케인 구체와 성운 폭발로 몬스터를 제압합니다.",
-    "ultName": "🔮 필살기: 갤럭시 아케인 노바!",
-    "role": "원거리 광역 · 아케인 마법",
-    "badge": "🔮 대마도사",
-    "themeFrom": "#4c1d95",
-    "themeGlow": "rgba(192, 132, 252, 0.38)",
-    "accentText": "text-purple-300",
-    "fps": 14,
+    "sub": "빛의 대마도사 풀 모션 · 성광 마법탄 & 24f 천공 성광 폭발 VFX",
+    "desc": "순백의 성광 마력을 다루는 고귀한 빛의 대마도사입니다. 찬란한 성광 마법진을 전개해 눈부신 빛의 마법으로 몬스터를 제압합니다.",
+    "ultName": "✨ 필살기: 셀레스티얼 라이트 노바!",
+    "role": "원거리 광역 · 성광 마법",
+    "badge": "✨ 대마도사",
+    "themeFrom": "#1d4ed8",
+    "themeGlow": "rgba(125, 211, 252, 0.42)",
+    "accentText": "text-sky-200",
+    "fps": 18,
     "frames": {
-      "idle": 4,
+      "idle": 24,
       "walk": 24,
       "run": 24,
-      "attack1": 11,
+      "attack1": 24,
       "ultimate": 24,
-      "hurt": 12,
-      "death": 16,
-      "victory": 8,
-      "attack2": 11,
-      "heal": 8
+      "hurt": 24,
+      "death": 24,
+      "victory": 24,
+      "attack2": 24,
+      "heal": 24
     },
-    "vfxColor": "#c084fc",
+    "vfxColor": "#7dd3fc",
     "animFps": {
-      "idle": 6,
-      "walk": 18,
-      "run": 22,
-      "attack1": 14,
-      "attack2": 14,
-      "ultimate": 16,
-      "hurt": 14,
-      "death": 12,
-      "victory": 10,
-      "heal": 10
+      "idle": 14,
+      "walk": 20,
+      "run": 24,
+      "attack1": 24,
+      "attack2": 24,
+      "ultimate": 22,
+      "hurt": 22,
+      "death": 18,
+      "victory": 16,
+      "heal": 16
     },
     "vfxFrames": {
-      "normal": 8,
+      "normal": 24,
       "ultimate": 24
     }
   }
 };
 const STRIPS_SRC = HERO_STRIPS_SRC.knight;
 const STRIP_FRAMES = HERO_META.knight.frames;
-const CELL_SZ = 260;
+const CELL_SZ = 264;
 const HERO_PORTRAIT_SRC = HERO_PORTRAITS_SRC.knight;
 const ITEM_IMGS = {};
 
