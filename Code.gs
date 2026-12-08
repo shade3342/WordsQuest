@@ -1,6 +1,6 @@
 /**
  * =========================================================================
- * 워즈 퀘스트 v23 — Google Sheets + Apps Script 통합 백엔드 (Code.gs v4.1)
+ * 워드 크로니클 v23 — Google Sheets + Apps Script 통합 백엔드 (Code.gs v4.1)
  * =========================================================================
  * [핵심 기능 및 보안]
  * 1. GET  : 초1~중3 9레벨 영단어 조회 (학년별 중복 허용) / ?action=ping 연결 확인
@@ -23,7 +23,7 @@
  * =========================================================================
  */
 
-const GRADE_SHEETS = ['grade_1', 'grade_2', 'grade_3', 'grade_4', 'grade_5', 'grade_6', 'grade_7', 'grade_8', 'grade_9'];
+const GRADE_SHEETS = ['grade_1', 'grade_2', 'grade_3', 'grade_4', 'grade_5', 'grade_6', 'grade_7', 'grade_8', 'grade_9', 'grade_10', 'grade_11', 'grade_12'];
 const SHEET_USERS = 'users';
 const SHEET_LOGS = 'play_logs';
 const DEFAULT_HERO = 'knight';
@@ -193,7 +193,7 @@ function rowToUser_(r, issuedToken) {
     hero_class: hc,
     needs_hero_select: String(r[6]).toLowerCase() === 'true',
     gold: sanitizeGold_(r[7], 250),
-    unlocked_level: Math.max(1, Math.min(9, Number(r[8] || 1))),
+    unlocked_level: Math.max(1, Math.min(12, Number(r[8] || 1))),
     cleared_levels: safeParse_(r[9], []),
     owned_items: safeParse_(r[10], ['knight_weapon_01', 'archer_weapon_01', 'mage_weapon_01']),
     equipped: (parsedEq && Object.keys(parsedEq).length) ? parsedEq : defEq,
@@ -255,7 +255,7 @@ function handleUserAuthAndSync_(ss, payload) {
       hc,
       'true',
       sanitizeGold_(payload.gold, 250),
-      Math.max(1, Math.min(9, Number(payload.unlocked_level || 1))),
+      Math.max(1, Math.min(12, Number(payload.unlocked_level || 1))),
       JSON.stringify(payload.cleared_levels || []),
       JSON.stringify(payload.owned_items || defaultOwned),
       JSON.stringify(payload.equipped || defEq),
@@ -382,7 +382,7 @@ function handleUserAuthAndSync_(ss, payload) {
     const eqObj = (payload.equipped && typeof payload.equipped === 'object' && Object.keys(payload.equipped).length)
       ? payload.equipped
       : defEq;
-    const unlocked = Math.max(1, Math.min(9, Number(payload.unlocked_level || 1)));
+    const unlocked = Math.max(1, Math.min(12, Number(payload.unlocked_level || 1)));
     const cleared = Array.isArray(payload.cleared_levels) ? payload.cleared_levels : [];
     const gold = sanitizeGold_(payload.gold, sanitizeGold_(existingRow[7], 0));
 
@@ -534,7 +534,7 @@ function doGet(e) {
   try {
     const act = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : '';
     if (act === 'ping') {
-      return jsonResponse_({ ok: true, version: 'Code.gs v5.0 (Words Quest RPG Balance Live-Ops)', time: new Date().toISOString() });
+      return jsonResponse_({ ok: true, version: 'Code.gs v5.0 (Word Chronicle RPG Balance Live-Ops)', time: new Date().toISOString() });
     }
     if (act === 'get_balance') {
       const bal = readBalanceConfig_();
@@ -547,7 +547,7 @@ function doGet(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     return jsonResponse_({
       ok: true,
-      version: 'Code.gs v5.0 (Words Quest RPG Balance Live-Ops)',
+      version: 'Code.gs v5.0 (Word Chronicle RPG Balance Live-Ops)',
       words: readGradeWords_(ss),
       balance: readBalanceConfig_(),
       syncedAt: new Date().toISOString()
@@ -566,7 +566,7 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
     if (body.action === 'ping') {
-      return jsonResponse_({ ok: true, version: 'Code.gs v4.2 (Words Quest v24)', time: new Date().toISOString() });
+      return jsonResponse_({ ok: true, version: 'Code.gs v4.2 (Word Chronicle v24)', time: new Date().toISOString() });
     }
     if (['get_user', 'register', 'login', 'google_login', 'save_user_state'].indexOf(body.action) >= 0) {
       return jsonResponse_(handleUserAuthAndSync_(ss, body));
@@ -577,4 +577,11 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// RC1: Idiom Dungeon sheet parser helper
+function getIdiomSheetRows(ss) {
+  const sh = ss.getSheetByName('idioms');
+  if (!sh) return [];
+  return sh.getDataRange().getValues().slice(1).filter(r => r[0] && r[1]);
 }

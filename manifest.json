@@ -1,25 +1,17 @@
 {
-  "name": "워즈 퀘스트 — 초1~중3 영단어 판타지 액션 RPG",
-  "short_name": "워즈 퀘스트",
-  "description": "초1~중3(790단어) 2D 판타지 영단어 액션 RPG (성기사·레인저·대마도사)",
+  "name": "워드 크로니클 : 영단어·숙어 판타지 RPG",
+  "short_name": "워드크로니클",
+  "description": "초·중·고·성인 전 연령 2D 애니 판타지 영단어·숙어 액션 RPG",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#d7eefc",
-  "theme_color": "#d9972e",
+  "background_color": "#f6ecd6",
+  "theme_color": "#b45309",
   "icons": [
     {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "./assets/heroes/mage/portrait.webp",
+      "sizes": "256x256",
+      "type": "image/webp"
     }
   ]
 }

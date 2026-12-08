@@ -1,23 +1,23 @@
 /* === theme.css === */
-/* 워즈 퀘스트 UI 테마 에셋 경로 */
+/* 워드 크로니클 UI 테마 에셋 경로 */
 :root {
-      --bg-login: url("./assets/ui/bg_login.webp?v=60");
-      --bg-hero: url("./assets/ui/bg_hero.webp?v=60");
-      --bg-map: url("./assets/ui/bg_map.webp?v=60");
-      --bg-inv: url("./assets/ui/bg_inv.webp?v=60");
-      --ui-btn-gold: url("./assets/ui/ui_btn_gold.webp?v=60");
-      --ui-btn-sky: url("./assets/ui/ui_btn_sky.webp?v=60");
-      --ui-panel: url("./assets/ui/ui_panel.webp?v=60");
-      --ui-slot: url("./assets/ui/ui_slot.webp?v=60");
-      --ui-btn-wood: url("./assets/ui/ui_btn_wood.webp?v=60");
-      --ui-gold-banner: url("./assets/ui/ui_gold_banner.webp?v=60");
-      --ui-btn-crimson: url("./assets/ui/ui_btn_crimson.webp?v=60");
-      --bg-inv-pedestal: url("./assets/ui/bg_inv_pedestal.webp?v=60");
+      --bg-login: url("./assets/ui/bg_login.webp?v=rc7");
+      --bg-hero: url("./assets/ui/bg_hero.webp?v=rc7");
+      --bg-map: url("./assets/ui/bg_map.webp?v=rc7");
+      --bg-inv: url("./assets/ui/bg_inv.webp?v=rc7");
+      --ui-btn-gold: url("./assets/ui/ui_btn_gold.webp?v=rc7");
+      --ui-btn-sky: url("./assets/ui/ui_btn_sky.webp?v=rc7");
+      --ui-panel: url("./assets/ui/ui_panel.webp?v=rc7");
+      --ui-slot: url("./assets/ui/ui_slot.webp?v=rc7");
+      --ui-btn-wood: var(--rc2-btn-wood);
+      --ui-gold-banner: url("./assets/ui/ui_gold_banner.webp?v=rc7");
+      --ui-btn-crimson: var(--rc2-btn-crim);
+      --bg-inv-pedestal: url("./assets/ui/bg_inv_pedestal.webp?v=rc7");
     }
 
 
 /* === base.css === */
-/* 워즈 퀘스트 기본 판타지 UI 컴포넌트 스타일 */
+/* 워드 크로니클 기본 판타지 UI 컴포넌트 스타일 */
 body {
       font-family: 'Noto Sans KR', sans-serif;
       background-color: #d7eefc;
@@ -265,7 +265,7 @@ body {
       color: #4a250b !important;
       text-shadow: 0 1px 0 rgba(255, 250, 230, 0.9);
     }
-    .shopkeeper-banner { background-image: url("./assets/ui/shopkeeper_banner.webp?v=60"); background-size: cover; background-position: 28% center; }
+    .shopkeeper-banner { background-image: url("./assets/ui/shopkeeper_banner.webp?v=rc7"); background-size: cover; background-position: 28% center; }
     .inv-pedestal-bg {
       background-image: var(--bg-inv-pedestal);
       background-size: cover;
@@ -280,7 +280,7 @@ body {
     button:active:not(:disabled) { transform: scale(0.96); }
     #diabloModal > div, #shopModal > div, #battleResultModal > div, #codexModal > div, #googleModal > div { overscroll-behavior: contain; }
     .choice-correct {
-      background-image: url('./assets/ui/choice_correct.webp?v=60') !important;
+      background-image: var(--rc2-ch-ok) !important;
       background-size: 100% 100% !important;
       background-color: transparent !important;
       border: none !important;
@@ -289,7 +289,7 @@ body {
       transform: scale(1.03);
     }
     .choice-wrong {
-      background-image: url('./assets/ui/choice_wrong.webp?v=60') !important;
+      background-image: var(--rc2-ch-no) !important;
       background-size: 100% 100% !important;
       background-color: transparent !important;
       border: none !important;
@@ -299,7 +299,7 @@ body {
 
 
 /* === battle.css === */
-/* 워즈 퀘스트 모바일 1스크린 전투 & HUD 레이아웃 */
+/* 워드 크로니클 모바일 1스크린 전투 & HUD 레이아웃 */
 /* ==================== v29 MOBILE UI/UX OVERHAUL ==================== */
     /* Offline-safe resets & explicit layout rules (zero dependency on external CDN) */
     *, *::before, *::after { box-sizing: border-box; }
@@ -785,12 +785,12 @@ body {
 }
 .choice-btn.f-btn-sky::before, .choice-btn.f-btn-sky::after { display: none !important; }
 .choice-btn.choice-correct {
-  background-image: url('./assets/ui/choice_correct.webp?v=60') !important;
+  background-image: var(--rc2-ch-ok) !important;
   background-size: 100% 100% !important;
   color: #064e3b !important;
 }
 .choice-btn.choice-wrong {
-  background-image: url('./assets/ui/choice_wrong.webp?v=60') !important;
+  background-image: var(--rc2-ch-no) !important;
   background-size: 100% 100% !important;
   color: #7f1d1d !important;
 }
@@ -1235,12 +1235,12 @@ body.battle-mode #headerMetaNav, #headerMetaNav.hidden {
   }
 }
 .choice-btn.choice-correct {
-  background-image: url('./assets/ui/choice_correct.webp?v=60') !important;
+  background-image: var(--rc2-ch-ok) !important;
   border-image-source: none !important;
   color: #064e3b !important;
 }
 .choice-btn.choice-wrong {
-  background-image: url('./assets/ui/choice_wrong.webp?v=60') !important;
+  background-image: var(--rc2-ch-no) !important;
   border-image-source: none !important;
   color: #7f1d1d !important;
 }
@@ -2149,8 +2149,8 @@ body.battle-mode #battleHudBar::before {
   background-size: 100% 100% !important;
   padding: 4px 28px !important;
 }
-.choice-btn.choice-correct { background-image: url('./assets/ui/choice_correct.webp?v=60') !important; }
-.choice-btn.choice-wrong   { background-image: url('./assets/ui/choice_wrong.webp?v=60') !important; }
+.choice-btn.choice-correct { background-image: var(--rc2-ch-ok) !important; }
+.choice-btn.choice-wrong   { background-image: var(--rc2-ch-no) !important; }
 
 /* [Bug Fix #3] Login Password '보기' Button: Strictly Inside Right End of Input! */
 #togglePwBtn {

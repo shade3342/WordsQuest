@@ -1,5 +1,34 @@
+
+function getShortGradeLabel(lv) {
+  const n = Number(lv) || 1;
+  if (n <= 6) return `초${n}`;
+  if (n <= 9) return `중${n - 6}`;
+  return `고${n - 9}`;
+}
+function getCleanStageTitle(name) {
+  return String(name || '').includes('·') ? String(name).split('·').slice(1).join('·').trim() : String(name || '');
+}
+
+
+// RC1: Seamless 1-time localStorage migration to word_chronicle_* keys
+(function migrateLegacyStorage() {
+  try {
+    const pairs = [
+      ['wq_users_v1', 'word_chronicle_users_v1'],
+      ['wq_session_v1', 'word_chronicle_session_v1'],
+      ['wq_cfg_v1', 'word_chronicle_cfg_v1'],
+      ['wq_v33_balance_master', 'word_chronicle_balance_master']
+    ];
+    pairs.forEach(([oldK, newK]) => {
+      if (!localStorage.getItem(newK) && localStorage.getItem(oldK)) {
+        localStorage.setItem(newK, localStorage.getItem(oldK));
+      }
+    });
+  } catch {}
+})();
+
 // === js/rpg-balance.js ===
-// 워즈 퀘스트 v24 RPG 캐릭터 성장·전투 밸런스 엔진 및 실시간 스프레드시트 동기화 로더
+// 워드 크로니클 v24 RPG 캐릭터 성장·전투 밸런스 엔진 및 실시간 스프레드시트 동기화 로더
 const BALANCE_CACHE_KEY = 'wq_v33_balance_master';
 
 const DEFAULT_COMBAT_FORMULAS = {
@@ -13,6 +42,9 @@ const DEFAULT_COMBAT_FORMULAS = {
   ULT_MULT: 2.0,
   FEVER_ATK_MULT: 1.15,
   DEF_MITIGATION_CAP: 0.75,
+  MOB_DEF_MITIGATION_CAP: 0.45,
+  BOSS_DEF_MITIGATION_CAP: 0.55,
+  ULT_DEF_PENETRATION: 0.50,
   DEF_K_BASE: 100,
   DEF_K_PER_LV: 20,
   POTION_HEAL_RATIO: 0.35,
@@ -28,15 +60,18 @@ const DEFAULT_TIER_ATK_BONUS = {
 };
 
 const DEFAULT_STAGE_STATS = {
-  1: { recTier:2,  recTotalAtk:50,  normalMobHp:50,  doubleMobEachHp:45,  bossHp:250,  mobRawAtk:35,   bossRawAtk:45,   estGoldPerRun:620 },
-  2: { recTier:4,  recTotalAtk:80,  normalMobHp:80,  doubleMobEachHp:72,  bossHp:400,  mobRawAtk:75,   bossRawAtk:95,   estGoldPerRun:920 },
-  3: { recTier:6,  recTotalAtk:120, normalMobHp:120, doubleMobEachHp:108, bossHp:600,  mobRawAtk:170,  bossRawAtk:210,  estGoldPerRun:1220 },
-  4: { recTier:8,  recTotalAtk:175, normalMobHp:175, doubleMobEachHp:158, bossHp:875,  mobRawAtk:345,  bossRawAtk:430,  estGoldPerRun:1520 },
-  5: { recTier:10, recTotalAtk:245, normalMobHp:245, doubleMobEachHp:221, bossHp:1225, mobRawAtk:630,  bossRawAtk:790,  estGoldPerRun:1820 },
-  6: { recTier:12, recTotalAtk:335, normalMobHp:335, doubleMobEachHp:302, bossHp:1675, mobRawAtk:1060, bossRawAtk:1325, estGoldPerRun:2120 },
-  7: { recTier:14, recTotalAtk:450, normalMobHp:450, doubleMobEachHp:405, bossHp:2250, mobRawAtk:1675, bossRawAtk:2095, estGoldPerRun:2420 },
-  8: { recTier:16, recTotalAtk:590, normalMobHp:590, doubleMobEachHp:531, bossHp:2950, mobRawAtk:2505, bossRawAtk:3130, estGoldPerRun:2720 },
-  9: { recTier:18, recTotalAtk:760, normalMobHp:760, doubleMobEachHp:684, bossHp:3800, mobRawAtk:3385, bossRawAtk:4230, estGoldPerRun:3020 }
+  1:  { recTier:2,  recTotalAtk:50,  mobDef:10,  bossDef:15,  normalMobHp:46,  doubleMobEachHp:41,  bossHp:220,  mobRawAtk:35,     bossRawAtk:45,     estGoldPerRun:620 },
+  2:  { recTier:3,  recTotalAtk:65,  mobDef:15,  bossDef:20,  normalMobHp:59,  doubleMobEachHp:53,  bossHp:285,  mobRawAtk:145,    bossRawAtk:190,    estGoldPerRun:970 },
+  3:  { recTier:5,  recTotalAtk:100, mobDef:15,  bossDef:20,  normalMobHp:91,  doubleMobEachHp:82,  bossHp:445,  mobRawAtk:585,    bossRawAtk:760,    estGoldPerRun:1320 },
+  4:  { recTier:7,  recTotalAtk:145, mobDef:25,  bossDef:40,  normalMobHp:127, doubleMobEachHp:114, bossHp:595,  mobRawAtk:1695,   bossRawAtk:2205,   estGoldPerRun:1670 },
+  5:  { recTier:8,  recTotalAtk:175, mobDef:30,  bossDef:45,  normalMobHp:152, doubleMobEachHp:137, bossHp:715,  mobRawAtk:2515,   bossRawAtk:3270,   estGoldPerRun:2020 },
+  6:  { recTier:10, recTotalAtk:245, mobDef:40,  bossDef:60,  normalMobHp:207, doubleMobEachHp:186, bossHp:960,  mobRawAtk:5360,   bossRawAtk:6970,   estGoldPerRun:2370 },
+  7:  { recTier:12, recTotalAtk:335, mobDef:55,  bossDef:80,  normalMobHp:273, doubleMobEachHp:246, bossHp:1255, mobRawAtk:11000,  bossRawAtk:14300,  estGoldPerRun:2720 },
+  8:  { recTier:13, recTotalAtk:390, mobDef:70,  bossDef:105, normalMobHp:307, doubleMobEachHp:276, bossHp:1390, mobRawAtk:15100,  bossRawAtk:19630,  estGoldPerRun:3070 },
+  9:  { recTier:15, recTotalAtk:520, mobDef:90,  bossDef:135, normalMobHp:394, doubleMobEachHp:355, bossHp:1755, mobRawAtk:29890,  bossRawAtk:40355,  estGoldPerRun:3420 },
+  10: { recTier:17, recTotalAtk:675, mobDef:120, bossDef:180, normalMobHp:482, doubleMobEachHp:434, bossHp:2110, mobRawAtk:53745,  bossRawAtk:69870,  estGoldPerRun:3770 },
+  11: { recTier:18, recTotalAtk:760, mobDef:160, bossDef:240, normalMobHp:507, doubleMobEachHp:456, bossHp:2170, mobRawAtk:78800,  bossRawAtk:102440, estGoldPerRun:4120 },
+  12: { recTier:20, recTotalAtk:980, mobDef:210, bossDef:315, normalMobHp:606, doubleMobEachHp:545, bossHp:2545, mobRawAtk:147680, bossRawAtk:191985, estGoldPerRun:4470 }
 };
 
 let COMBAT_FORMULAS = { ...DEFAULT_COMBAT_FORMULAS };
@@ -132,8 +167,8 @@ async function syncLiveBalanceFromCloud() {
       try { localStorage.setItem(BALANCE_CACHE_KEY, JSON.stringify(data.balance)); } catch {}
       if (currentUser) {
         if (typeof renderStageMap === 'function' && !document.getElementById('viewMap').classList.contains('hidden')) renderStageMap();
-        if (typeof renderDiabloModal === 'function' && !document.getElementById('diabloModal').classList.contains('hidden')) renderDiabloModal();
-        if (typeof renderShopModal === 'function' && !document.getElementById('shopModal').classList.contains('hidden')) renderShopModal();
+        if (typeof renderDiabloModal === 'function' && !document.getElementById('viewInv').classList.contains('hidden')) renderDiabloModal();
+        if (typeof renderShopModal === 'function' && !document.getElementById('viewShop').classList.contains('hidden')) renderShopModal();
       }
     }
   } catch {}
@@ -229,6 +264,23 @@ function calcPlayerAttackDamage(stats, isCrit = false, isUlt = false, isFever = 
   else if (isCrit) dmg *= f.CRIT_MULT;
   if (isFever) dmg *= f.FEVER_ATK_MULT;
   return Math.max(1, Math.round(dmg));
+}
+
+function calcMonsterMitigation(stageLv, rawDef, isBoss = false, isUlt = false) {
+  const f = COMBAT_FORMULAS;
+  const effDef = isUlt ? (rawDef * (1 - (f.ULT_DEF_PENETRATION ?? 0.5))) : rawDef;
+  const cap = isBoss ? (f.BOSS_DEF_MITIGATION_CAP ?? 0.55) : (f.MOB_DEF_MITIGATION_CAP ?? 0.45);
+  const denom = effDef + (f.DEF_K_BASE || 100) + (f.DEF_K_PER_LV || 20) * (stageLv || 1);
+  return denom > 0 ? Math.min(cap, Math.max(0, effDef / denom)) : 0;
+}
+
+function calcPlayerDamageAgainstTarget(stats, stage, isBoss = false, isCrit = false, isUlt = false, isFever = false) {
+  const rawPlayerDmg = calcPlayerAttackDamage(stats, isCrit, isUlt, isFever);
+  const targetDef = isBoss ? (stage.bossDef || 0) : (stage.mobDef || 0);
+  const targetMit = calcMonsterMitigation(stage.lv || 1, targetDef, isBoss, isUlt);
+  const finalPlayerDmg = Math.max(5, Math.round(rawPlayerDmg * (1 - targetMit)));
+  const defBlocked = Math.max(0, rawPlayerDmg - finalPlayerDmg);
+  return { rawPlayerDmg, finalPlayerDmg, defBlocked, targetDef, targetMit };
 }
 
 function calcEnemyCounterDamage(rawAtk, mitigation) {
@@ -436,8 +488,8 @@ function applyCloudUserToLocal(cloudUser) {
     currentUser = merged;
     updateHUD();
     if (!document.getElementById('viewMap').classList.contains('hidden')) renderStageMap();
-    if (!document.getElementById('diabloModal').classList.contains('hidden')) renderDiabloModal();
-    if (!document.getElementById('shopModal').classList.contains('hidden')) renderShopModal();
+    if (!document.getElementById('viewInv').classList.contains('hidden')) renderDiabloModal();
+    if (!document.getElementById('viewShop').classList.contains('hidden')) renderShopModal();
   }
 }
 
@@ -530,12 +582,26 @@ function openFullHeroSelect(initialHc = null) {
   renderFullHeroSelect();
 }
 
+
+// v64: Preload & decode all 3 hero full-body images to guarantee 0ms flicker-free hero switching
+(function preloadHeroFullImages() {
+  if (typeof HERO_FULL_SRC === 'undefined') return;
+  Object.values(HERO_FULL_SRC).forEach(src => {
+    try {
+      const im = new Image();
+      im.src = src;
+      if (typeof im.decode === 'function') im.decode().catch(() => {});
+    } catch {}
+  });
+})();
+
 function renderFullHeroSelect() {
   const hc = HERO_ORDER[selectHeroIdx];
   const m = HERO_META[hc];
-  const _fhi = document.getElementById('fullHeroImg');
-  _fhi.src = HERO_FULL_SRC[hc] || HERO_PORTRAITS_SRC[hc];
-  _fhi.dataset.hero = hc;
+  ['knight', 'archer', 'mage'].forEach(k => {
+    const layer = document.getElementById('fullHeroImg_' + k);
+    if (layer) layer.classList.toggle('is-active-hero', k === hc);
+  });
   document.getElementById('fullHeroBadge').textContent = m.badge;
   document.getElementById('fullHeroRole').textContent = m.role || '';
   document.getElementById('fullHeroName').textContent = m.name;
@@ -547,12 +613,11 @@ function renderFullHeroSelect() {
   document.getElementById('fullHeroAura').style.background = m.themeGlow || 'rgba(99,102,241,0.35)';
 
   const isAlreadyActive = currentUser && !currentUser.needs_hero_select && currentUser.hero_class === hc;
-  const actPill = document.getElementById('heroCurrentActivePill');
-  if (actPill) actPill.classList.toggle('hidden', !isAlreadyActive);
+  // v64: left active pill removed; bottom CTA suffices
   const cBtn = document.getElementById('confirmHeroSelectBtn');
   if (cBtn) {
     if (currentUser && currentUser.needs_hero_select) cBtn.textContent = '✦ 이 영웅으로 모험 시작! ✦';
-    else if (isAlreadyActive) cBtn.innerHTML = '✓ 현재 출전 중 · 로비로 돌아가기';
+    else if (isAlreadyActive) cBtn.innerHTML = '출전 중 · 로비로';
     else cBtn.textContent = `✦ ${m.name}로 변경하기 ✦`;
   }
   document.querySelectorAll('#fullSelectTabs .fs-tab').forEach(btn => {
@@ -602,22 +667,23 @@ function showAuthErr(msg) {
 
 function updateHUD() {
   if (!currentUser) return;
-  const prov = currentUser.auth_provider === 'google' ? 'Google' : 'ID';
-  const hcTag = HERO_META[getActiveHeroClass()].badge;
-  document.getElementById('userBadgeText').textContent = `${currentUser.display_name} · ${hcTag} · Lv.${currentUser.unlocked_level}`;
-  document.getElementById('hudGold').textContent = currentUser.gold.toLocaleString();
-  document.getElementById('invGold').textContent = currentUser.gold.toLocaleString();
-  const sg = document.getElementById('shopGold'); if (sg) sg.textContent = currentUser.gold.toLocaleString();
   const hc = getActiveHeroClass();
-  document.getElementById('diabloHeroName').textContent = `${currentUser.display_name} · ${HERO_META[hc].name}`;
-  document.getElementById('diabloHeroPortrait').src = HERO_PORTRAITS_SRC[hc];
+  const hcName = (HERO_META[hc] && HERO_META[hc].name) || '성기사';
+  document.getElementById('userBadgeText').textContent = `${currentUser.display_name} · ${hcName} Lv.${currentUser.unlocked_level}`;
+  document.getElementById('hudGold').textContent = currentUser.gold.toLocaleString();
+  const ig = document.getElementById('invGold'); if (ig) ig.textContent = currentUser.gold.toLocaleString();
+  const sg = document.getElementById('shopGold'); if (sg) sg.textContent = currentUser.gold.toLocaleString();
+  const dhn = document.getElementById('diabloHeroName'); if (dhn) dhn.textContent = '장착 장비';
+  // v64: Full-body hero artwork in Inventory!
+  const dhp = document.getElementById('diabloHeroPortrait');
+  if (dhp) dhp.src = (typeof HERO_FULL_SRC !== 'undefined' && HERO_FULL_SRC[hc]) ? HERO_FULL_SRC[hc] : HERO_PORTRAITS_SRC[hc];
 }
 
 function setActiveNavTab(activeKey) {
   document.querySelectorAll('#headerMetaNav .nav-tab-btn').forEach(btn => {
     const on = btn.dataset.nav === activeKey;
     btn.className = on
-      ? 'nav-tab-btn py-1.5 px-1.5 sm:px-3 fantasy-btn-gold text-[11px] sm:text-xs font-black whitespace-nowrap flex items-center justify-center gap-1 ring-2 ring-amber-300/90'
+      ? 'nav-tab-btn py-1.5 px-1.5 sm:px-3 fantasy-btn-gold text-[11px] sm:text-xs font-black whitespace-nowrap flex items-center justify-center gap-1 ring-2 ring-amber-300/120'
       : 'nav-tab-btn py-1.5 px-1.5 sm:px-3 f-btn-wood text-[11px] sm:text-xs font-black whitespace-nowrap flex items-center justify-center gap-1 opacity-85 hover:opacity-100';
   });
 }
@@ -625,12 +691,16 @@ function setActiveNavTab(activeKey) {
 function showView(v) {
   document.getElementById('viewHeroSelect').classList.toggle('hidden', v !== 'heroSelect');
   document.getElementById('viewMap').classList.toggle('hidden', v !== 'map');
+  const vInv = document.getElementById('viewInv'); if (vInv) vInv.classList.toggle('hidden', v !== 'inv');
+  const vShop = document.getElementById('viewShop'); if (vShop) vShop.classList.toggle('hidden', v !== 'shop');
   document.getElementById('viewBattle').classList.toggle('hidden', v !== 'battle');
   document.body.classList.toggle('battle-mode', v === 'battle');
   const metaNav = document.getElementById('headerMetaNav');
   if (metaNav) metaNav.classList.toggle('hidden', v === 'battle');
   if (v === 'map') setActiveNavTab('map');
   else if (v === 'heroSelect') setActiveNavTab('hero');
+  else if (v === 'inv') setActiveNavTab('inv');
+  else if (v === 'shop') setActiveNavTab('shop');
 }
 
 // ==================== STAGE MAP (FANTASY QUEST BOARD, HERO LOCKED) ====================
@@ -641,53 +711,128 @@ function renderActiveHeroBanner() {
   const titleEl = document.getElementById('mapActiveHeroTitle');
   const subEl = document.getElementById('mapActiveHeroSub');
   if (imgEl) imgEl.src = HERO_PORTRAITS_SRC[activeHc];
-  if (titleEl) titleEl.textContent = `${m.name} — 출전 대기 중`;
-  if (subEl) subEl.textContent = `${m.role || m.sub} · 오늘의 영단어 모험을 시작해 보세요.`;
+  if (titleEl) titleEl.textContent = m.name;
+  if (subEl) subEl.textContent = m.role || m.sub;
+}
+
+let activeStageTier = null;
+function getTierForLevel(lv) {
+  if (lv >= 10) return 'high';
+  if (lv >= 7) return 'mid';
+  return 'elem';
+}
+
+
+function getTodayDateKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function getIdiomTicketState() {
+  const key = 'word_chronicle_idiom_tickets_' + getTodayDateKey();
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || '{}');
+    return { freeUsed: Number(raw.freeUsed || 0), adRefills: Number(raw.adRefills || 0), bonusAvail: Number(raw.bonusAvail || 0), key };
+  } catch {
+    return { freeUsed: 0, adRefills: 0, bonusAvail: 0, key };
+  }
+}
+function getIdiomTicketsRemaining() {
+  const st = getIdiomTicketState();
+  return Math.max(0, (3 - st.freeUsed) + st.bonusAvail);
+}
+function consumeIdiomTicket() {
+  const st = getIdiomTicketState();
+  if (st.freeUsed < 3) st.freeUsed += 1;
+  else if (st.bonusAvail > 0) st.bonusAvail -= 1;
+  else return false;
+  try { localStorage.setItem(st.key, JSON.stringify({ freeUsed: st.freeUsed, adRefills: st.adRefills, bonusAvail: st.bonusAvail })); } catch {}
+  return true;
+}
+function grantIdiomAdTicket() {
+  const st = getIdiomTicketState();
+  if (st.adRefills >= 3) return false;
+  st.adRefills += 1;
+  st.bonusAvail += 1;
+  try { localStorage.setItem(st.key, JSON.stringify({ freeUsed: st.freeUsed, adRefills: st.adRefills, bonusAvail: st.bonusAvail })); } catch {}
+  return true;
+}
+function updateSpecialDungeonBar() {
+  const tBadge = document.getElementById('idiomTicketBadge');
+  const rem = getIdiomTicketsRemaining();
+  if (tBadge) tBadge.textContent = `${rem}/3`;
+  const rBtn = document.getElementById('openRevengeBossBtn');
+  const rBadge = document.getElementById('revengeCountBadge');
+  const wrongs = (currentUser && Array.isArray(currentUser.wrong_words)) ? currentUser.wrong_words : [];
+  if (rBadge) rBadge.textContent = `${wrongs.length}개`;
+  if (rBtn) {
+    const ready = wrongs.length >= 3;
+    rBtn.disabled = !ready;
+    rBtn.classList.toggle('is-revenge-ready', ready);
+  }
 }
 
 function renderStageMap() {
   if (!currentUser) return;
   renderActiveHeroBanner();
+  updateSpecialDungeonBar();
   const cleared = new Set(currentUser.cleared_levels || []);
-  const curLv = Math.max(1, Math.min(9, currentUser.unlocked_level || 1));
-  const curSt = STAGES.find(s => s.lv === curLv) || STAGES[0];
-  document.getElementById('progressSummary').textContent = `클리어 ${cleared.size} / 9 관문 · 어휘 1,450개`;
+  const curLv = Math.max(1, Math.min(12, currentUser.unlocked_level || 1));
+  if (!activeStageTier) activeStageTier = getTierForLevel(curLv);
+
+  document.getElementById('progressSummary').textContent = `${cleared.size}/12 정복`;
   const cxBadge = document.getElementById('codexCountBadge');
-  if (cxBadge) cxBadge.textContent = `${cleared.size}/9`;
+  if (cxBadge) cxBadge.textContent = `${cleared.size}/12`;
   const contBtn = document.getElementById('continueStageBtn');
   if (contBtn) {
-    contBtn.innerHTML = `▶ Lv.${curLv} 이어서 도전`;
+    contBtn.innerHTML = `▶ ${getShortGradeLabel(curLv)} 이어서 도전`;
     contBtn.dataset.startlv = String(curLv);
   }
+
+  document.querySelectorAll('#stageTierTabs .stier-btn').forEach(btn => {
+    const on = btn.dataset.stier === activeStageTier;
+    btn.className = on
+      ? 'stier-btn py-1.5 px-1 fantasy-btn-gold text-[11px] font-black whitespace-nowrap'
+      : 'stier-btn py-1.5 px-1 f-btn-wood text-[11px] font-black whitespace-nowrap opacity-85';
+  });
+
+  let list = STAGES.slice();
+  if (activeStageTier !== 'all') {
+    list = list.filter(s => s.tier === activeStageTier);
+  } else {
+    // In 'all' tab, pin current highest unlocked stage to top, followed by Lv.1~Lv.12
+    const curStage = list.find(s => s.lv === curLv);
+    if (curStage) list = [curStage, ...list.filter(s => s.lv !== curLv)];
+  }
+
   const grid = document.getElementById('stageGrid');
-  grid.innerHTML = STAGES.map(st => {
+  grid.innerHTML = list.map(st => {
     const unlocked = st.lv <= curLv;
     const isCleared = cleared.has(st.lv);
     const isCurrent = st.lv === curLv && !isCleared;
     const wc = (VOCAB[String(st.lv)] || []).length;
     const badgeCls = isCleared ? 'f-badge-cleared' : unlocked ? 'f-badge-gold' : 'bg-stone-200 border border-stone-400 text-stone-700';
-    const badgeTxt = isCleared ? '✦ 정복 완료' : isCurrent ? '★ 현재 도전' : unlocked ? '도전 가능' : '🔒 잠김';
+    const badgeTxt = isCleared ? '✦ 정복 완료' : isCurrent ? '★ 진행 중' : unlocked ? '입장 가능' : '🔒 잠김';
     return `
       <div class="fantasy-card parchment-safe rounded-2xl flex flex-col justify-between ${unlocked ? '' : 'locked-card'} ${isCurrent ? 'ring-2 ring-amber-500' : ''}">
         <div>
-          <div class="flex items-center justify-between text-xs mb-2.5 gap-2">
+          <div class="flex items-center justify-between text-xs mb-2 gap-2">
             <span class="px-2.5 py-0.5 rounded-full font-black text-[11px] ${badgeCls}">${badgeTxt}</span>
             <span class="px-2 py-0.5 rounded-full f-badge-parch text-[11px] font-black">+${st.reward}G</span>
           </div>
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-xl f-badge-gold flex items-center justify-center text-xs font-black shrink-0">Lv.${st.lv}</span>
-            <h3 class="fantasy-title text-sm sm:text-base font-black text-amber-950 leading-snug">${st.name}</h3>
+          <div class="flex items-center gap-2">
+            <span class="wq-lv-pill f-badge-gold flex items-center justify-center text-[11px] font-black shrink-0">${getShortGradeLabel(st.lv)}</span>
+            <h3 class="fantasy-title text-sm sm:text-base font-black text-amber-950 leading-snug">${getCleanStageTitle(st.name)}</h3>
           </div>
-          <p class="text-[11px] text-amber-900/85 font-bold mt-2">단어 ${wc}개 · 제한 ${st.time}초 · 보스 HP ${(st.bossHp||250).toLocaleString()}</p>
-          <div class="flex flex-wrap items-center justify-between gap-1 mt-1.5 text-[10px] font-black">
-            <span class="wq-atk-badge whitespace-nowrap">⚔️권장 ATK ${st.recTotalAtk || 50} (T${st.recTier || st.lv*2})</span>
+          <p class="text-[10.5px] text-amber-900/85 font-bold mt-1.5 whitespace-nowrap overflow-hidden text-ellipsis">단어 ${wc} · ${st.time}초 · 보스 HP ${(st.bossHp||220).toLocaleString()} / DEF ${st.bossDef||15}</p>
+          <div class="wq-stage-power-row mt-2 text-[10px] font-black">
+            <span class="wq-atk-badge whitespace-nowrap">권장 공격력 ${st.recTotalAtk || 50}</span>
             ${unlocked && getCurrentHeroStats(st.lv).totalAtk < (st.recTotalAtk || 50)
-              ? '<span class="wq-warn-badge whitespace-nowrap">⚠ 무기 강화 추천</span>'
+              ? '<span class="wq-warn-emblem whitespace-nowrap">무기 강화 추천</span>'
               : '<span class="wq-ok-badge whitespace-nowrap">✓ 적정 전투력</span>'}
           </div>
         </div>
-        <button data-startlv="${st.lv}" ${unlocked ? '' : 'disabled'} class="start-lv-btn mt-4 mb-2 w-full py-2.5 rounded-xl text-xs font-black transition ${unlocked ? 'fantasy-btn-gold shadow-lg' : 'bg-stone-300 border-2 border-stone-400 text-stone-700 cursor-not-allowed'}">
-          ${unlocked ? '모험 출발' : '이전 관문 정복 필요'}
+        <button data-startlv="${st.lv}" ${unlocked ? '' : 'disabled'} class="start-lv-btn mt-3.5 mb-1.5 w-full py-2.5 rounded-xl text-xs font-black transition ${unlocked ? 'fantasy-btn-gold shadow-lg' : 'bg-stone-300 border-2 border-stone-400 text-stone-700 cursor-not-allowed'}">
+          ${unlocked ? '출전' : '잠김'}
         </button>
       </div>
     `;
@@ -771,7 +916,7 @@ function renderDiabloModal() {
   const classItems = COSMETICS.filter(c => c.heroClass === hc);
   const ownedList = classItems.filter(c => ownedSet.has(c.id));
 
-  document.getElementById('collectionCount').textContent = `보유 ${ownedList.length} / ${classItems.length}종`;
+  document.getElementById('collectionCount').textContent = `${ownedList.length} / ${classItems.length}`;
 
   document.querySelectorAll('#invSlotFilters .if-btn').forEach(b => {
     const sl = b.dataset.ifilter;
@@ -814,7 +959,7 @@ function renderDiabloModal() {
       return `
         <div class="f-card-item rar-${it.rarity} px-2.5 pt-3 pb-3 text-left flex flex-col justify-between ${isEq ? 'ring-2 ring-emerald-600' : ''}">
           <div class="flex items-center justify-between gap-1 text-[10px]">
-            <span class="font-black text-amber-900 whitespace-nowrap">T${it.tier} · ${it.rarLabel}</span>
+            <span class="font-black text-amber-900 whitespace-nowrap">${it.rarLabel}</span>
             ${isEq ? '<span class="px-1.5 py-0.5 rounded-full f-badge-cleared text-[10px] font-black whitespace-nowrap">장착중</span>' : ''}
           </div>
           <div class="h-14 flex items-center justify-center my-1.5 rounded-xl item-aura-${it.rarity}">
@@ -857,8 +1002,8 @@ function renderShopModal(dialogueMsg = null) {
   const classItems = COSMETICS.filter(c => c.heroClass === hc);
   const ownedCount = classItems.filter(c => ownedSet.has(c.id)).length;
 
-  document.getElementById('shopClassBanner').textContent = `${hMeta.name} 전용 수집 장비 100종 · 안전한 구매 확인 지원`;
-  document.getElementById('shopCollectionPill').textContent = `수집률 ${ownedCount} / ${classItems.length}종`;
+  // v64: verbose shopClassBanner removed
+  document.getElementById('shopCollectionPill').textContent = `수집 ${ownedCount}/${classItems.length}`;
   if (dialogueMsg) {
     document.getElementById('shopDialogue').textContent = dialogueMsg;
   }
@@ -912,8 +1057,8 @@ function renderShopModal(dialogueMsg = null) {
       <div class="f-card-item rar-${it.rarity} px-2.5 pt-3 pb-3 text-left flex flex-col justify-between relative ${isEq ? 'ring-2 ring-emerald-600' : ''}">
         ${it.tier === ((currentUser.unlocked_level || 1) * 2) ? `<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 border border-amber-900 text-[9px] font-black shadow whitespace-nowrap z-10">⭐ Lv.${currentUser.unlocked_level || 1} 추천</span>` : ''}
         <div class="flex items-center justify-between gap-1 text-[10px]">
-          <span class="font-black text-amber-900 whitespace-nowrap">T${it.tier} · ${it.rarLabel}</span>
-          ${isOwned ? '<span class="px-1.5 py-0.5 rounded-full f-badge-parch text-[10px] font-black whitespace-nowrap">보유</span>' : ''}
+          <span class="font-black text-amber-900 whitespace-nowrap">${it.rarLabel}</span>
+          ${(isOwned && !isEq) ? '<span class="px-1.5 py-0.5 rounded-full f-badge-parch text-[10px] font-black whitespace-nowrap">보유</span>' : ''}
         </div>
         <div class="h-14 flex items-center justify-center my-1.5 rounded-xl item-aura-${it.rarity}">
           <img src="${ITEM_IMGS[it.icon]}" alt="${it.name}" style="${itemImgStyle(it)}" class="max-h-12 max-w-full object-contain drop-shadow" />
@@ -1169,7 +1314,7 @@ function showToast(msg, ms = 2200) {
 const ACHIEVEMENTS = [
   { id: 'no_damage', title: '무결점 용사 (노대미지 클리어)', bonus: 150 },
   { id: 'combo_10', title: '10연속 정답 마스터', bonus: 150 },
-  { id: 'ult_master', title: '필살기 마스터', bonus: 100 },
+  { id: 'ult_master', title: '궁극기 마스터', bonus: 100 },
   { id: 'legendary_collector', title: '전설 장비 수집가', bonus: 200 }
 ];
 
@@ -1261,7 +1406,7 @@ function spawnFloatingText(text, x, y, color = '#facc15') {
 
 
 // ==================== REWARDED AD ABSTRACTION (v24 Ch.10 Opt-in 3x Policy) ====================
-window.WordsQuestAds = (() => {
+window.WordChronicleAds = window.WordsQuestAds = (() => {
   const getInitialMode = () => {
     try {
       const qs = new URLSearchParams(window.location.search || '');
@@ -1400,8 +1545,8 @@ function showBattleResultModal(isVictory) {
   const rank = isVictory ? calcBattleRank(b.hitsTaken || 0, b.correctCnt || 0, b.totalAnswers || 1, hpRatio) : 'B';
   const acc = b.totalAnswers > 0 ? Math.round((b.correctCnt / b.totalAnswers) * 100) : 0;
   document.getElementById('resRankBadge').textContent = isVictory ? rank : '💀';
-  document.getElementById('resTitle').textContent = isVictory ? `Lv.${b.st.lv} 정복 완료!` : '도전 실패 — 다시 도전해 보세요!';
-  document.getElementById('resSub').textContent = `${b.st.name} · 보스: ${b.st.bossName || ''}`;
+  document.getElementById('resTitle').textContent = isVictory ? `${b.mode==='idiom' ? b.st.id : b.mode==='revenge' ? '오답 복수전' : getShortGradeLabel(b.st.lv)} 정복 완료!` : '도전 실패';
+  document.getElementById('resSub').textContent = `${getCleanStageTitle(b.st.name)} · 보스 ${b.st.bossName || ''}`;
   document.getElementById('resGold').textContent = `+${(b.earnedGold || 0).toLocaleString()}G`;
   document.getElementById('resAcc').textContent = `${acc}%`;
   document.getElementById('resCombo').textContent = `${b.maxCombo || 0}콤보`;
@@ -1429,7 +1574,8 @@ function showBattleResultModal(isVictory) {
   const adPrep = document.getElementById('rewardAdPrepBadge');
   if (adSlot && adBtn && window.WordsQuestAds) {
     const uid = (currentUser && (currentUser.id || currentUser.user_id || currentUser.email)) || 'guest';
-    const baseGold = Math.max(0, Math.round(b.earnedGold || 0));
+    const baseGold = Math.max(isVictory ? (b.st.reward || 250) : 0, Math.round(b.earnedGold || 0));
+    if (isVictory && (!b.earnedGold || b.earnedGold < baseGold)) { b.earnedGold = baseGold; document.getElementById('resGold').textContent = `+${baseGold.toLocaleString()}G`; }
     if (isVictory && baseGold > 0) {
       adSlot.classList.remove('hidden');
       const mult = window.WordsQuestAds.getMult();
@@ -1450,7 +1596,7 @@ function showBattleResultModal(isVictory) {
           if (adSub) adSub.textContent = '내일 자정(00:00) 초기화';
         } else {
           adBtn.disabled = false;
-          if (adMain) adMain.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" class="inline-block mr-1 -mt-0.5 shrink-0" fill="#fef08a" stroke="#4a2c15" stroke-width="2.2"><path d="M3 18h18v2H3zM4 16L2 7l5 4 5-6 5 6 5-4-2 9z"/></svg><span>광고 보고 ${mult}배 받기 (+${extraGold.toLocaleString()}G 추가!)</span>`;
+          if (adMain) adMain.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" class="inline-block mr-1 -mt-0.5 shrink-0" fill="#fef08a" stroke="#4a2c15" stroke-width="2.2"><path d="M3 18h18v2H3zM4 16L2 7l5 4 5-6 5 6 5-4-2 9z"/></svg><span>광고 보고 ${mult}배 받기 (+${extraGold.toLocaleString()}G)</span>`;
           if (adSub) adSub.textContent = `오늘 ${st.remaining}/${st.cap} 남음`;
         }
       };

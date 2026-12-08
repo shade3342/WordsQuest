@@ -1,38 +1,38 @@
-const CACHE_NAME = 'words-quest-v60-cache';
+const CACHE_NAME = 'word-chronicle-rc7-cache';
 const ASSETS = [
   './',
   './index.html',
-  './app.css?v=60', './ui-art-1.css?v=60', './ui-art-2.css?v=60', './ui-art-3.css?v=60', './ui-v52-bridge.css?v=60',
-  './manifest.json?v=60',
-  './icon-192.png?v=60',
-  './icon-512.png?v=60',
-  './js/data-world.js?v=60',
-  './js/pack-items-1.js?v=60',
-  './js/pack-items-2.js?v=60',
-  './js/pack-audio-1.js?v=60',
-  './js/pack-audio-2.js?v=60',
-  './js/pack-audio-3.js?v=60',
-  './js/pack-audio-4.js?v=60',
-  './js/pack-audio-5.js?v=60',
-  './js/pack-audio-6.js?v=60',
-  './js/data-items.js?v=60',
-  './js/game-core.js?v=60',
-  './js/game-battle.js?v=60',
-  './assets/ui/bg_hero.webp?v=60',
-  './assets/ui/bg_inv.webp?v=60',
-  './assets/ui/bg_inv_pedestal.webp?v=60',
-  './assets/ui/bg_login.webp?v=60',
-  './assets/ui/bg_map.webp?v=60',
-  './assets/ui/choice_correct.webp?v=60',
-  './assets/ui/choice_wrong.webp?v=60',
-  './assets/ui/shopkeeper_banner.webp?v=60',
-  './assets/ui/ui_btn_crimson.webp?v=60',
-  './assets/ui/ui_btn_gold.webp?v=60',
-  './assets/ui/ui_btn_sky.webp?v=60',
-  './assets/ui/ui_btn_wood.webp?v=60',
-  './assets/ui/ui_gold_banner.webp?v=60',
-  './assets/ui/ui_panel.webp?v=60',
-  './assets/ui/ui_slot.webp?v=60'
+  './app.css?v=rc7', './ui-art-1.css?v=rc7', './ui-art-2.css?v=rc7', './ui-art-3.css?v=rc7', './ui-v52-bridge.css?v=rc7',
+  './manifest.json?v=rc7',
+  './icon-192.png?v=rc7',
+  './icon-512.png?v=rc7',
+  './js/data-world.js?v=rc7',
+  './js/pack-items-1.js?v=rc7',
+  './js/pack-items-2.js?v=rc7',
+  './js/pack-audio-1.js?v=rc7',
+  './js/pack-audio-2.js?v=rc7',
+  './js/pack-audio-3.js?v=rc7',
+  './js/pack-audio-4.js?v=rc7',
+  './js/pack-audio-5.js?v=rc7',
+  './js/pack-audio-6.js?v=rc7',
+  './js/data-items.js?v=rc7',
+  './js/game-core.js?v=rc7',
+  './js/game-battle.js?v=rc7',
+  './assets/ui/bg_hero.webp?v=rc7',
+  './assets/ui/bg_inv.webp?v=rc7',
+  './assets/ui/bg_inv_pedestal.webp?v=rc7',
+  './assets/ui/bg_login.webp?v=rc7',
+  './assets/ui/bg_map.webp?v=rc7',
+  './assets/ui/choice_correct.webp?v=rc7',
+  './assets/ui/choice_wrong.webp?v=rc7',
+  './assets/ui/shopkeeper_banner.webp?v=rc7',
+  './assets/ui/ui_btn_crimson.webp?v=rc7',
+  './assets/ui/ui_btn_gold.webp?v=rc7',
+  './assets/ui/ui_btn_sky.webp?v=rc7',
+  './assets/ui/ui_btn_wood.webp?v=rc7',
+  './assets/ui/ui_gold_banner.webp?v=rc7',
+  './assets/ui/ui_panel.webp?v=rc7',
+  './assets/ui/ui_slot.webp?v=rc7'
 ];
 
 self.addEventListener('install', (e) => {
@@ -46,7 +46,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => (k !== CACHE_NAME || k.startsWith('words-quest-'))).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

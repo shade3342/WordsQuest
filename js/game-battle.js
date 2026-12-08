@@ -4,6 +4,7 @@ function startStage(lv) {
   const st = STAGES.find(s => s.lv === lv);
   const pool = shuffle(VOCAB[String(lv)] || VOCAB['1']);
   battle = {
+    mode: 'normal',
     st,
     pool,
     wordIdx: 0,
@@ -60,8 +61,9 @@ function startStage(lv) {
 
 function setupWave() {
   const b = battle;
-  b.isBoss = (b.wave === b.maxWaves);
-  b.isDouble = (!b.isBoss && (b.wave === 3 || b.wave === 5));
+  if (typeof updateHUD === 'function') updateHUD();
+  b.isBoss = (b.mode === 'revenge') ? true : (b.wave === b.maxWaves);
+  b.isDouble = (b.mode === 'normal' && !b.isBoss && (b.wave === 3 || b.wave === 5));
   b.hasPotion = (b.wave === 4);
   b.heroAnim = (b.wave === 1 || b.wave === 4) ? 'walk' : 'run';
   b.heroFrame = 0;
@@ -97,10 +99,10 @@ function setupWave() {
   if (cg) cg.classList.remove('quiz-clearing');
   const bcm = document.getElementById('bossClearedMsg');
   if (bcm) bcm.classList.add('hidden');
-  const _shortGrade = b.st.name.split('·')[0].trim().replace('초등 ', '초').replace('중학교 ', '중').replace('중등 ', '중').replace('학년', '');
-  document.getElementById('battleLevelTag').textContent = `Lv.${b.st.lv}·${_shortGrade}`;
+  const _shortGrade = b.mode === 'idiom' ? b.st.id : b.mode === 'revenge' ? '복수전' : b.st.name.split('·')[0].trim().replace('초등 ', '초').replace('중학교 ', '중').replace('중등 ', '중').replace('고등 ', '고').replace('학년', '');
+  document.getElementById('battleLevelTag').textContent = b.mode === 'idiom' ? `숙어·${_shortGrade}` : b.mode === 'revenge' ? '⚔️복수전' : getShortGradeLabel(b.st.lv);
   document.getElementById('battleWaveText').innerHTML = b.isBoss ? '👑 BOSS' : `W${b.wave}/${b.maxWaves - 1}`;
-  document.getElementById('bossHpWrap').classList.toggle('hidden', !b.isBoss);
+  const _bhw = document.getElementById('bossHpWrap'); if (_bhw) _bhw.classList.toggle('hidden', !b.isBoss);
   updateBattleHUD();
   buildQuestion();
 }
@@ -122,26 +124,54 @@ function buildQuestion() {
     return w;
   };
   if (b.isDouble) {
-    const w1 = pick(), w2 = pick();
-    const distractors = shuffle(pool.filter(x => x[0] !== w1[0] && x[0] !== w2[0])).slice(0, 6);
+    const w1 = pick();
+    let w2 = pick();
+    let guard = 0;
+    while (w2[0] === w1[0] && guard++ < 10) w2 = pick();
+    const others = shuffle(pool.filter(x => x[0] !== w1[0] && x[0] !== w2[0]));
+    const d0 = (others[0] || ['sun'])[0], d1 = (others[1] || ['cup'])[0], d2 = (others[2] || ['dog'])[0], d3 = (others[3] || ['pen'])[0];
     const correctTxt = `${w1[0]} + ${w2[0]}`;
-    const opts = shuffle([
-      { text: correctTxt, ok: true },
-      { text: `${w1[0]} + ${distractors[0][0]}`, ok: false },
-      { text: `${distractors[1][0]} + ${w2[0]}`, ok: false },
-      { text: `${distractors[2][0]} + ${distractors[3][0]}`, ok: false }
-    ]);
+    const candSet = new Set([correctTxt]);
+    const rawOpts = [{ text: correctTxt, ok: true }];
+    for (const c of [`${w1[0]} + ${d0}`, `${d1} + ${w2[0]}`, `${d2} + ${d3}`, `${d0} + ${d2}`, `${d1} + ${d3}`]) {
+      if (rawOpts.length >= 4) break;
+      if (!candSet.has(c)) { candSet.add(c); rawOpts.push({ text: c, ok: false }); }
+    }
+    const opts = shuffle(rawOpts);
     const k1 = w1[1].split('/')[0].trim(), k2 = w2[1].split('/')[0].trim();
     b.currentQ = { prompt: `${k1} + ${k2}`, promptParts: [k1, k2], speak: `${w1[0]}, ${w2[0]}`, opts, word: w1[0], meaning: k1, word2: w2[0], meaning2: k2 };
-    b.maxTimer = b.st.time + 5;
+    b.maxTimer = b.st.doubleTime || (b.st.time + 5);
   } else {
     const w = pick();
-    const distractors = shuffle(pool.filter(x => x[0] !== w[0])).slice(0, 3);
+    const isIdiomQ = (b.mode === 'idiom') || (b.mode === 'revenge' && (w[2] === 'idiom' || (w[0] || '').includes(' ')));
+    let dSource = pool;
+    if (b.mode === 'revenge') {
+      if (isIdiomQ) {
+        dSource = [].concat(IDIOMS.I1 || [], IDIOMS.I2 || [], IDIOMS.I3 || [], IDIOMS.I4 || []);
+      } else {
+        const lvKey = String(Math.max(1, Math.min(12, b.st.lv || 1)));
+        dSource = (VOCAB[lvKey] || VOCAB['1'] || []).filter(x => !x[0].includes(' '));
+      }
+    }
+    const firstChar = (w[0] || '').trim().toLowerCase().charAt(0);
+    const cands = shuffle(dSource.filter(x => x[0] !== w[0] && (isIdiomQ ? true : !x[0].includes(' '))));
+    // Ensure distractors do NOT all share the same first letter as the answer!
+    const diffStart = cands.filter(x => (x[0] || '').trim().toLowerCase().charAt(0) !== firstChar);
+    const distractors = [];
+    const usedTxt = new Set([w[0]]);
+    for (const d of (diffStart.length >= 3 ? diffStart : cands)) {
+      if (distractors.length >= 3) break;
+      if (!usedTxt.has(d[0])) { usedTxt.add(d[0]); distractors.push(d); }
+    }
+    for (const d of cands) {
+      if (distractors.length >= 3) break;
+      if (!usedTxt.has(d[0])) { usedTxt.add(d[0]); distractors.push(d); }
+    }
     const opts = shuffle([
       { text: w[0], ok: true },
       ...distractors.map(d => ({ text: d[0], ok: false }))
     ]);
-    b.currentQ = { prompt: w[1], speak: w[0], opts, word: w[0], meaning: w[1] };
+    b.currentQ = { prompt: w[1], speak: w[0], opts, word: w[0], meaning: w[1], qType: isIdiomQ ? 'idiom' : 'word' };
     if (b.isBoss) {
       b.maxTimer = b.st.bossTime || 60;
       if (!b.bossTimerStarted) {
@@ -167,6 +197,8 @@ function buildQuestion() {
   clearWrongFeedbackBar();
   const cgEl = document.getElementById('choicesGrid');
   cgEl.classList.remove('quiz-clearing');
+  const isVerticalChoices = (b.mode === 'idiom') || (b.currentQ && b.currentQ.qType === 'idiom');
+  cgEl.classList.toggle('choices-vertical', !!isVerticalChoices);
   const bcmEl = document.getElementById('bossClearedMsg');
   if (bcmEl) bcmEl.classList.add('hidden');
   cgEl.innerHTML = b.currentQ.opts.map((o, idx) => `
@@ -187,42 +219,38 @@ function updateBattleHUD() {
     hpFill.style.width = `${Math.max(0, Math.min(100, ratio * 100))}%`;
     hpFill.className = 'player-hp-fill ' + (ratio > 0.5 ? 'hp-high' : ratio >= 0.25 ? 'hp-mid' : 'hp-low');
     if (hpWrap) hpWrap.classList.toggle('hp-danger', ratio < 0.25 && curHp > 0);
-    hpTxt.innerHTML = `❤️${curHp.toLocaleString()} / ${maxHp.toLocaleString()}`;
+    hpTxt.textContent = `${curHp.toLocaleString()} / ${maxHp.toLocaleString()}`;
   }
-  // Thumb-zone ultimate bar (skip overriding while wrong feedback bar is showing)
+  // v64: Genshin (Skirk) Style Character Ultimate Emblem + Liquid Energy Fill (0% / 50% / 100%, ZERO text!)
   const wfBar = document.getElementById('wrongFeedbackBar');
   const showingWrong = wfBar && !wfBar.classList.contains('hidden');
-  if (!showingWrong) {
-    const uWrap = document.getElementById('ultChargeWrap');
-    const uFill = document.getElementById('ultBarFill');
-    const uLbl = document.getElementById('ultChargeLabel');
-    const uBtn = document.getElementById('ultBtn');
-    const uDbl = document.getElementById('ultDoubleBanner');
-    if (b.isDouble) {
-      if (uWrap) uWrap.classList.add('hidden');
-      if (uBtn) uBtn.classList.add('hidden');
-      if (uDbl) uDbl.classList.remove('hidden');
-    } else if (b.ult >= 2) {
-      if (uWrap) uWrap.classList.add('hidden');
-      if (uDbl) uDbl.classList.add('hidden');
-      if (uBtn) {
-        uBtn.classList.remove('hidden');
-        uBtn.disabled = b.phase !== 'fight';
-      }
-    } else {
-      if (uBtn) uBtn.classList.add('hidden');
-      if (uDbl) uDbl.classList.add('hidden');
-      if (uWrap) uWrap.classList.remove('hidden');
-      if (uFill) uFill.style.width = `${(b.ult / 2) * 100}%`;
-      if (uLbl) uLbl.innerHTML = `⚡필살기 충전 ${b.ult}/2`;
+  const tBar = document.getElementById('thumbActionBar');
+  if (tBar) tBar.classList.toggle('hidden', !showingWrong);
+
+  const cBtn = document.getElementById('btn-ult-charge');
+  const dimImg = document.getElementById('ultEmblemDim');
+  const fillImg = document.getElementById('ultEmblemFill');
+  const liqLine = document.getElementById('ultLiquidLine');
+  if (cBtn) {
+    const hc = getActiveHeroClass();
+    const embSrc = `./assets/ui/ult_emblem_${hc}.png?v=rc7`;
+    if (dimImg && !dimImg.src.includes(`ult_emblem_${hc}.png`)) dimImg.src = embSrc;
+    if (fillImg && !fillImg.src.includes(`ult_emblem_${hc}.png`)) fillImg.src = embSrc;
+
+    const ch = Math.max(0, Math.min(2, b.ult || 0));
+    const pct = Math.round((ch / 2) * 100);
+    const isReady = ch >= 2;
+    cBtn.dataset.hero = hc;
+    cBtn.dataset.charge = String(ch);
+    cBtn.dataset.pct = String(pct);
+    cBtn.classList.toggle('is-ready', isReady);
+    cBtn.disabled = !isReady || b.phase !== 'fight';
+    if (fillImg) {
+      fillImg.style.clipPath = `inset(${100 - pct}% 0 0 0)`;
     }
-  }
-  if (b.isBoss) {
-    const rem = Math.max(0, b.bossHp);
-    const lost = Math.max(0, b.bossMaxHp - rem);
-    const bh = document.getElementById('bossHpHearts');
-    if (bh) {
-      bh.textContent = `${rem.toLocaleString()} / ${b.bossMaxHp.toLocaleString()}`;
+    if (liqLine) {
+      liqLine.classList.toggle('hidden', pct <= 0 || pct >= 100);
+      liqLine.style.top = `${100 - pct}%`;
     }
   }
 }
@@ -279,7 +307,9 @@ function triggerHeroAction(anim, isUlt = false) {
   const finishDamageResolution = (dmg, isCritHit = false, isUltHit = false) => {
     if (!battle) return;
     b.vfx = null;
-    const dmgLabel = isUltHit ? `-${dmg.toLocaleString()} 필살기!` : isCritHit ? `-${dmg.toLocaleString()} CRIT!` : `-${dmg.toLocaleString()}`;
+    const _blk = b._lastDefBlocked || 0;
+    const _defNote = _blk > 0 ? ` (적 방어 -${_blk})` : '';
+    const dmgLabel = isUltHit ? `-${dmg.toLocaleString()} 궁극기!${_defNote}` : isCritHit ? `-${dmg.toLocaleString()} CRIT!${_defNote}` : `-${dmg.toLocaleString()}${_defNote}`;
     const dmgColor = isUltHit ? '#facc15' : isCritHit ? '#fb923c' : '#ffffff';
     spawnFloatingText(dmgLabel, b.enemyX, 230, dmgColor);
 
@@ -383,7 +413,9 @@ function triggerHeroAction(anim, isUlt = false) {
   if (anim === 'attack1' || anim === 'attack2' || anim === 'ultimate') {
     const _stats = b.playerStats || getCurrentHeroStats(b.st.lv);
     const _isCritHit = !isUlt && !!b.lastWasCritical;
-    const dmg = calcPlayerAttackDamage(_stats, _isCritHit, isUlt, !!b.isFever);
+    const _dmgInfo = calcPlayerDamageAgainstTarget(_stats, b.st, !!b.isBoss, _isCritHit, isUlt, !!b.isFever);
+    const dmg = _dmgInfo.finalPlayerDmg;
+    b._lastDefBlocked = _dmgInfo.defBlocked;
 
     if (activeHc === 'knight') {
       // KNIGHT MELEE DASH-STRIKE-RETURN (Swings EXACTLY ONCE right in front of enemy!)
@@ -517,11 +549,13 @@ function stageClear() {
   b.phase = 'end';
   b.heroAnim = 'victory';
   b.heroFrame = 0;
-  const bonus = b.st.reward;
+  const bonus = b.mode === 'idiom' ? Math.round((b.st.reward || 650) * 1.5) : b.mode === 'revenge' ? 200 : b.st.reward;
   b.earnedGold = (b.earnedGold || 0) + bonus;
   currentUser.gold += bonus;
-  if (!currentUser.cleared_levels.includes(b.st.lv)) currentUser.cleared_levels.push(b.st.lv);
-  if (currentUser.unlocked_level <= b.st.lv && b.st.lv < 9) currentUser.unlocked_level = b.st.lv + 1;
+  if (b.mode === 'normal') {
+    if (!currentUser.cleared_levels.includes(b.st.lv)) currentUser.cleared_levels.push(b.st.lv);
+    if (currentUser.unlocked_level <= b.st.lv && b.st.lv < 12) currentUser.unlocked_level = b.st.lv + 1;
+  }
   if (b.noDamage) unlockAchievement('no_damage');
   saveCurrentUser('stage_clear:Lv' + b.st.lv);
   updateHUD();
@@ -659,39 +693,31 @@ function gameLoop(ts) {
       b.heroX = b.baseHeroX || 215;
     }
 
-    // [Item 6] Seamless feathered biome background tiling (64px alpha cross-fade -> ZERO vertical seam!)
+    // [v64 Fix] Always clear full canvas first to prevent ANY ghost trails (잔상),
+    // and use GPU-safe mirrored seamless background tiling (no offscreen destination-in canvas!)
+    gCtx.clearRect(0, 0, W, H);
+    gCtx.fillStyle = '#0f172a';
+    gCtx.fillRect(0, 0, W, H);
     const bg = ensureBgLoaded(b.st.bg);
     if (bg && bg.complete && bg.naturalWidth) {
       const tileW = Math.round(W * 1.26);
-      const overlap = 64;
-      const stepW = tileW - overlap;
-      if (!window._featheredBgCache) window._featheredBgCache = {};
-      let fBg = window._featheredBgCache[b.st.bg];
-      if (!fBg) {
-        fBg = document.createElement('canvas');
-        fBg.width = tileW;
-        fBg.height = H;
-        const fc = fBg.getContext('2d');
-        fc.drawImage(bg, 0, 0, tileW, H);
-        fc.globalCompositeOperation = 'destination-in';
-        const fg = fc.createLinearGradient(0, 0, overlap, 0);
-        fg.addColorStop(0, 'rgba(0,0,0,0)');
-        fg.addColorStop(1, 'rgba(0,0,0,1)');
-        fc.fillStyle = fg;
-        fc.fillRect(0, 0, overlap, H);
-        fc.fillStyle = '#000';
-        fc.fillRect(overlap, 0, tileW - overlap, H);
-        window._featheredBgCache[b.st.bg] = fBg;
+      const period = tileW * 2;
+      const rawScroll = Number.isFinite(b.scrollX) ? b.scrollX : 0;
+      const shift = (((rawScroll * 0.55) + 120) % period + period) % period;
+      for (let k = 0; ; k++) {
+        const tx = -shift + k * tileW;
+        if (tx >= W) break;
+        if (tx + tileW <= 0) continue;
+        if (k % 2 === 0) {
+          gCtx.drawImage(bg, tx, 0, tileW, H);
+        } else {
+          gCtx.save();
+          gCtx.translate(tx + tileW, 0);
+          gCtx.scale(-1, 1);
+          gCtx.drawImage(bg, 0, 0, tileW, H);
+          gCtx.restore();
+        }
       }
-      const shift = (((b.scrollX * 0.55) + 120) % stepW + stepW) % stepW;
-      // Draw base tile first, then feathered overlapping tiles so seam blends invisibly!
-      gCtx.drawImage(bg, -shift, 0, tileW, H);
-      for (let tx = -shift + stepW; tx < W + stepW; tx += stepW) {
-        gCtx.drawImage(fBg, tx, 0, tileW, H);
-      }
-    } else {
-      gCtx.fillStyle = '#0f172a';
-      gCtx.fillRect(0, 0, W, H);
     }
 
     // Ground dark vignette strip
@@ -1180,15 +1206,16 @@ function gameLoop(ts) {
         const sc = p < 0.15 ? 0.8 + (p / 0.15) * 0.35 : 1.05;
         gCtx.save();
         gCtx.globalAlpha = alpha;
-        const _ftScale = Math.max(gameCanvas.clientWidth / 900, gameCanvas.clientHeight / 384) || 1;
-        const _ftVisW = Math.min(900, (gameCanvas.clientWidth || 900) / _ftScale);
-        const _ftLeft = (900 - _ftVisW) / 2;
-        const _ftRight = _ftLeft + _ftVisW;
-        const _ftPad = Math.min(_ftVisW * 0.32, Math.max(58, (ft.text || '').length * 6.5));
-        const _ftX = Math.max(_ftLeft + _ftPad, Math.min(_ftRight - _ftPad, ft.x));
+        gCtx.font = '900 21px "Noto Sans KR", sans-serif';
+        const _cw = gCanvas.width || 840, _ch = gCanvas.height || 440;
+        const _cr = gCanvas.getBoundingClientRect();
+        const _vw = (_cr.width > 0 && _cr.height > 0) ? Math.min(_cw, _ch * (_cr.width / _cr.height)) : _cw;
+        const _vl = (_cw - _vw) / 2;
+        const _vr = _vl + _vw;
+        const _halfW = Math.ceil((gCtx.measureText(ft.text || '').width * sc) / 2) + 12;
+        const _ftX = Math.max(_vl + _halfW, Math.min(_vr - _halfW, ft.x));
         gCtx.translate(_ftX, ft.y - p * 48);
         gCtx.scale(sc, sc);
-        gCtx.font = '900 22px "Noto Sans KR", sans-serif';
         gCtx.textAlign = 'center';
         gCtx.lineWidth = 5;
         gCtx.strokeStyle = '#1c1917';
@@ -1382,6 +1409,9 @@ document.getElementById('choicesGrid').addEventListener('click', (e) => {
     const isCritical = elapsedSec <= 5.00;
     battle.lastWasCritical = isCritical;
     battle.correctCnt = (battle.correctCnt || 0) + 1;
+    if (battle.mode === 'revenge' && currentUser && Array.isArray(currentUser.wrong_words) && battle.currentQ) {
+      currentUser.wrong_words = currentUser.wrong_words.filter(x => x.word !== battle.currentQ.word);
+    }
     battle.totalAnswers = (battle.totalAnswers || 0) + 1;
     battle.combo = (battle.combo || 0) + 1;
     if (battle.combo > (battle.maxCombo || 0)) battle.maxCombo = battle.combo;
@@ -1400,13 +1430,13 @@ document.getElementById('choicesGrid').addEventListener('click', (e) => {
     if (isDoubleUlt) {
       battle.ult = Math.min(2, battle.ult + 2);
       updateBattleHUD();
-      showBattleBanner('⚔️ 더블 격파! ' + (_hm.ultName || '필살기 발동!'), 1200);
+      showBattleBanner('⚔️ 더블 격파! ' + (_hm.ultName || '궁극기 발동!'), 1200);
       unlockAchievement('ult_master');
       triggerHeroAction('ultimate', true);
     } else if (isBossFinal) {
       battle.ult = 0;
       updateBattleHUD();
-      showBattleBanner('👑 최후의 일격! ' + (_hm.ultName || '필살기 발동!'), 1300);
+      showBattleBanner('👑 최후의 일격! ' + (_hm.ultName || '궁극기 발동!'), 1300);
       triggerHeroAction('ultimate', true);
     } else {
       battle.ult = Math.min(2, battle.ult + 1);
@@ -1424,12 +1454,12 @@ document.getElementById('choicesGrid').addEventListener('click', (e) => {
   }
 });
 
-document.getElementById('ultBtn').addEventListener('click', () => {
+document.getElementById('btn-ult-charge').addEventListener('click', () => {
   if (!battle || battle.phase !== 'fight' || battle.ult < 2) return;
   battle.ult = 0;
   updateBattleHUD();
   const _hm = HERO_META[getActiveHeroClass()] || HERO_META.knight;
-  showBattleBanner(_hm.ultName || '⚡ 필살기 발동!', 1100);
+  showBattleBanner(_hm.ultName || '⚡ 궁극기 발동!', 1100);
   triggerHeroAction('ultimate', true);
 });
 
@@ -1437,14 +1467,22 @@ document.getElementById('bgmToggleBtn').addEventListener('click', () => {
   bgmEnabled = !bgmEnabled;
   saveCfg({ ...getCfg(), bgm: bgmEnabled });
   const lbl = document.getElementById('bgmToggleLabel');
-  if (lbl) lbl.textContent = bgmEnabled ? 'BGM' : 'OFF';
+  if (lbl) lbl.textContent = bgmEnabled ? 'ON' : 'OFF';
   document.getElementById('bgmToggleBtn').classList.toggle('opacity-60', !bgmEnabled);
   if (bgmEnabled && battle) startStageBGM(battle.st.lv);
   else stopStageBGM();
 });
-document.getElementById('ttsBtn').addEventListener('click', () => {
-  if (battle && battle.currentQ) speakWord(battle.currentQ.speak);
-});
+const _inlineTtsBtn = document.getElementById('btn-tts-inline');
+if (_inlineTtsBtn) {
+  _inlineTtsBtn.addEventListener('click', () => {
+    if (battle && battle.currentQ) {
+      speakWord(battle.currentQ.speak);
+      _inlineTtsBtn.classList.remove('tts-rippling');
+      void _inlineTtsBtn.offsetWidth;
+      _inlineTtsBtn.classList.add('tts-rippling');
+    }
+  });
+}
 
 document.getElementById('exitBattleBtn').addEventListener('click', () => {
   stopStageBGM();
@@ -1512,25 +1550,17 @@ window.addEventListener('keydown', (e) => {
 
 // Inventory & Dedicated Blacksmith Shop Modal Events
 const openInventory = () => {
-  document.getElementById('shopModal').classList.add('hidden');
-  document.getElementById('diabloModal').classList.remove('hidden');
-  setActiveNavTab('inv');
-  renderDiabloModal();
+  if (!currentUser) return;
+  if (typeof renderDiabloModal === 'function') renderDiabloModal();
+  showView('inv');
 };
 const openShop = () => {
-  document.getElementById('diabloModal').classList.add('hidden');
-  document.getElementById('shopModal').classList.remove('hidden');
-  setActiveNavTab('shop');
-  const hm = HERO_META[getActiveHeroClass()];
-  renderShopModal(`"어서 오세요, 모험가님! ${hm.name} 전용 장비를 둘러보시고, 마음에 드는 장비를 안전하게 구매해 보세요."`);
+  if (!currentUser) return;
+  if (typeof renderShopModal === 'function') renderShopModal('"장비를 골라보게!"');
+  showView('shop');
 };
-
 document.getElementById('openDiabloInvBtn').addEventListener('click', openInventory);
 document.getElementById('openShopModalBtn').addEventListener('click', openShop);
-document.getElementById('goToShopFromInvBtn').addEventListener('click', openShop);
-document.getElementById('goToInvFromShopBtn').addEventListener('click', openInventory);
-document.getElementById('closeDiabloBtn').addEventListener('click', () => { document.getElementById('diabloModal').classList.add('hidden'); setActiveNavTab(document.getElementById('viewHeroSelect').classList.contains('hidden') ? 'map' : 'hero'); });
-document.getElementById('closeShopBtn').addEventListener('click', () => { document.getElementById('shopModal').classList.add('hidden'); setActiveNavTab(document.getElementById('viewHeroSelect').classList.contains('hidden') ? 'map' : 'hero'); });
 
 // Inventory filters & 1-Tap Direct Equip / Unequip
 document.getElementById('invSlotFilters').addEventListener('click', (e) => {
@@ -1598,17 +1628,17 @@ function openBuyConfirmModal(it) {
   img.src = ITEM_IMGS[it.icon] || '';
   img.style.filter = it.hue ? `hue-rotate(${it.hue}deg) saturate(1.18)` : '';
   document.getElementById('buyConfirmAura').className = `w-20 h-20 rounded-xl flex items-center justify-center item-aura-${it.rarity}`;
-  document.getElementById('buyConfirmTier').textContent = `T${it.tier} · ${it.rarLabel}`;
+  document.getElementById('buyConfirmTier').textContent = `${it.rarLabel}`;
   document.getElementById('buyConfirmName').textContent = it.name;
   document.getElementById('buyConfirmPrice').textContent = `가격: ${it.price.toLocaleString()}G`;
   const afterGold = Math.max(0, currentUser.gold - it.price);
-  document.getElementById('buyConfirmAfter').textContent = `보유 골드: ${currentUser.gold.toLocaleString()}G → 구매 후 ${afterGold.toLocaleString()}G`;
+  document.getElementById('buyConfirmAfter').textContent = `보유 골드: ${currentUser.gold.toLocaleString()}G → ${(currentUser.gold - it.price).toLocaleString()}G`;
   const spEl = document.getElementById('buyConfirmStatPreview');
   if (spEl && typeof simulateStatsWithItem === 'function') {
     const sim = simulateStatsWithItem(it);
     if (sim) {
       if (it.slot === 'weapon') {
-        spEl.innerHTML = `⚔️ 장착 시 공격력: ${sim.before.totalAtk} → ${sim.after.totalAtk} (${sim.dAtk >= 0 ? '+' : ''}${sim.dAtk} ${sim.dAtk >= 0 ? '▲' : '▼'})`;
+        spEl.innerHTML = `⚔️ 공격력: ${sim.before.totalAtk} → ${sim.after.totalAtk} <span class="whitespace-nowrap">(${sim.dAtk >= 0 ? '+' : ''}${sim.dAtk} ${sim.dAtk >= 0 ? '▲' : '▼'})</span>`;
       } else {
         spEl.innerHTML = `❤️ 최대 체력: ${sim.before.maxHp.toLocaleString()} → ${sim.after.maxHp.toLocaleString()} (${sim.dHp >= 0 ? '+' : ''}${sim.dHp.toLocaleString()} ▲) · 🛡️ 방어력: ${sim.before.totalDef} → ${sim.after.totalDef} (+${sim.dDef})`;
       }
@@ -1892,3 +1922,187 @@ window.addEventListener('popstate', () => {
 });
 
   
+
+// v64: Lobby School-Tier Filter Tabs Listener
+const _stierTabs = document.getElementById('stageTierTabs');
+if (_stierTabs) {
+  _stierTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.stier-btn');
+    if (!btn) return;
+    activeStageTier = btn.dataset.stier;
+    renderStageMap();
+  });
+}
+
+// ==================== RC1: IDIOM DUNGEON & REVENGE BOSS LAUNCHERS ====================
+function startIdiomDungeon(tierId) {
+  const st = IDIOM_STAGES.find(s => s.id === tierId) || IDIOM_STAGES[0];
+  const pool = shuffle((IDIOMS && IDIOMS[st.id]) || []);
+  if (!pool.length) return;
+  battle = {
+    mode: 'idiom',
+    st,
+    pool,
+    wordIdx: 0,
+    wave: 1,
+    maxWaves: 5,
+    playerStats: getCurrentHeroStats(st.lv),
+    hp: getCurrentHeroStats(st.lv).maxHp,
+    maxHp: getCurrentHeroStats(st.lv).maxHp,
+    ult: 0,
+    bossHp: st.bossHp,
+    bossMaxHp: st.bossHp,
+    enemies: [],
+    heroAnim: 'run',
+    heroFrame: 0,
+    heroAccum: 0,
+    scrollX: 0,
+    heroX: 215,
+    baseHeroX: 215,
+    meleeDash: null,
+    enemyX: 880,
+    targetEnemyX: 600,
+    enemyShake: 0,
+    phase: 'approach',
+    timer: st.time,
+    maxTimer: st.time,
+    isDouble: false,
+    isBoss: false,
+    hasPotion: false,
+    currentQ: null,
+    earnedGold: 0,
+    combo: 0,
+    maxCombo: 0,
+    isFever: false,
+    noDamage: true,
+    hitsTaken: 0,
+    correctCnt: 0,
+    totalAnswers: 0,
+    sessionWrongWords: [],
+    floatingTexts: [],
+    qStartTime: Date.now(),
+    bossTimerStarted: false,
+    lastWord: ''
+  };
+  ensureHeroLoaded(getActiveHeroClass());
+  ensureBgLoaded(st.bg);
+  ensureMonLoaded(st.mon);
+  ensureMonLoaded(st.boss);
+  updateHUD();
+  showView('battle');
+  setupWave();
+  if (bgmEnabled) startStageBGM(st.lv);
+  startGameLoopIfNeeded();
+}
+
+function startRevengeBossBattle() {
+  const wrongs = (currentUser && Array.isArray(currentUser.wrong_words)) ? currentUser.wrong_words : [];
+  if (wrongs.length < 3) return;
+  const lv = Math.max(1, Math.min(12, currentUser.unlocked_level || 1));
+  const baseSt = STAGES.find(s => s.lv === lv) || STAGES[0];
+  const revPool = shuffle(wrongs.map(w => [w.word, w.meaning, (w.isIdiom || w.word.includes(' ')) ? 'idiom' : 'word']));
+  const combinedPool = revPool;
+  const bossHp = Math.max(120, Math.min(4, wrongs.length) * Math.max(40, getCurrentHeroStats(lv).totalAtk));
+  const revSt = { ...baseSt, name: '오답 복수전 · 망각의 제단', bossName: '망각의 복수 보스', bossHp, bossDef: Math.round((baseSt.bossDef || 15) * 0.5), bossTime: 50, reward: 200 };
+  battle = {
+    mode: 'revenge',
+    st: revSt,
+    pool: combinedPool,
+    wordIdx: 0,
+    wave: 1,
+    maxWaves: 1,
+    playerStats: getCurrentHeroStats(lv),
+    hp: getCurrentHeroStats(lv).maxHp,
+    maxHp: getCurrentHeroStats(lv).maxHp,
+    ult: 1,
+    bossHp,
+    bossMaxHp: bossHp,
+    enemies: [],
+    heroAnim: 'run',
+    heroFrame: 0,
+    heroAccum: 0,
+    scrollX: 0,
+    heroX: 215,
+    baseHeroX: 215,
+    meleeDash: null,
+    enemyX: 880,
+    targetEnemyX: 560,
+    enemyShake: 0,
+    phase: 'approach',
+    timer: 50,
+    maxTimer: 50,
+    isDouble: false,
+    isBoss: true,
+    hasPotion: false,
+    currentQ: null,
+    earnedGold: 0,
+    combo: 0,
+    maxCombo: 0,
+    isFever: false,
+    noDamage: true,
+    hitsTaken: 0,
+    correctCnt: 0,
+    totalAnswers: 0,
+    sessionWrongWords: [],
+    floatingTexts: [],
+    qStartTime: Date.now(),
+    bossTimerStarted: false,
+    lastWord: ''
+  };
+  ensureHeroLoaded(getActiveHeroClass());
+  ensureBgLoaded(revSt.bg);
+  ensureMonLoaded(revSt.boss);
+  updateHUD();
+  showView('battle');
+  setupWave();
+  if (bgmEnabled) startStageBGM(lv);
+  startGameLoopIfNeeded();
+}
+
+function renderIdiomModal() {
+  const rem = getIdiomTicketsRemaining();
+  const st = getIdiomTicketState();
+  const tTxt = document.getElementById('idiomModalTicketTxt');
+  if (tTxt) tTxt.textContent = `오늘 남은 도전권: ${rem}/3`;
+  const adBtn = document.getElementById('idiomAdRefillBtn');
+  if (adBtn) {
+    adBtn.classList.toggle('hidden', rem > 0 || st.adRefills >= 3);
+    adBtn.textContent = `🎬 광고 보고 +1회 (${3 - st.adRefills}/3)`;
+  }
+  const listEl = document.getElementById('idiomTierList');
+  if (listEl) {
+    listEl.innerHTML = IDIOM_STAGES.map(it => `
+      <div class="f-subbox p-2.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-black text-amber-950">${it.name}</div>
+          <div class="text-[10px] font-bold text-amber-900/85">${it.desc} · 보상 ${Math.round(it.reward * 1.5).toLocaleString()}G</div>
+        </div>
+        <button data-idiom-id="${it.id}" ${rem <= 0 ? 'disabled' : ''} class="idiom-start-btn px-3 py-1.5 ${rem > 0 ? 'fantasy-btn-gold' : 'f-btn-wood opacity-50'} text-[11px] font-black whitespace-nowrap shrink-0">입장</button>
+      </div>
+    `).join('');
+  }
+}
+
+const _openIdiomBtn = document.getElementById('openIdiomDungeonBtn');
+if (_openIdiomBtn) _openIdiomBtn.addEventListener('click', () => { renderIdiomModal(); document.getElementById('idiomModal').classList.remove('hidden'); });
+const _closeIdiomBtn = document.getElementById('closeIdiomModalBtn');
+if (_closeIdiomBtn) _closeIdiomBtn.addEventListener('click', () => { document.getElementById('idiomModal').classList.add('hidden'); });
+const _idiomList = document.getElementById('idiomTierList');
+if (_idiomList) _idiomList.addEventListener('click', (e) => {
+  const b = e.target.closest('.idiom-start-btn');
+  if (!b || b.disabled) return;
+  if (!consumeIdiomTicket()) return;
+  document.getElementById('idiomModal').classList.add('hidden');
+  updateSpecialDungeonBar();
+  startIdiomDungeon(b.dataset.idiomId);
+});
+const _idiomAdBtn = document.getElementById('idiomAdRefillBtn');
+if (_idiomAdBtn) _idiomAdBtn.addEventListener('click', () => {
+  if (window.WordChronicleAds) {
+    window.WordChronicleAds.showRewardedAd({
+      onReward: () => { grantIdiomAdTicket(); renderIdiomModal(); updateSpecialDungeonBar(); }
+    });
+  }
+});
+const _openRevBtn = document.getElementById('openRevengeBossBtn');
+if (_openRevBtn) _openRevBtn.addEventListener('click', () => { startRevengeBossBattle(); });
