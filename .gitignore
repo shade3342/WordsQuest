@@ -1,0 +1,6 @@
+# 편집기 · Claude Code 로컬 설정(저장소에 포함하지 않음)
+.vscode/
+.claude/
+.idea/
+.DS_Store
+Thumbs.db

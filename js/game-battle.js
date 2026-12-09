@@ -99,8 +99,8 @@ function setupWave() {
   if (cg) cg.classList.remove('quiz-clearing');
   const bcm = document.getElementById('bossClearedMsg');
   if (bcm) bcm.classList.add('hidden');
-  const _shortGrade = b.mode === 'idiom' ? b.st.id : b.mode === 'revenge' ? '복수전' : b.st.name.split('·')[0].trim().replace('초등 ', '초').replace('중학교 ', '중').replace('중등 ', '중').replace('고등 ', '고').replace('학년', '');
-  document.getElementById('battleLevelTag').textContent = b.mode === 'idiom' ? `숙어·${_shortGrade}` : b.mode === 'revenge' ? '⚔️복수전' : getShortGradeLabel(b.st.lv);
+  const _shortGrade = b.mode === 'idiom' ? (b.st.shortLabel || b.st.id) : b.mode === 'revenge' ? '복수전' : b.st.name.split('·')[0].trim().replace('초등 ', '초').replace('중학교 ', '중').replace('중등 ', '중').replace('고등 ', '고').replace('학년', '');
+  document.getElementById('battleLevelTag').textContent = b.mode === 'idiom' ? `${_shortGrade}` : b.mode === 'revenge' ? '⚔️복수전' : getShortGradeLabel(b.st.lv);
   document.getElementById('battleWaveText').innerHTML = b.isBoss ? '👑 BOSS' : `W${b.wave}/${b.maxWaves - 1}`;
   const _bhw = document.getElementById('bossHpWrap'); if (_bhw) _bhw.classList.toggle('hidden', !b.isBoss);
   updateBattleHUD();
@@ -228,14 +228,11 @@ function updateBattleHUD() {
   if (tBar) tBar.classList.toggle('hidden', !showingWrong);
 
   const cBtn = document.getElementById('btn-ult-charge');
-  const dimImg = document.getElementById('ultEmblemDim');
-  const fillImg = document.getElementById('ultEmblemFill');
-  const liqLine = document.getElementById('ultLiquidLine');
+  const skImg = document.getElementById('ultSkillIcon');
   if (cBtn) {
     const hc = getActiveHeroClass();
-    const embSrc = `./assets/ui/ult_emblem_${hc}.png?v=rc7`;
-    if (dimImg && !dimImg.src.includes(`ult_emblem_${hc}.png`)) dimImg.src = embSrc;
-    if (fillImg && !fillImg.src.includes(`ult_emblem_${hc}.png`)) fillImg.src = embSrc;
+    const skSrc = `./assets/ui/ult_skill_${hc}.png?v=rc9`;
+    if (skImg && !skImg.src.includes(`ult_skill_${hc}.png`)) skImg.src = skSrc;
 
     const ch = Math.max(0, Math.min(2, b.ult || 0));
     const pct = Math.round((ch / 2) * 100);
@@ -245,13 +242,6 @@ function updateBattleHUD() {
     cBtn.dataset.pct = String(pct);
     cBtn.classList.toggle('is-ready', isReady);
     cBtn.disabled = !isReady || b.phase !== 'fight';
-    if (fillImg) {
-      fillImg.style.clipPath = `inset(${100 - pct}% 0 0 0)`;
-    }
-    if (liqLine) {
-      liqLine.classList.toggle('hidden', pct <= 0 || pct >= 100);
-      liqLine.style.top = `${100 - pct}%`;
-    }
   }
 }
 
@@ -1089,56 +1079,70 @@ function gameLoop(ts) {
           const flyFrames = isMageUlt ? 9 : 7;
           const isFlying = (flyFrames > 0 && vfIdx < flyFrames);
           const vsz = isUltVfx ? (isFlying ? 175 : 255) : 165;
-          const frontHitX = b.enemyX - (b.isBoss ? 48 : 18);
+          // RC9: Exact weapon muzzle origin (Mage crystal staff tip / Ranger bow center) & PURE LINEAR trajectory!
+          const heroDs = 196;
+          const heroDrawY = groundY - heroDs + 11;
+          const startX = heroX + (activeHc === 'mage' ? Math.round(heroDs * 0.37) : Math.round(heroDs * 0.35));
+          const startY = heroDrawY + (activeHc === 'mage' ? Math.round(heroDs * 0.47) : Math.round(heroDs * 0.44));
+          const targetX = b.enemyX - (b.isBoss ? 36 : 16);
+          const targetY = groundY - (b.isBoss ? 115 : 86);
+          const dxLine = targetX - startX;
+          const dyLine = targetY - startY;
+          const lineDist = Math.hypot(dxLine, dyLine) || 1;
+          const ux = dxLine / lineDist;
+          const uy = dyLine / lineDist;
+          const flyAngle = Math.atan2(dyLine, dxLine);
+
           let vx, vy;
           if (isFlying) {
             const flyT = Math.min(1, (t * b.vfx.fps) / flyFrames);
-            const startPx = heroX + (isMageUlt ? 52 : 42);
-            vx = startPx + flyT * (frontHitX - startPx);
-            vy = groundY - (b.isBoss ? 132 : 104) - Math.sin(flyT * Math.PI) * (isMageUlt ? 24 : 14);
-            // Glowing projectile flight trail across wide central battlefield
+            vx = startX + flyT * dxLine;
+            vy = startY + flyT * dyLine;
+            // Straight-line glowing projectile flight trail from exact weapon muzzle to monster center
             gCtx.save();
-            const tailLen = isMageUlt ? 185 : 120;
-            const tailX = Math.max(startPx, vx - tailLen);
-            const tCol = isMageUlt ? 'rgba(253,224,71,' : (activeHc === 'mage' ? 'rgba(125,211,252,' : 'rgba(250,204,21,');
-            const grad = gCtx.createLinearGradient(tailX, vy, vx, vy);
+            const traveled = flyT * lineDist;
+            const tailLen = Math.min(traveled, isMageUlt ? 185 : 120);
+            const tailX = vx - ux * tailLen;
+            const tailY = vy - uy * tailLen;
+            const tCol = isMageUlt ? 'rgba(253,224,71,' : (activeHc === 'mage' ? 'rgba(125,211,252,' : 'rgba(52,211,153,');
+            const grad = gCtx.createLinearGradient(tailX, tailY, vx, vy);
             grad.addColorStop(0, tCol + '0)');
-            grad.addColorStop(0.55, isMageUlt ? 'rgba(125,211,252,0.68)' : tCol + '0.55)');
+            grad.addColorStop(0.55, isMageUlt ? 'rgba(125,211,252,0.68)' : tCol + '0.58)');
             grad.addColorStop(0.85, tCol + '0.92)');
             grad.addColorStop(1, 'rgba(255,255,255,0.98)');
             gCtx.strokeStyle = grad;
-            gCtx.lineWidth = isMageUlt ? 16 : (isUltVfx ? 10 : 5.5);
+            gCtx.lineWidth = isMageUlt ? 15 : (isUltVfx ? 9 : 5.5);
             gCtx.lineCap = 'round';
             gCtx.beginPath();
-            gCtx.moveTo(tailX, vy);
+            gCtx.moveTo(tailX, tailY);
             gCtx.lineTo(vx, vy);
             gCtx.stroke();
             if (isMageUlt) {
-              // Radiant golden-sky celestial orb + outer star halo flying from staff to monster
-              const orbGrad = gCtx.createRadialGradient(vx, vy, 4, vx, vy, 44);
+              const orbGrad = gCtx.createRadialGradient(vx, vy, 4, vx, vy, 40);
               orbGrad.addColorStop(0, 'rgba(255,255,255,1)');
               orbGrad.addColorStop(0.32, 'rgba(254,240,138,0.95)');
               orbGrad.addColorStop(0.68, 'rgba(125,211,252,0.55)');
               orbGrad.addColorStop(1, 'rgba(125,211,252,0)');
               gCtx.fillStyle = orbGrad;
               gCtx.beginPath();
-              gCtx.arc(vx, vy, 44, 0, Math.PI * 2);
+              gCtx.arc(vx, vy, 40, 0, Math.PI * 2);
               gCtx.fill();
-              // Crisp 4-point celestial star at orb head
               gCtx.fillStyle = 'rgba(255,255,245,0.95)';
               gCtx.beginPath();
-              gCtx.moveTo(vx, vy - 28); gCtx.lineTo(vx + 5, vy - 5); gCtx.lineTo(vx + 28, vy);
-              gCtx.lineTo(vx + 5, vy + 5); gCtx.lineTo(vx, vy + 28); gCtx.lineTo(vx - 5, vy + 5);
-              gCtx.lineTo(vx - 28, vy); gCtx.lineTo(vx - 5, vy - 5); gCtx.closePath();
+              gCtx.moveTo(vx, vy - 24); gCtx.lineTo(vx + 4, vy - 4); gCtx.lineTo(vx + 24, vy);
+              gCtx.lineTo(vx + 4, vy + 4); gCtx.lineTo(vx, vy + 24); gCtx.lineTo(vx - 4, vy + 4);
+              gCtx.lineTo(vx - 24, vy); gCtx.lineTo(vx - 4, vy - 4); gCtx.closePath();
               gCtx.fill();
             }
-            const sparkCount = isMageUlt ? 7 : 4;
+            const sparkCount = isMageUlt ? 6 : 4;
             for (let k = 1; k <= sparkCount; k++) {
-              const px = vx - k * (isMageUlt ? 24 : 22);
-              if (px > startPx) {
-                gCtx.fillStyle = (k % 2 === 0 && isMageUlt ? 'rgba(186,230,253,' : tCol) + Math.max(0.18, 0.85 - k * 0.1) + ')';
+              const distBack = k * (isMageUlt ? 24 : 20);
+              if (distBack < traveled) {
+                const px = vx - ux * distBack;
+                const py = vy - uy * distBack;
+                gCtx.fillStyle = (k % 2 === 0 && isMageUlt ? 'rgba(186,230,253,' : tCol) + Math.max(0.2, 0.85 - k * 0.12) + ')';
                 gCtx.beginPath();
-                gCtx.arc(px, vy + Math.sin(ts * 0.03 + k * 1.3) * (isMageUlt ? 10 : 4), Math.max(2, (isMageUlt ? 7 : 5) - k * 0.65), 0, Math.PI * 2);
+                gCtx.arc(px, py, Math.max(2, (isMageUlt ? 6.5 : 4.5) - k * 0.6), 0, Math.PI * 2);
                 gCtx.fill();
               }
             }
@@ -1149,14 +1153,16 @@ function gameLoop(ts) {
               b.enemyShake = isUltVfx ? 1.6 : 1.1;
               playTone(isUltVfx ? 880 : 620, 0.16, 'triangle');
             }
-            vx = frontHitX + 10;
-            vy = groundY - (b.isBoss ? 152 : 118);
+            vx = targetX;
+            vy = targetY;
           }
           gCtx.save();
           const vCell = vImg.naturalHeight || 160;
           const vMaxF = Math.max(1, Math.floor(vImg.naturalWidth / vCell));
           const safeVf = Math.min(vfIdx, vMaxF - 1);
-          gCtx.drawImage(vImg, safeVf * vCell, 0, vCell, vCell, vx - vsz / 2, vy - vsz / 2, vsz, vsz);
+          gCtx.translate(vx, vy);
+          if (isFlying) gCtx.rotate(flyAngle);
+          gCtx.drawImage(vImg, safeVf * vCell, 0, vCell, vCell, -vsz / 2, -vsz / 2, vsz, vsz);
           gCtx.restore();
         }
       }
@@ -1255,13 +1261,69 @@ document.getElementById('tabLogin').addEventListener('click', () => {
 });
 
 document.getElementById('tabRegister').addEventListener('click', () => {
-  authMode = 'register';
-  document.getElementById('tabRegister').className = 'py-2 rounded-lg text-xs font-black fantasy-btn-gold';
-  document.getElementById('tabLogin').className = 'py-2 f-btn-wood text-xs font-black';
-  document.getElementById('nicknameWrap').classList.remove('hidden');
-  document.getElementById('authSubmitBtn').textContent = '회원가입 후 모험 시작';
-  showAuthErr('');
+  const rm = document.getElementById('registerModal');
+  if (rm) {
+    const err = document.getElementById('regError');
+    if (err) err.classList.add('hidden');
+    rm.classList.remove('hidden');
+    const ri = document.getElementById('regIdInput');
+    if (ri) ri.focus();
+  }
 });
+
+const closeRegBtn = document.getElementById('closeRegisterModal');
+if (closeRegBtn) {
+  closeRegBtn.addEventListener('click', () => {
+    document.getElementById('registerModal').classList.add('hidden');
+  });
+}
+
+const regSubBtn = document.getElementById('regSubmitBtn');
+if (regSubBtn) {
+  regSubBtn.addEventListener('click', async () => {
+    const uid = (document.getElementById('regIdInput').value || '').trim().toLowerCase();
+    const pw = (document.getElementById('regPwInput').value || '').trim();
+    const nick = (document.getElementById('regNickInput').value || '').trim();
+    const errEl = document.getElementById('regError');
+    const showRegErr = (m) => { if (!m) errEl.classList.add('hidden'); else { errEl.textContent = m; errEl.classList.remove('hidden'); } };
+    if (!uid || uid.length < 2) return showRegErr('아이디를 2자 이상 입력해 주세요.');
+    if (!pw || pw.length < 4) return showRegErr('비밀번호를 4자 이상 입력해 주세요.');
+    showRegErr('');
+    regSubBtn.disabled = true;
+    const prevTxt = regSubBtn.textContent;
+    regSubBtn.textContent = '가입 처리 중...';
+    try {
+      const pwHash = await sha256(pw);
+      const db = getUsersDB();
+      if (db[uid]) return showRegErr('이미 사용 중인 아이디입니다. 로그인해 주세요.');
+      const profile = createDefaultProfile(uid, 'local', nick || uid, pwHash);
+      db[uid] = profile;
+      saveUsersDB(db);
+      const regRes = await syncUserToCloud('register', { user_id: uid, display_name: profile.display_name, password_hash: pwHash, hero_class: profile.hero_class, gold: profile.gold, unlocked_level: profile.unlocked_level, cleared_levels: profile.cleared_levels, owned_items: profile.owned_items, equipped: profile.equipped, equipped_by_class: profile.equipped_by_class });
+      if (regRes && regRes.ok && regRes.user) {
+        const merged = { ...profile, ...regRes.user, password_hash: pwHash };
+        db[uid] = merged; saveUsersDB(db);
+        document.getElementById('registerModal').classList.add('hidden');
+        return finishLogin(merged, true);
+      } else if (regRes && regRes.ok === false && regRes.error) {
+        return showRegErr(regRes.error);
+      }
+      document.getElementById('registerModal').classList.add('hidden');
+      finishLogin(profile, true);
+    } finally {
+      regSubBtn.disabled = false;
+      regSubBtn.textContent = prevTxt;
+    }
+  });
+}
+
+const savedToggleBtn = document.getElementById('savedAccountsToggleBtn');
+if (savedToggleBtn) {
+  savedToggleBtn.addEventListener('click', () => {
+    const dd = document.getElementById('savedAccountsDropdown');
+    if (dd) dd.classList.toggle('hidden');
+  });
+}
 
 document.getElementById('authSubmitBtn').addEventListener('click', async () => {
   const uid = document.getElementById('authIdInput').value.trim().toLowerCase();
@@ -1394,6 +1456,8 @@ document.getElementById('logoutBtn').addEventListener('click', () => { const ap 
 // mapChangeHeroBtn consolidated into top header nav
 
 document.getElementById('stageGrid').addEventListener('click', (e) => {
+  const ib = e.target.closest('.start-idiom-btn');
+  if (ib && !ib.disabled) { startIdiomDungeon(ib.dataset.idiomId); return; }
   const b = e.target.closest('.start-lv-btn');
   if (!b || b.disabled) return;
   startStage(Number(b.dataset.startlv));

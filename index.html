@@ -9,16 +9,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="워드 크로니클" />
-  <link rel="manifest" href="./manifest.json?v=rc7" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=rc7" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=rc7" />
+  <link rel="manifest" href="./manifest.json?v=rc9" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=rc9" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=rc9" />
   <title>워드 크로니클 — 밝은 2D 판타지 리뉴얼 &amp; 신규 성기사 풀 모션</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./app.css?v=rc7" />
-  <link rel="stylesheet" href="./ui-art-1.css?v=rc7" />
-  <link rel="stylesheet" href="./ui-art-2.css?v=rc7" />
-  <link rel="stylesheet" href="./ui-v52-bridge.css?v=rc7" />
+  <link rel="stylesheet" href="./app.css?v=rc9" />
+  <link rel="stylesheet" href="./ui-art-1.css?v=rc9" />
+  <link rel="stylesheet" href="./ui-art-2.css?v=rc9" />
+  <link rel="stylesheet" href="./ui-v52-bridge.css?v=rc9" />
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -36,40 +36,62 @@
     <!-- ==================== LOGIN SCREEN (v57 MEADOW SPLASH + BOTTOM LOGIN CONTROLS) ==================== -->
   <div id="loginScreen" class="fixed inset-0 z-50 flex items-end justify-center scene-bg-login overflow-y-auto">
     <img id="loginHeroImg" src="" alt="" class="hidden" />
-    <div id="loginMeadowCard" class="w-full max-w-md diablo-panel rounded-2xl">
-      <!-- Auth Mode Tabs -->
-      <div class="grid grid-cols-2 gap-1.5 mb-2">
-        <button id="tabLogin" class="py-1.5 px-2 text-xs font-black fantasy-btn-gold whitespace-nowrap">ID 로그인</button>
-        <button id="tabRegister" class="py-1.5 px-2 f-btn-wood text-xs font-black whitespace-nowrap">신규 회원가입</button>
+    <div id="loginMeadowCard" class="w-full max-w-md diablo-panel rounded-2xl relative">
+      <!-- Slim Top Row: ID Login / Open Register Modal -->
+      <div class="grid grid-cols-2 gap-1.5 mb-1.5">
+        <button id="tabLogin" class="py-1 px-2 text-[11px] font-black fantasy-btn-gold whitespace-nowrap">ID 로그인</button>
+        <button id="tabRegister" class="py-1 px-2 f-btn-wood text-[11px] font-black whitespace-nowrap">신규 회원가입</button>
       </div>
 
       <!-- Compact ID / PW Form -->
-      <div class="space-y-1.5">
-        <input id="authIdInput" type="text" placeholder="아이디 (영문/숫자)" class="w-full px-3 py-2 rounded-xl f-input text-xs font-bold focus:outline-none" />
+      <div class="space-y-1">
+        <input id="authIdInput" type="text" placeholder="아이디 (영문/숫자)" class="w-full px-2.5 py-1.5 rounded-xl f-input text-xs font-bold focus:outline-none" />
         <div class="relative">
-          <input id="authPwInput" type="password" placeholder="비밀번호 (4자 이상)" class="w-full px-3 pr-14 py-2 rounded-xl f-input text-xs font-bold focus:outline-none" />
-          <button id="togglePwBtn" type="button" aria-label="비밀번호 표시 전환" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2 py-0.5 f-btn-wood text-[10.5px] font-black">보기</button>
+          <input id="authPwInput" type="password" placeholder="비밀번호 (4자 이상)" class="w-full px-2.5 pr-12 py-1.5 rounded-xl f-input text-xs font-bold focus:outline-none" />
+          <button id="togglePwBtn" type="button" aria-label="비밀번호 표시 전환" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2 py-0.5 f-btn-wood text-[10px] font-black">보기</button>
         </div>
         <div id="nicknameWrap" class="hidden">
-          <input id="authNickInput" type="text" placeholder="캐릭터 닉네임 (예: 빛의기사)" class="w-full px-3 py-2 rounded-xl f-input text-xs font-bold focus:outline-none" />
+          <input id="authNickInput" type="text" placeholder="캐릭터 닉네임 (예: 빛의기사)" class="w-full px-2.5 py-1.5 rounded-xl f-input text-xs font-bold focus:outline-none" />
         </div>
-        <div id="authError" class="hidden text-[11px] font-black text-rose-900 bg-rose-100 border-2 border-rose-400 rounded-xl px-2.5 py-1.5"></div>
-        <button id="authSubmitBtn" class="w-full py-2 px-3 fantasy-btn-gold font-black text-xs whitespace-nowrap transition">로그인하고 모험 시작</button>
+        <div id="authError" class="hidden text-[10.5px] font-black text-rose-900 bg-rose-100 border border-rose-400 rounded-lg px-2 py-1"></div>
+        <button id="authSubmitBtn" class="w-full py-1.5 px-3 fantasy-btn-gold font-black text-xs whitespace-nowrap transition">로그인하고 모험 시작</button>
       </div>
 
-      <!-- Quick Start Row (Side-by-Side Email & Guest) -->
-      <div class="grid grid-cols-2 gap-1.5 mt-2">
-        <button id="googleLoginBtn" class="w-full py-1.5 px-2 f-btn-sky font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition">
+      <!-- Slim 1-Row Quick Start (Email & Guest) -->
+      <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+        <button id="googleLoginBtn" class="w-full py-1 px-2 f-btn-sky font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition">
           <span>이메일 로그인</span>
         </button>
-        <button id="guestPlayBtn" class="w-full py-1.5 px-2 f-btn-wood font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition">
+        <button id="guestPlayBtn" class="w-full py-1 px-2 f-btn-wood font-black text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition">
           <span>게스트 체험</span>
         </button>
       </div>
 
-      <div id="savedAccountsBox" class="hidden mt-2 pt-2 border-t border-amber-900/25">
-        <div class="text-[10px] font-black text-amber-950/80 mb-1">이 기기에 저장된 계정 (탭하여 바로 로그인)</div>
-        <div id="savedAccountsList" class="flex flex-wrap gap-1.5"></div>
+      <!-- Collapsible 1-Line Saved Accounts Toggle (Zero Height Expansion!) -->
+      <div id="savedAccountsBox" class="hidden mt-1.5 relative">
+        <button id="savedAccountsToggleBtn" type="button" class="w-full py-1 px-2.5 f-btn-wood text-[11px] font-black flex items-center justify-center gap-1 whitespace-nowrap">
+          <span id="savedAccountsToggleLabel">저장된 계정 불러오기 (0) ▾</span>
+        </button>
+        <div id="savedAccountsDropdown" class="hidden absolute bottom-full left-0 right-0 mb-1.5 p-2 rounded-xl diablo-panel z-30 max-h-40 overflow-y-auto">
+          <div id="savedAccountsList" class="flex flex-col gap-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Register Modal Popup (Keeps Base Login Screen Ultra-Slim!) -->
+  <div id="registerModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/75">
+    <div class="w-full max-w-sm diablo-panel rounded-2xl space-y-2.5" style="padding: 26px 22px 28px 22px;">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="fantasy-title text-base font-black text-amber-950">신규 모험가 회원가입</h3>
+        <button id="closeRegisterModal" type="button" class="min-w-[38px] min-h-[38px] flex items-center justify-center f-btn-crimson text-sm font-black shrink-0" aria-label="닫기">✕</button>
+      </div>
+      <div class="space-y-1.5">
+        <input id="regIdInput" type="text" placeholder="아이디 (영문/숫자 2자 이상)" class="w-full px-3 py-2 rounded-xl f-input text-xs font-bold focus:outline-none" />
+        <input id="regPwInput" type="password" placeholder="비밀번호 (4자 이상)" class="w-full px-3 py-2 rounded-xl f-input text-xs font-bold focus:outline-none" />
+        <input id="regNickInput" type="text" placeholder="캐릭터 닉네임 (예: 빛의기사)" class="w-full px-3 py-2 rounded-xl f-input text-xs font-bold focus:outline-none" />
+        <div id="regError" class="hidden text-[11px] font-black text-rose-900 bg-rose-100 border border-rose-400 rounded-lg px-2.5 py-1.5"></div>
+        <button id="regSubmitBtn" type="button" class="w-full py-2 px-3 fantasy-btn-gold font-black text-xs whitespace-nowrap">회원가입 후 모험 시작</button>
       </div>
     </div>
   </div>
@@ -187,9 +209,9 @@
           <button id="heroNextBtn" aria-label="다음 영웅" class="flex items-center justify-center"></button>
 
           <!-- Pre-mounted 3-Hero Full-Body Layers (0ms zero-flicker switch) -->
-          <img id="fullHeroImg_knight" data-hero="knight" src="./assets/heroes/knight/full.webp?v=rc7" alt="성기사" class="full-hero-layer select-none" />
-          <img id="fullHeroImg_archer" data-hero="archer" src="./assets/heroes/archer/full.webp?v=rc7" alt="레인저" class="full-hero-layer select-none" />
-          <img id="fullHeroImg_mage" data-hero="mage" src="./assets/heroes/mage/full.webp?v=rc7" alt="빛의 마법사" class="full-hero-layer select-none" />
+          <img id="fullHeroImg_knight" data-hero="knight" src="./assets/heroes/knight/full.webp?v=rc9" alt="성기사" class="full-hero-layer select-none" />
+          <img id="fullHeroImg_archer" data-hero="archer" src="./assets/heroes/archer/full.webp?v=rc9" alt="레인저" class="full-hero-layer select-none" />
+          <img id="fullHeroImg_mage" data-hero="mage" src="./assets/heroes/mage/full.webp?v=rc9" alt="빛의 마법사" class="full-hero-layer select-none" />
 
           <!-- Bottom Nameplate Overlay (Hero Name + Short Role) -->
           <div class="hero-stage-nameplate">
@@ -227,33 +249,26 @@
         </div>
         <div class="grid grid-cols-2 gap-2 w-full sm:w-auto">
           <button id="continueStageBtn" class="px-3 py-2 fantasy-btn-gold text-xs font-black whitespace-nowrap">▶ 현재 스테이지 도전</button>
-          <button id="openCodexBtn" class="px-3 py-2 f-btn-wood text-xs font-black whitespace-nowrap">몬스터 도감 (<span id="codexCountBadge">0/12</span>)</button>
+          <button id="openCodexBtn" class="px-3 py-2 f-btn-wood text-xs font-black whitespace-nowrap">몬스터 도감 (<span id="codexCountBadge">0/16</span>)</button>
         </div>
       </div>
 
-      <div id="specialDungeonBar" class="grid grid-cols-2 gap-2">
-        <button id="openIdiomDungeonBtn" type="button" class="special-mode-btn idiom-entry-btn px-3 py-2 text-left flex items-center justify-between gap-1.5">
-          <div class="min-w-0">
-            <div class="text-[11px] font-black text-amber-950 leading-tight">📜 숙어 던전</div>
-            <div class="text-[9.5px] font-bold text-amber-900/90 leading-tight mt-0.5 whitespace-nowrap">400 숙어 · 골드 1.5배</div>
-          </div>
-          <span id="idiomTicketBadge" class="px-2 py-0.5 rounded-full f-badge-gold text-[10px] font-black whitespace-nowrap shrink-0">3/3</span>
-        </button>
+      <div id="specialDungeonBar" class="grid grid-cols-1 gap-2">
         <button id="openRevengeBossBtn" type="button" class="special-mode-btn revenge-entry-btn px-3 py-2 text-left flex items-center justify-between gap-1.5" disabled>
           <div class="min-w-0">
-            <div class="text-[11px] font-black text-amber-950 leading-tight">⚔️ 오답 복수전</div>
-            <div class="text-[9.5px] font-bold text-rose-900 leading-tight mt-0.5 whitespace-nowrap">클리어 +200G</div>
+            <div class="text-[11.5px] font-black text-amber-950 leading-tight">⚔️ 오답 복수전</div>
+            <div class="text-[10px] font-bold text-rose-900 leading-tight mt-0.5 truncate">오답 3개 이상 시 보스전 · 클리어 +200G</div>
           </div>
           <span id="revengeCountBadge" class="px-2 py-0.5 rounded-full f-badge-parch text-[10px] font-black whitespace-nowrap shrink-0">0개</span>
         </button>
       </div>
-
       <div class="wq-lobby-section-hdr"><span>✦ 모험 스테이지</span></div>
-      <div id="stageTierTabs" class="grid grid-cols-4 gap-1.5">
-        <button data-stier="all" class="stier-btn f-btn-wood py-1.5 px-1 text-[11px] font-black whitespace-nowrap">전체</button>
-        <button data-stier="elem" class="stier-btn f-btn-wood py-1.5 px-1 text-[11px] font-black whitespace-nowrap">초등</button>
-        <button data-stier="mid" class="stier-btn f-btn-wood py-1.5 px-1 text-[11px] font-black whitespace-nowrap">중등</button>
-        <button data-stier="high" class="stier-btn f-btn-wood py-1.5 px-1 text-[11px] font-black whitespace-nowrap">고등</button>
+      <div id="stageTierTabs" class="grid grid-cols-5 gap-1">
+        <button data-stier="all" class="stier-btn wq-small-tab py-1.5 px-1 text-[11px] font-black whitespace-nowrap">전체</button>
+        <button data-stier="elem" class="stier-btn wq-small-tab py-1.5 px-1 text-[11px] font-black whitespace-nowrap">초등</button>
+        <button data-stier="mid" class="stier-btn wq-small-tab py-1.5 px-1 text-[11px] font-black whitespace-nowrap">중등</button>
+        <button data-stier="high" class="stier-btn wq-small-tab py-1.5 px-1 text-[11px] font-black whitespace-nowrap">고등</button>
+        <button data-stier="idiom" class="stier-btn wq-small-tab py-1.5 px-1 text-[11px] font-black whitespace-nowrap">숙어</button>
       </div>
       <div id="stageGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
     </section>
@@ -306,12 +321,7 @@
         <div id="quizActionRow">
           <div id="choicesGrid"></div>
           <button id="btn-ult-charge" type="button" disabled aria-label="궁극기 발동" class="ult-genshin-btn" data-hero="mage" data-charge="0">
-            <div class="ult-well">
-              <img id="ultEmblemDim" class="ult-emblem-dim" src="./assets/ui/ult_emblem_mage.png?v=rc7" alt="" />
-              <img id="ultEmblemFill" class="ult-emblem-fill" src="./assets/ui/ult_emblem_mage.png?v=rc7" alt="" style="clip-path: inset(100% 0 0 0);" />
-              <div id="ultLiquidLine" class="ult-liquid-line hidden"></div>
-            </div>
-            <img class="ult-bezel-img" src="./assets/ui/ult_bezel_frame.png?v=rc7" alt="" />
+            <img id="ultSkillIcon" class="ult-skill-icon" src="./assets/ui/ult_skill_mage.png?v=rc9" alt="궁극기" />
           </button>
         </div>
         <div id="bossClearedMsg" class="hidden text-center py-2 text-xs font-black text-amber-900">🏆 보스 격파! 전투 결과를 집계하고 있습니다...</div>
@@ -564,18 +574,18 @@
   </div>
 
     <!-- Data Modules -->
-  <script src="./js/data-world.js?v=rc7"></script>
-  <script src="./js/pack-items-1.js?v=rc7"></script>
-  <script src="./js/pack-items-2.js?v=rc7"></script>
-  <script src="./js/pack-items-3.js?v=rc7"></script>
-  <script src="./js/pack-audio-1.js?v=rc7"></script>
-  <script src="./js/pack-audio-2.js?v=rc7"></script>
-  <script src="./js/pack-audio-3.js?v=rc7"></script>
-  <script src="./js/pack-audio-4.js?v=rc7"></script>
-  <script src="./js/pack-audio-5.js?v=rc7"></script>
-  <script src="./js/pack-audio-6.js?v=rc7"></script>
-  <script src="./js/data-items.js?v=rc7"></script>
-  <script src="./js/game-core.js?v=rc7"></script>
-  <script src="./js/game-battle.js?v=rc7"></script>
+  <script src="./js/data-world.js?v=rc9"></script>
+  <script src="./js/pack-items-1.js?v=rc9"></script>
+  <script src="./js/pack-items-2.js?v=rc9"></script>
+  <script src="./js/pack-items-3.js?v=rc9"></script>
+  <script src="./js/pack-audio-1.js?v=rc9"></script>
+  <script src="./js/pack-audio-2.js?v=rc9"></script>
+  <script src="./js/pack-audio-3.js?v=rc9"></script>
+  <script src="./js/pack-audio-4.js?v=rc9"></script>
+  <script src="./js/pack-audio-5.js?v=rc9"></script>
+  <script src="./js/pack-audio-6.js?v=rc9"></script>
+  <script src="./js/data-items.js?v=rc9"></script>
+  <script src="./js/game-core.js?v=rc9"></script>
+  <script src="./js/game-battle.js?v=rc9"></script>
 </body>
 </html>

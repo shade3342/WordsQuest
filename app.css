@@ -1,18 +1,18 @@
 /* === theme.css === */
 /* 워드 크로니클 UI 테마 에셋 경로 */
 :root {
-      --bg-login: url("./assets/ui/bg_login.webp?v=rc7");
-      --bg-hero: url("./assets/ui/bg_hero.webp?v=rc7");
-      --bg-map: url("./assets/ui/bg_map.webp?v=rc7");
-      --bg-inv: url("./assets/ui/bg_inv.webp?v=rc7");
-      --ui-btn-gold: url("./assets/ui/ui_btn_gold.webp?v=rc7");
-      --ui-btn-sky: url("./assets/ui/ui_btn_sky.webp?v=rc7");
-      --ui-panel: url("./assets/ui/ui_panel.webp?v=rc7");
-      --ui-slot: url("./assets/ui/ui_slot.webp?v=rc7");
+      --bg-login: url("./assets/ui/bg_login.webp?v=rc9");
+      --bg-hero: url("./assets/ui/bg_hero.webp?v=rc9");
+      --bg-map: url("./assets/ui/bg_map.webp?v=rc9");
+      --bg-inv: url("./assets/ui/bg_inv.webp?v=rc9");
+      --ui-btn-gold: url("./assets/ui/ui_btn_gold.webp?v=rc9");
+      --ui-btn-sky: url("./assets/ui/ui_btn_sky.webp?v=rc9");
+      --ui-panel: url("./assets/ui/ui_panel.webp?v=rc9");
+      --ui-slot: url("./assets/ui/ui_slot.webp?v=rc9");
       --ui-btn-wood: var(--rc2-btn-wood);
-      --ui-gold-banner: url("./assets/ui/ui_gold_banner.webp?v=rc7");
+      --ui-gold-banner: url("./assets/ui/ui_gold_banner.webp?v=rc9");
       --ui-btn-crimson: var(--rc2-btn-crim);
-      --bg-inv-pedestal: url("./assets/ui/bg_inv_pedestal.webp?v=rc7");
+      --bg-inv-pedestal: url("./assets/ui/bg_inv_pedestal.webp?v=rc9");
     }
 
 
@@ -265,7 +265,7 @@ body {
       color: #4a250b !important;
       text-shadow: 0 1px 0 rgba(255, 250, 230, 0.9);
     }
-    .shopkeeper-banner { background-image: url("./assets/ui/shopkeeper_banner.webp?v=rc7"); background-size: cover; background-position: 28% center; }
+    .shopkeeper-banner { background-image: url("./assets/ui/shopkeeper_banner.webp?v=rc9"); background-size: cover; background-position: 28% center; }
     .inv-pedestal-bg {
       background-image: var(--bg-inv-pedestal);
       background-size: cover;
@@ -2106,12 +2106,13 @@ body.battle-mode #battleHudBar::before {
 #invSlotFilters .if-btn.fantasy-btn-gold,
 #shopToggleUnowned.fantasy-btn-gold,
 #shopToggleAfford.fantasy-btn-gold {
-  border-image-source: var(--ai-tab-active) !important;
+  border-image-source: var(--ai-tab-wood) !important;
   border-image-slice: 22 46 22 46 fill !important;
   border-width: 6px 10px !important;
   padding: 1px 3px !important;
   min-height: 32px !important;
-  filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.6)) !important;
+  filter: sepia(0.32) saturate(1.85) brightness(1.08) hue-rotate(-8deg) !important;
+  box-shadow: none !important;
 }
 /* Compact Battle HUD Controls (BGM / 발음 / × 나가기) */
 #battleHudControls button {

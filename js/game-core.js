@@ -385,12 +385,27 @@ let authMode = 'login'; // 'login' | 'register'
 let currentUser = null;
 let invTab = 'bag'; // 'bag' | 'shop'
 
+function normalizeUsersDB(raw) {
+  if (!raw || typeof raw !== 'object') return {};
+  const clean = {};
+  Object.keys(raw).forEach(k => {
+    const u = raw[k];
+    if (!u || typeof u !== 'object') return;
+    const normId = String(u.user_id || k || '').trim().toLowerCase();
+    if (!normId) return;
+    const existing = clean[normId];
+    if (!existing || ((u.unlocked_level || 1) >= (existing.unlocked_level || 1))) {
+      clean[normId] = { ...u, user_id: normId, display_name: u.display_name || u.nickname || normId };
+    }
+  });
+  return clean;
+}
 function getUsersDB() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || '{}'); }
+  try { return normalizeUsersDB(JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || '{}')); }
   catch { return {}; }
 }
 function saveUsersDB(db) {
-  try { localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(db)); } catch {}
+  try { localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(normalizeUsersDB(db))); } catch {}
 }
 function getCfg() {
   try { return JSON.parse(localStorage.getItem(STORAGE_CFG_KEY) || '{}'); }
@@ -623,8 +638,8 @@ function renderFullHeroSelect() {
   document.querySelectorAll('#fullSelectTabs .fs-tab').forEach(btn => {
     const on = btn.dataset.pick === hc;
     btn.className = on
-      ? 'fs-tab px-3.5 py-1.5 fantasy-btn-gold text-xs font-black ring-2 ring-amber-400 scale-[1.03] whitespace-nowrap'
-      : 'fs-tab px-3.5 py-1.5 f-btn-wood text-xs font-black opacity-75 hover:opacity-100 whitespace-nowrap';
+      ? 'fs-tab px-3 py-1 fantasy-btn-gold is-active text-xs font-black whitespace-nowrap'
+      : 'fs-tab px-3 py-1 f-btn-wood text-xs font-black whitespace-nowrap';
   });
   
   // Motion preview removed
@@ -646,16 +661,33 @@ function finishLogin(user, forceHeroSelect = false) {
 
 function renderSavedAccounts() {
   const db = getUsersDB();
-  const uids = Object.keys(db);
+  const seen = new Set();
+  const uids = Object.keys(db).filter(uid => {
+    const norm = String(uid).trim().toLowerCase();
+    if (!norm || seen.has(norm)) return false;
+    seen.add(norm);
+    return true;
+  });
   const box = document.getElementById('savedAccountsBox');
   const list = document.getElementById('savedAccountsList');
-  if (!uids.length) { box.classList.add('hidden'); return; }
-  box.classList.remove('hidden');
-  list.innerHTML = uids.map(uid => {
-    const u = db[uid];
-    const icon = u.auth_provider === 'google' ? '🔵' : '👤';
-    return `<button data-quickuid="${uid}" class="quick-acc px-3 py-1.5 f-btn-wood text-[11px] font-black">${icon} ${u.display_name} (Lv.${u.unlocked_level})</button>`;
-  }).join('');
+  const lbl = document.getElementById('savedAccountsToggleLabel');
+  const dd = document.getElementById('savedAccountsDropdown');
+  if (!uids.length) {
+    if (box) box.classList.add('hidden');
+    if (dd) dd.classList.add('hidden');
+    return;
+  }
+  if (box) box.classList.remove('hidden');
+  if (dd) dd.classList.add('hidden');
+  if (lbl) lbl.textContent = `저장된 계정 불러오기 (${uids.length}) ▾`;
+  if (list) {
+    list.innerHTML = uids.map(uid => {
+      const u = db[uid];
+      const icon = u.auth_provider === 'google' ? '🔵' : (u.auth_provider === 'guest' ? '🧭' : '👤');
+      const dName = u.display_name || u.nickname || u.user_id || '모험가';
+      return `<button type="button" data-quickuid="${uid}" class="quick-acc w-full px-2.5 py-1.5 f-btn-wood text-[11px] font-black text-left truncate">${icon} ${dName} (Lv.${u.unlocked_level || 1})</button>`;
+    }).join('');
+  }
 }
 
 function showAuthErr(msg) {
@@ -669,7 +701,8 @@ function updateHUD() {
   if (!currentUser) return;
   const hc = getActiveHeroClass();
   const hcName = (HERO_META[hc] && HERO_META[hc].name) || '성기사';
-  document.getElementById('userBadgeText').textContent = `${currentUser.display_name} · ${hcName} Lv.${currentUser.unlocked_level}`;
+  const safeName = currentUser.display_name || currentUser.nickname || currentUser.user_id || '게스트 모험가';
+  document.getElementById('userBadgeText').textContent = `${safeName} · ${hcName} Lv.${currentUser.unlocked_level || 1}`;
   document.getElementById('hudGold').textContent = currentUser.gold.toLocaleString();
   const ig = document.getElementById('invGold'); if (ig) ig.textContent = currentUser.gold.toLocaleString();
   const sg = document.getElementById('shopGold'); if (sg) sg.textContent = currentUser.gold.toLocaleString();
@@ -683,8 +716,8 @@ function setActiveNavTab(activeKey) {
   document.querySelectorAll('#headerMetaNav .nav-tab-btn').forEach(btn => {
     const on = btn.dataset.nav === activeKey;
     btn.className = on
-      ? 'nav-tab-btn py-1.5 px-1.5 sm:px-3 fantasy-btn-gold text-[11px] sm:text-xs font-black whitespace-nowrap flex items-center justify-center gap-1 ring-2 ring-amber-300/120'
-      : 'nav-tab-btn py-1.5 px-1.5 sm:px-3 f-btn-wood text-[11px] sm:text-xs font-black whitespace-nowrap flex items-center justify-center gap-1 opacity-85 hover:opacity-100';
+      ? 'nav-tab-btn py-1.5 px-1.5 sm:px-3 fantasy-btn-gold is-active text-[11px] sm:text-xs font-black whitespace-nowrap flex items-center justify-center gap-1'
+      : 'nav-tab-btn py-1.5 px-1.5 sm:px-3 f-btn-wood text-[11px] sm:text-xs font-black whitespace-nowrap flex items-center justify-center gap-1';
   });
 }
 
@@ -777,11 +810,11 @@ function renderStageMap() {
   updateSpecialDungeonBar();
   const cleared = new Set(currentUser.cleared_levels || []);
   const curLv = Math.max(1, Math.min(12, currentUser.unlocked_level || 1));
-  if (!activeStageTier) activeStageTier = getTierForLevel(curLv);
+  if (!activeStageTier) activeStageTier = 'all';
 
   document.getElementById('progressSummary').textContent = `${cleared.size}/12 정복`;
   const cxBadge = document.getElementById('codexCountBadge');
-  if (cxBadge) cxBadge.textContent = `${cleared.size}/12`;
+  if (cxBadge) { const ic = new Set(currentUser.cleared_idioms || []); const ex = (cleared.has(1)?1:0) + (ic.has('ID4')||cleared.has(4)?1:0) + (ic.has('ID5')||cleared.has(5)?1:0) + (ic.has('ID6')||cleared.has(6)?1:0); cxBadge.textContent = `${cleared.size + ex}/${STAGES.length + 4}`; }
   const contBtn = document.getElementById('continueStageBtn');
   if (contBtn) {
     contBtn.innerHTML = `▶ ${getShortGradeLabel(curLv)} 이어서 도전`;
@@ -791,21 +824,11 @@ function renderStageMap() {
   document.querySelectorAll('#stageTierTabs .stier-btn').forEach(btn => {
     const on = btn.dataset.stier === activeStageTier;
     btn.className = on
-      ? 'stier-btn py-1.5 px-1 fantasy-btn-gold text-[11px] font-black whitespace-nowrap'
-      : 'stier-btn py-1.5 px-1 f-btn-wood text-[11px] font-black whitespace-nowrap opacity-85';
+      ? 'stier-btn wq-small-tab is-active py-1.5 px-1 text-[11px] font-black whitespace-nowrap'
+      : 'stier-btn wq-small-tab py-1.5 px-1 text-[11px] font-black whitespace-nowrap';
   });
 
-  let list = STAGES.slice();
-  if (activeStageTier !== 'all') {
-    list = list.filter(s => s.tier === activeStageTier);
-  } else {
-    // In 'all' tab, pin current highest unlocked stage to top, followed by Lv.1~Lv.12
-    const curStage = list.find(s => s.lv === curLv);
-    if (curStage) list = [curStage, ...list.filter(s => s.lv !== curLv)];
-  }
-
-  const grid = document.getElementById('stageGrid');
-  grid.innerHTML = list.map(st => {
+  const renderWordCard = (st) => {
     const unlocked = st.lv <= curLv;
     const isCleared = cleared.has(st.lv);
     const isCurrent = st.lv === curLv && !isCleared;
@@ -826,9 +849,6 @@ function renderStageMap() {
           <p class="text-[10.5px] text-amber-900/85 font-bold mt-1.5 whitespace-nowrap overflow-hidden text-ellipsis">단어 ${wc} · ${st.time}초 · 보스 HP ${(st.bossHp||220).toLocaleString()} / DEF ${st.bossDef||15}</p>
           <div class="wq-stage-power-row mt-2 text-[10px] font-black">
             <span class="wq-atk-badge whitespace-nowrap">권장 공격력 ${st.recTotalAtk || 50}</span>
-            ${unlocked && getCurrentHeroStats(st.lv).totalAtk < (st.recTotalAtk || 50)
-              ? '<span class="wq-warn-emblem whitespace-nowrap">무기 강화 추천</span>'
-              : '<span class="wq-ok-badge whitespace-nowrap">✓ 적정 전투력</span>'}
           </div>
         </div>
         <button data-startlv="${st.lv}" ${unlocked ? '' : 'disabled'} class="start-lv-btn mt-3.5 mb-1.5 w-full py-2.5 rounded-xl text-xs font-black transition ${unlocked ? 'fantasy-btn-gold shadow-lg' : 'bg-stone-300 border-2 border-stone-400 text-stone-700 cursor-not-allowed'}">
@@ -836,7 +856,48 @@ function renderStageMap() {
         </button>
       </div>
     `;
-  }).join('');
+  };
+
+  const renderIdiomCard = (it) => {
+    const ic = ((IDIOMS && IDIOMS[it.id]) || []).length;
+    const goldBonus = Math.round((it.reward || 850) * 1.5);
+    return `
+      <div class="fantasy-card idiom-dungeon-card parchment-safe rounded-2xl flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-xs mb-2 gap-2">
+            <span class="px-2.5 py-0.5 rounded-full font-black text-[11px] f-badge-gold">${it.shortLabel}</span>
+            <span class="px-2 py-0.5 rounded-full f-badge-parch text-[11px] font-black">+${goldBonus.toLocaleString()}G (1.5배)</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <img src="./assets/ui/icon_idiom_dungeon_gate.png?v=rc8" alt="${it.shortLabel} 던전 입구" class="idiom-gate-thumb shrink-0" />
+            <div class="min-w-0 flex-1">
+              <h3 class="fantasy-title text-sm sm:text-base font-black text-amber-950 leading-snug truncate">${it.name}</h3>
+              <p class="text-[9.5px] text-amber-900/90 font-bold mt-1 whitespace-nowrap">숙어 ${ic}개 · 골드 1.5배 · 권장 공격력 ${it.recTotalAtk || 75}</p>
+            </div>
+          </div>
+        </div>
+        <button data-idiom-id="${it.id}" type="button" class="start-idiom-btn mt-3 mb-1 w-full py-2 rounded-xl text-xs font-black fantasy-btn-gold flex items-center justify-center gap-1.5">
+          <img src="./assets/ui/icon_idiom_dungeon_gate.png?v=rc8" alt="" class="idiom-gate-btn-ic" />
+          <span>던전 입장</span>
+        </button>
+      </div>
+    `;
+  };
+
+  let htmlParts = [];
+  if (activeStageTier === 'idiom') {
+    htmlParts = IDIOM_STAGES.map(renderIdiomCard);
+  } else if (activeStageTier === 'all') {
+    let wList = STAGES.slice();
+    const curStage = wList.find(s => s.lv === curLv);
+    if (curStage) wList = [curStage, ...wList.filter(s => s.lv !== curLv)];
+    htmlParts = [...wList.map(renderWordCard), ...IDIOM_STAGES.map(renderIdiomCard)];
+  } else {
+    htmlParts = STAGES.filter(s => s.tier === activeStageTier).map(renderWordCard);
+  }
+
+  const grid = document.getElementById('stageGrid');
+  grid.innerHTML = htmlParts.join('');
 }
 
 
@@ -957,19 +1018,19 @@ function renderDiabloModal() {
     grid.innerHTML = list.map(it => {
       const isEq = eq[it.slot] === it.id;
       return `
-        <div class="f-card-item rar-${it.rarity} px-2.5 pt-3 pb-3 text-left flex flex-col justify-between ${isEq ? 'ring-2 ring-emerald-600' : ''}">
+        <div class="f-card-item rar-${it.rarity} px-2.5 pt-3 pb-3 text-left flex flex-col justify-between">
           <div class="flex items-center justify-between gap-1 text-[10px]">
             <span class="font-black text-amber-900 whitespace-nowrap">${it.rarLabel}</span>
             ${isEq ? '<span class="px-1.5 py-0.5 rounded-full f-badge-cleared text-[10px] font-black whitespace-nowrap">장착중</span>' : ''}
           </div>
-          <div class="h-14 flex items-center justify-center my-1.5 rounded-xl item-aura-${it.rarity}">
-            <img src="${ITEM_IMGS[it.icon]}" alt="${it.name}" style="${itemImgStyle(it)}" class="max-h-12 max-w-full object-contain drop-shadow" />
+          <div class="h-[90px] flex items-center justify-center my-1 item-aura-${it.rarity}">
+            <img src="${ITEM_IMGS[it.icon]}" alt="${it.name}" style="${itemImgStyle(it)}" class="w-[84px] h-[84px] object-contain drop-shadow" />
           </div>
           <div class="text-xs font-black text-amber-950 leading-snug line-clamp-2 min-h-[32px]">${it.name}</div>
-          <div class="wq-stat-plate">
+          <div class="wq-stat-inline">
             ${it.slot==='weapon'
-              ? `<div class="wq-stat-row wq-stat-atk">⚔️공격력 +${(it.atkBonus||10).toLocaleString()}</div>`
-              : `<div class="wq-stat-row wq-stat-hp">❤️체력 +${(it.hpBonus||0).toLocaleString()}</div><div class="wq-stat-row wq-stat-def">🛡️방어 +${(it.defBonus||0).toLocaleString()}</div>`}
+              ? `<div class="wq-stat-line wq-stat-atk">⚔️ 공격력 +${(it.atkBonus||10).toLocaleString()}</div>`
+              : `<div class="wq-stat-line wq-stat-hp">❤️ 체력 +${(it.hpBonus||0).toLocaleString()}</div><div class="wq-stat-line wq-stat-def">🛡️ 방어 +${(it.defBonus||0).toLocaleString()}</div>`}
           </div>
           ${(() => {
             if (isEq) return '';
@@ -1054,20 +1115,20 @@ function renderShopModal(dialogueMsg = null) {
       btnHtml = `<button data-shopact="short" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 f-btn-wood text-[11px] font-black whitespace-nowrap opacity-80">${it.price.toLocaleString()}G</button>`;
     }
     return `
-      <div class="f-card-item rar-${it.rarity} px-2.5 pt-3 pb-3 text-left flex flex-col justify-between relative ${isEq ? 'ring-2 ring-emerald-600' : ''}">
+      <div class="f-card-item rar-${it.rarity} px-2.5 pt-3 pb-3 text-left flex flex-col justify-between relative">
         ${it.tier === ((currentUser.unlocked_level || 1) * 2) ? `<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 border border-amber-900 text-[9px] font-black shadow whitespace-nowrap z-10">⭐ Lv.${currentUser.unlocked_level || 1} 추천</span>` : ''}
         <div class="flex items-center justify-between gap-1 text-[10px]">
           <span class="font-black text-amber-900 whitespace-nowrap">${it.rarLabel}</span>
           ${(isOwned && !isEq) ? '<span class="px-1.5 py-0.5 rounded-full f-badge-parch text-[10px] font-black whitespace-nowrap">보유</span>' : ''}
         </div>
-        <div class="h-14 flex items-center justify-center my-1.5 rounded-xl item-aura-${it.rarity}">
-          <img src="${ITEM_IMGS[it.icon]}" alt="${it.name}" style="${itemImgStyle(it)}" class="max-h-12 max-w-full object-contain drop-shadow" />
+        <div class="h-[90px] flex items-center justify-center my-1 item-aura-${it.rarity}">
+          <img src="${ITEM_IMGS[it.icon]}" alt="${it.name}" style="${itemImgStyle(it)}" class="w-[84px] h-[84px] object-contain drop-shadow" />
         </div>
         <div class="text-xs font-black text-amber-950 leading-snug line-clamp-2 min-h-[32px]">${it.name}</div>
-        <div class="wq-stat-plate">
+        <div class="wq-stat-inline">
           ${it.slot==='weapon'
-            ? `<div class="wq-stat-row wq-stat-atk">⚔️공격력 +${(it.atkBonus||10).toLocaleString()}</div>`
-            : `<div class="wq-stat-row wq-stat-hp">❤️체력 +${(it.hpBonus||0).toLocaleString()}</div><div class="wq-stat-row wq-stat-def">🛡️방어 +${(it.defBonus||0).toLocaleString()}</div>`}
+            ? `<div class="wq-stat-line wq-stat-atk">⚔️ 공격력 +${(it.atkBonus||10).toLocaleString()}</div>`
+            : `<div class="wq-stat-line wq-stat-hp">❤️ 체력 +${(it.hpBonus||0).toLocaleString()}</div><div class="wq-stat-line wq-stat-def">🛡️ 방어 +${(it.defBonus||0).toLocaleString()}</div>`}
         </div>
         ${btnHtml}
       </div>
@@ -1545,7 +1606,7 @@ function showBattleResultModal(isVictory) {
   const rank = isVictory ? calcBattleRank(b.hitsTaken || 0, b.correctCnt || 0, b.totalAnswers || 1, hpRatio) : 'B';
   const acc = b.totalAnswers > 0 ? Math.round((b.correctCnt / b.totalAnswers) * 100) : 0;
   document.getElementById('resRankBadge').textContent = isVictory ? rank : '💀';
-  document.getElementById('resTitle').textContent = isVictory ? `${b.mode==='idiom' ? b.st.id : b.mode==='revenge' ? '오답 복수전' : getShortGradeLabel(b.st.lv)} 정복 완료!` : '도전 실패';
+  document.getElementById('resTitle').textContent = isVictory ? `${b.mode==='idiom' ? (b.st.shortLabel || b.st.id) : b.mode==='revenge' ? '오답 복수전' : getShortGradeLabel(b.st.lv)} 정복 완료!` : '도전 실패';
   document.getElementById('resSub').textContent = `${getCleanStageTitle(b.st.name)} · 보스 ${b.st.bossName || ''}`;
   document.getElementById('resGold').textContent = `+${(b.earnedGold || 0).toLocaleString()}G`;
   document.getElementById('resAcc').textContent = `${acc}%`;
@@ -1669,18 +1730,59 @@ function renderCodexModal() {
   const grid = document.getElementById('codexGrid');
   if (!grid || !currentUser) return;
   const cleared = new Set(currentUser.cleared_levels || []);
-  grid.innerHTML = STAGES.map(st => {
-    const unlocked = cleared.has(st.lv);
-    const sampleWord = (VOCAB[String(st.lv)] || [['apple','사과']])[0];
-    const imgSrc = MONS_SRC[st.boss] || MONS_SRC.slime;
+  const idiomCleared = new Set(currentUser.cleared_idioms || []);
+  const entries = [
+    ...STAGES.map(st => ({
+      tag: `Lv.${st.lv} 보스`,
+      name: st.bossName,
+      monKey: st.boss,
+      unlocked: cleared.has(st.lv),
+      unlockHint: `Lv.${st.lv} 정복 시 해금`,
+      sampleWord: (VOCAB[String(st.lv)] || [['apple','사과']])[0]
+    })),
+    {
+      tag: '신비의 숲 정예',
+      name: '포레스트 울프',
+      monKey: 'forest_wolf',
+      unlocked: cleared.has(1),
+      unlockHint: 'Lv.1 정복 시 해금',
+      sampleWord: ['forest', '숲']
+    },
+    {
+      tag: '초4 숙어 보스',
+      name: '그린 가고일',
+      monKey: 'green_gargoyle',
+      unlocked: idiomCleared.has('ID4') || cleared.has(4),
+      unlockHint: '초4 숙어 정복 시 해금',
+      sampleWord: ['look for', '찾다']
+    },
+    {
+      tag: '초5 숙어 보스',
+      name: '프로스트 오크',
+      monKey: 'frost_orc',
+      unlocked: idiomCleared.has('ID5') || cleared.has(5),
+      unlockHint: '초5 숙어 정복 시 해금',
+      sampleWord: ['give up', '포기하다']
+    },
+    {
+      tag: '초6 숙어 보스',
+      name: '쉐도우 나이트',
+      monKey: 'shadow_knight',
+      unlocked: idiomCleared.has('ID6') || cleared.has(6),
+      unlockHint: '초6 숙어 정복 시 해금',
+      sampleWord: ['take care of', '돌보다']
+    }
+  ];
+  grid.innerHTML = entries.map(en => {
+    const imgSrc = MONS_SRC[en.monKey] || MONS_SRC.slime;
     return `
       <div class="fantasy-card parchment-safe rounded-xl p-2.5 flex flex-col items-center text-center gap-1.5">
-        <div class="text-[10px] font-black text-amber-800">Lv.${st.lv} 보스</div>
-        <img src="${imgSrc}" alt="${st.bossName}" class="w-16 h-16 object-contain ${unlocked ? '' : 'brightness-0 opacity-40'}" />
-        <div class="text-xs font-black text-amber-950">${unlocked ? st.bossName : '??? (미해금)'}</div>
-        ${unlocked
-          ? `<button type="button" data-speak="${sampleWord[0]}" class="codex-speak-btn w-full py-1 rounded-lg f-btn-sky text-[10px] font-black">${sampleWord[0]} · ${sampleWord[1]}</button>`
-          : `<div class="text-[10px] font-bold text-stone-600">Lv.${st.lv} 정복 시 해금</div>`}
+        <div class="text-[10px] font-black text-amber-800">${en.tag}</div>
+        <img src="${imgSrc}" alt="${en.name}" class="w-[74px] h-[74px] object-contain ${en.unlocked ? '' : 'brightness-0 opacity-40'}" />
+        <div class="text-xs font-black text-amber-950">${en.unlocked ? en.name : '??? (미해금)'}</div>
+        ${en.unlocked
+          ? `<button type="button" data-speak="${en.sampleWord[0]}" class="codex-speak-btn w-full py-1 f-btn-sky text-[10px] font-black">${en.sampleWord[0]} · ${en.sampleWord[1]}</button>`
+          : `<div class="text-[10px] font-bold text-stone-600">${en.unlockHint}</div>`}
       </div>`;
   }).join('');
 }

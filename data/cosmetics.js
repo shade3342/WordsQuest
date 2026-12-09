@@ -1,2 +1,0 @@
-// 전체 영웅 코스메틱 카탈로그 통합
-const COSMETICS = [...COSMETICS_KNIGHT, ...COSMETICS_ARCHER, ...COSMETICS_MAGE];
