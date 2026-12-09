@@ -1,7 +1,7 @@
 /* === theme.css === */
 /* 워드 크로니클 UI 테마 에셋 경로 */
 :root {
-      --bg-login: url("./assets/ui/bg_login.webp?v=rc9");
+      --bg-login: url("./assets/ui/bg_login.webp?v=rc9c");
       --bg-hero: url("./assets/ui/bg_hero.webp?v=rc9");
       --bg-map: url("./assets/ui/bg_map.webp?v=rc9");
       --bg-inv: url("./assets/ui/bg_inv.webp?v=rc9");
@@ -2106,12 +2106,12 @@ body.battle-mode #battleHudBar::before {
 #invSlotFilters .if-btn.fantasy-btn-gold,
 #shopToggleUnowned.fantasy-btn-gold,
 #shopToggleAfford.fantasy-btn-gold {
-  border-image-source: var(--ai-tab-wood) !important;
+  border-image-source: url('./assets/ui/nav_tab_active.png?v=rc9b') !important;
   border-image-slice: 22 46 22 46 fill !important;
   border-width: 6px 10px !important;
   padding: 1px 3px !important;
   min-height: 32px !important;
-  filter: sepia(0.32) saturate(1.85) brightness(1.08) hue-rotate(-8deg) !important;
+  filter: none !important;
   box-shadow: none !important;
 }
 /* Compact Battle HUD Controls (BGM / 발음 / × 나가기) */

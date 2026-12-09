@@ -1079,74 +1079,20 @@ function gameLoop(ts) {
           const flyFrames = isMageUlt ? 9 : 7;
           const isFlying = (flyFrames > 0 && vfIdx < flyFrames);
           const vsz = isUltVfx ? (isFlying ? 175 : 255) : 165;
-          // RC9: Exact weapon muzzle origin (Mage crystal staff tip / Ranger bow center) & PURE LINEAR trajectory!
+          // RC9b: Strict horizontal straight flight (0deg, zero tilt/rotation) using original VFX sprite animation!
           const heroDs = 196;
           const heroDrawY = groundY - heroDs + 11;
-          const startX = heroX + (activeHc === 'mage' ? Math.round(heroDs * 0.37) : Math.round(heroDs * 0.35));
-          const startY = heroDrawY + (activeHc === 'mage' ? Math.round(heroDs * 0.47) : Math.round(heroDs * 0.44));
+          const startX = heroX + (activeHc === 'mage' ? Math.round(heroDs * 0.37) : Math.round(heroDs * 0.34));
+          const startY = heroDrawY + (activeHc === 'mage' ? Math.round(heroDs * 0.45) : Math.round(heroDs * 0.48));
           const targetX = b.enemyX - (b.isBoss ? 36 : 16);
-          const targetY = groundY - (b.isBoss ? 115 : 86);
+          const targetY = startY; // Strictly horizontal straight line (dy = 0, angle = 0)
           const dxLine = targetX - startX;
-          const dyLine = targetY - startY;
-          const lineDist = Math.hypot(dxLine, dyLine) || 1;
-          const ux = dxLine / lineDist;
-          const uy = dyLine / lineDist;
-          const flyAngle = Math.atan2(dyLine, dxLine);
 
           let vx, vy;
           if (isFlying) {
             const flyT = Math.min(1, (t * b.vfx.fps) / flyFrames);
             vx = startX + flyT * dxLine;
-            vy = startY + flyT * dyLine;
-            // Straight-line glowing projectile flight trail from exact weapon muzzle to monster center
-            gCtx.save();
-            const traveled = flyT * lineDist;
-            const tailLen = Math.min(traveled, isMageUlt ? 185 : 120);
-            const tailX = vx - ux * tailLen;
-            const tailY = vy - uy * tailLen;
-            const tCol = isMageUlt ? 'rgba(253,224,71,' : (activeHc === 'mage' ? 'rgba(125,211,252,' : 'rgba(52,211,153,');
-            const grad = gCtx.createLinearGradient(tailX, tailY, vx, vy);
-            grad.addColorStop(0, tCol + '0)');
-            grad.addColorStop(0.55, isMageUlt ? 'rgba(125,211,252,0.68)' : tCol + '0.58)');
-            grad.addColorStop(0.85, tCol + '0.92)');
-            grad.addColorStop(1, 'rgba(255,255,255,0.98)');
-            gCtx.strokeStyle = grad;
-            gCtx.lineWidth = isMageUlt ? 15 : (isUltVfx ? 9 : 5.5);
-            gCtx.lineCap = 'round';
-            gCtx.beginPath();
-            gCtx.moveTo(tailX, tailY);
-            gCtx.lineTo(vx, vy);
-            gCtx.stroke();
-            if (isMageUlt) {
-              const orbGrad = gCtx.createRadialGradient(vx, vy, 4, vx, vy, 40);
-              orbGrad.addColorStop(0, 'rgba(255,255,255,1)');
-              orbGrad.addColorStop(0.32, 'rgba(254,240,138,0.95)');
-              orbGrad.addColorStop(0.68, 'rgba(125,211,252,0.55)');
-              orbGrad.addColorStop(1, 'rgba(125,211,252,0)');
-              gCtx.fillStyle = orbGrad;
-              gCtx.beginPath();
-              gCtx.arc(vx, vy, 40, 0, Math.PI * 2);
-              gCtx.fill();
-              gCtx.fillStyle = 'rgba(255,255,245,0.95)';
-              gCtx.beginPath();
-              gCtx.moveTo(vx, vy - 24); gCtx.lineTo(vx + 4, vy - 4); gCtx.lineTo(vx + 24, vy);
-              gCtx.lineTo(vx + 4, vy + 4); gCtx.lineTo(vx, vy + 24); gCtx.lineTo(vx - 4, vy + 4);
-              gCtx.lineTo(vx - 24, vy); gCtx.lineTo(vx - 4, vy - 4); gCtx.closePath();
-              gCtx.fill();
-            }
-            const sparkCount = isMageUlt ? 6 : 4;
-            for (let k = 1; k <= sparkCount; k++) {
-              const distBack = k * (isMageUlt ? 24 : 20);
-              if (distBack < traveled) {
-                const px = vx - ux * distBack;
-                const py = vy - uy * distBack;
-                gCtx.fillStyle = (k % 2 === 0 && isMageUlt ? 'rgba(186,230,253,' : tCol) + Math.max(0.2, 0.85 - k * 0.12) + ')';
-                gCtx.beginPath();
-                gCtx.arc(px, py, Math.max(2, (isMageUlt ? 6.5 : 4.5) - k * 0.6), 0, Math.PI * 2);
-                gCtx.fill();
-              }
-            }
-            gCtx.restore();
+            vy = startY;
           } else {
             if (!b.vfx.hitTriggered) {
               b.vfx.hitTriggered = true;
@@ -1160,10 +1106,8 @@ function gameLoop(ts) {
           const vCell = vImg.naturalHeight || 160;
           const vMaxF = Math.max(1, Math.floor(vImg.naturalWidth / vCell));
           const safeVf = Math.min(vfIdx, vMaxF - 1);
-          gCtx.translate(vx, vy);
-          if (isFlying) gCtx.rotate(flyAngle);
-          gCtx.drawImage(vImg, safeVf * vCell, 0, vCell, vCell, -vsz / 2, -vsz / 2, vsz, vsz);
-          gCtx.restore();
+          gCtx.drawImage(vImg, safeVf * vCell, 0, vCell, vCell, vx - vsz / 2, vy - vsz / 2, vsz, vsz);
+                    gCtx.restore();
         }
       }
     }

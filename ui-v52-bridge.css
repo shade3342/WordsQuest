@@ -1574,12 +1574,12 @@ button,
 #headerMetaNav .nav-tab-btn.is-active {
   background: transparent !important;
   background-image: none !important;
-  border-image-source: var(--ai-tab-wood) !important;
+  border-image-source: url('./assets/ui/nav_tab_active.png?v=rc9b') !important;
   border-image-slice: 22 46 22 46 fill !important;
   border-width: 6px 10px !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  filter: sepia(0.38) saturate(2.05) brightness(1.09) hue-rotate(-8deg) !important;
+  filter: none !important;
   opacity: 1 !important;
   color: #2B180A !important;
   font-weight: 900 !important;
@@ -1622,14 +1622,14 @@ button#shopToggleUnowned.fantasy-btn-gold,
 #shopToggleAfford.fantasy-btn-gold,
 button#shopToggleAfford.fantasy-btn-gold {
   background-color: transparent !important;
-  background-image: url('./assets/ui/tab_small_idle.png?v=rc9') !important;
+  background-image: url('./assets/ui/tab_small_active.png?v=rc9b') !important;
   background-size: 100% 100% !important;
   background-repeat: no-repeat !important;
   border: none !important;
   border-image: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  filter: sepia(0.55) saturate(2.35) brightness(1.02) hue-rotate(-10deg) !important;
+  filter: none !important;
   opacity: 1 !important;
   color: #2B180A !important;
   font-weight: 900 !important;
@@ -1664,12 +1664,12 @@ button#shopToggleAfford, button#shopToggleAfford.f-btn-wood, button#shopToggleAf
 #tabLogin.fantasy-btn-gold,
 #tabRegister.fantasy-btn-gold {
   background-color: transparent !important;
-  border-image-source: var(--ui-btn-wood) !important;
+  border-image-source: url('./assets/ui/btn_wood_active.png?v=rc9b') !important;
   border-image-slice: 24 128 24 128 fill !important;
   border-width: 6px 12px !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  filter: sepia(0.48) saturate(2.25) brightness(1.06) hue-rotate(-10deg) !important;
+  filter: none !important;
   opacity: 1 !important;
   color: #2B180A !important;
   font-weight: 900 !important;
@@ -1687,14 +1687,14 @@ button#shopToggleAfford, button#shopToggleAfford.f-btn-wood, button#shopToggleAf
 .wq-ok-badge,
 #diabloGrid .f-badge-cleared {
   background-color: transparent !important;
-  background-image: url('./assets/ui/tab_small_idle.png?v=rc9') !important;
+  background-image: url('./assets/ui/tab_small_active.png?v=rc9b') !important;
   background-size: 100% 100% !important;
   background-repeat: no-repeat !important;
   border: none !important;
   border-image: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  filter: sepia(0.45) saturate(1.9) brightness(1.04) hue-rotate(-8deg) !important;
+  filter: none !important;
   color: #2B180A !important;
   font-weight: 900 !important;
   text-shadow: none !important;

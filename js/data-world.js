@@ -160,8 +160,8 @@ const HERO_META = {
     },
     "frames": {
       "idle": 12,
-      "walk": 12,
-      "run": 24,
+      "walk": 8,
+      "run": 8,
       "attack1": 12,
       "ultimate": 24,
       "hurt": 8,

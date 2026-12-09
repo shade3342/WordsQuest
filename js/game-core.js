@@ -861,6 +861,9 @@ function renderStageMap() {
   const renderIdiomCard = (it) => {
     const ic = ((IDIOMS && IDIOMS[it.id]) || []).length;
     const goldBonus = Math.round((it.reward || 850) * 1.5);
+    const gateNum = parseInt(String(it.id || '').replace(/[^0-9]/g, ''), 10) || 4;
+    const gateTier = gateNum <= 6 ? 'elem' : (gateNum <= 9 ? 'mid' : 'high');
+    const gateSrc = gateTier === 'elem' ? './assets/ui/icon_idiom_gate_elem.png?v=rc9b' : (gateTier === 'mid' ? './assets/ui/icon_idiom_gate_mid.png?v=rc9b' : './assets/ui/icon_idiom_gate_high.png?v=rc9b');
     return `
       <div class="fantasy-card idiom-dungeon-card parchment-safe rounded-2xl flex flex-col justify-between">
         <div>
@@ -869,7 +872,7 @@ function renderStageMap() {
             <span class="px-2 py-0.5 rounded-full f-badge-parch text-[11px] font-black">+${goldBonus.toLocaleString()}G (1.5배)</span>
           </div>
           <div class="flex items-center gap-2.5">
-            <img src="./assets/ui/icon_idiom_dungeon_gate.png?v=rc8" alt="${it.shortLabel} 던전 입구" class="idiom-gate-thumb shrink-0" />
+            <img src="${gateSrc}" alt="${it.shortLabel} 던전 입구" class="idiom-gate-thumb shrink-0" />
             <div class="min-w-0 flex-1">
               <h3 class="fantasy-title text-sm sm:text-base font-black text-amber-950 leading-snug truncate">${it.name}</h3>
               <p class="text-[9.5px] text-amber-900/90 font-bold mt-1 whitespace-nowrap">숙어 ${ic}개 · 골드 1.5배 · 권장 공격력 ${it.recTotalAtk || 75}</p>
@@ -877,7 +880,7 @@ function renderStageMap() {
           </div>
         </div>
         <button data-idiom-id="${it.id}" type="button" class="start-idiom-btn mt-3 mb-1 w-full py-2 rounded-xl text-xs font-black fantasy-btn-gold flex items-center justify-center gap-1.5">
-          <img src="./assets/ui/icon_idiom_dungeon_gate.png?v=rc8" alt="" class="idiom-gate-btn-ic" />
+          <img src="${gateSrc}" alt="" class="idiom-gate-btn-ic" />
           <span>던전 입장</span>
         </button>
       </div>
