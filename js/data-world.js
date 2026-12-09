@@ -112,7 +112,7 @@ const HERO_META = {
     "frames": {
       "idle": 8,
       "walk": 12,
-      "run": 12,
+      "run": 8,
       "attack1": 8,
       "ultimate": 24,
       "hurt": 8,
@@ -190,12 +190,12 @@ const HERO_META = {
     "frames": {
       "idle": 24,
       "walk": 12,
-      "run": 24,
+      "run": 12,
       "attack1": 24,
       "ultimate": 24,
       "hurt": 24,
       "death": 24,
-      "victory": 24,
+      "victory": 12,
       "attack2": 24,
       "heal": 24
     },
@@ -203,13 +203,13 @@ const HERO_META = {
     "animFps": {
       "idle": 14,
       "walk": 8,
-      "run": 24,
-      "attack1": 24,
-      "attack2": 24,
-      "ultimate": 22,
-      "hurt": 22,
-      "death": 18,
-      "victory": 16,
+      "run": 11,
+      "attack1": 22,
+      "attack2": 22,
+      "ultimate": 20,
+      "hurt": 20,
+      "death": 16,
+      "victory": 8,
       "heal": 16
     },
     "vfxFrames": {
