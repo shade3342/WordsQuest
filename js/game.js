@@ -2177,7 +2177,7 @@ function triggerHeroAction(anim, isUlt = false) {
         spawnEnemyDeath(true, '👑 BOSS SLAIN!');
         setTimeout(() => { if (battle) stageClear(); }, 1050);
       } else {
-        b.enemyShake = 1.0;
+      // hit recoil already triggered on actual impact frame
         b.heroAnim = 'idle';
         b.heroFrame = 0;
         setTimeout(() => {
@@ -2191,7 +2191,7 @@ function triggerHeroAction(anim, isUlt = false) {
       const anyAlive = (b.enemies || []).some(en => en.currentHp > 0);
       if (anyAlive) {
         // Multi-hit survival loop: enemy survives with remaining HP -> new quiz in 0.6s!
-        b.enemyShake = 1.0;
+      // hit recoil already triggered on actual impact frame
         b.heroAnim = 'idle';
         b.heroFrame = 0;
         updateBattleHUD();
@@ -2212,7 +2212,7 @@ function triggerHeroAction(anim, isUlt = false) {
       setTimeout(() => {
         if (!battle) return;
         if (b.hasPotion) {
-          b.potionFly = { t: 0, dur: 0.52, startX: b.enemyX + 75, startY: 384 - 115, absorbed: false, trail: [] };
+          b.potionFly = { t: 0, dur: 0.52, startX: b.enemyX + 75, startY: 404 - 72, absorbed: false, trail: [] };
           playTone(620, 0.14, 'sine');
           setTimeout(() => {
             if (!battle) return;
@@ -2376,7 +2376,7 @@ function triggerHeroAction(anim, isUlt = false) {
         b.heroAccum = 0;
         b.phase = 'fight';
         buildQuestion();
-        if (b.timer <= 0.05) b.timer = b.maxTimer;
+        if (b.timer <= 0.05) b.timer = b.isBoss ? (b.st.time || 15) : b.maxTimer;
         updateBattleHUD();
       }
     }, Math.max(strikeMs + 120, 1200));
@@ -2426,7 +2426,7 @@ function gameLoop(ts) {
   if (battle) {
     const b = battle;
     const W = gCanvas.width, H = gCanvas.height;
-    const groundY = 384;
+    const groundY = 404;
     const _cRect = gCanvas.getBoundingClientRect();
     const _visW = (_cRect.width > 0 && _cRect.height > 0) ? Math.min(W, H * (_cRect.width / _cRect.height)) : W;
     const _visLeft = (W - _visW) / 2;
@@ -2481,7 +2481,7 @@ function gameLoop(ts) {
       tb.style.backgroundColor = pct > 50 ? '#22c55e' : pct > 25 ? '#f59e0b' : '#ef4444';
       document.getElementById('timerSecBadge').textContent = Math.max(0, b.timer).toFixed(1) + 's';
       if (b.timer <= 0) {
-        b.timer = b.maxTimer;
+        b.timer = b.isBoss ? (b.st.time || 15) : b.maxTimer;
         triggerHeroAction('hurt');
       }
     }
@@ -2574,7 +2574,7 @@ function gameLoop(ts) {
     const monKey = b.isBoss ? b.st.boss : ((b.st.monPool && b.st.monPool.length) ? b.st.monPool[(b.wave - 1) % b.st.monPool.length] : b.st.mon);
     const mImg = ensureMonLoaded(monKey);
     const mShake = b.enemyShake > 0 ? Math.sin(ts * 0.08) * 10 * b.enemyShake : 0;
-    const mBob = b.enemyDeath ? 0 : Math.sin(ts * 0.005) * 5;
+    const mBob = 0;
     let dProg = 0;
     if (b.enemyDeath) {
       b.enemyDeath.t += dt;
@@ -2705,7 +2705,7 @@ function gameLoop(ts) {
         const hitJitter = dProg < 0.22 ? Math.sin(ts * 0.14) * 6 : 0;
         const drawSz = sz * 1.12;
         if (dProg < 0.16) void 0;
-        gCtx.drawImage(dStrip, frameIdx * fw, 0, fw, fh, knockX - drawSz / 2 + hitJitter, groundY - drawSz + 12, drawSz, drawSz);
+        gCtx.drawImage(dStrip, frameIdx * fw, 0, fw, fh, knockX - drawSz / 2 + hitJitter, groundY - drawSz + 15, drawSz, drawSz);
         void 0;
       } else if (b.enemyDeath && mImg && mImg.complete && mImg.naturalWidth) {
         const knockX = curEx + Math.min(1, dProg * 1.6) * (isBossUnit ? 32 : 22);
@@ -2730,21 +2730,21 @@ function gameLoop(ts) {
         const fw = dStrip.naturalWidth / 4;
         const fh = dStrip.naturalHeight;
         const drawSz = sz * 1.12;
-        gCtx.drawImage(dStrip, 0, 0, fw, fh, curEx - drawSz / 2 + mShake, groundY - drawSz + 12, drawSz, drawSz);
+        gCtx.drawImage(dStrip, 0, 0, fw, fh, curEx - drawSz / 2 + mShake, groundY - drawSz + 15, drawSz, drawSz);
       } else if (!b.enemyDeath && b.enemyAttack && aStrip && aStrip.complete && aStrip.naturalWidth) {
         const ea = b.enemyAttack;
-        const aProg = Math.min(0.999, Math.max(0, (ts - ea.start) / (ea.dur || 650)));
+        const aProg = Math.min(0.999, Math.max(0, (ea.t || 0) / (ea.dur || 0.68)));
         const aFrame = Math.min(3, Math.floor(aProg * 4));
         const afw = aStrip.naturalWidth / 4;
         const afh = aStrip.naturalHeight;
         const aSz = sz * 1.15;
-        gCtx.translate(curEx + mShake, groundY + 10 + curBob);
+        gCtx.translate(curEx + mShake, groundY + 14 + curBob);
         gCtx.drawImage(aStrip, aFrame * afw, 0, afw, afh, -aSz / 2, -aSz, aSz, aSz);
       } else if (mImg && mImg.complete && mImg.naturalWidth) {
         if (b.enemyShake > 0.08) void 0;
         else if (enemyAttackGlow > 0.4) void 0;
         // Pivot at monster's feet for natural lean/lunge/squash-stretch & facing-left flip!
-        gCtx.translate(curEx + mShake, groundY + 8 + curBob);
+        gCtx.translate(curEx + mShake, groundY + 13 + curBob);
         gCtx.rotate(enemyAttackRot);
         gCtx.scale(sx, sy);
         gCtx.drawImage(mImg, -sz / 2, -sz, sz, sz);
@@ -2882,7 +2882,7 @@ function gameLoop(ts) {
       gCtx.imageSmoothingEnabled = true;
       gCtx.imageSmoothingQuality = 'high';
       let drawX = heroX;
-      let drawY = groundY - ds + 11;
+      let drawY = groundY - ds + 15;
       if (b.heroHurtRecoil > 0) {
         b.heroHurtRecoil = Math.max(0, b.heroHurtRecoil - dt * 2.8);
         drawX -= b.heroHurtRecoil * 20;
@@ -2947,7 +2947,7 @@ function gameLoop(ts) {
           const vsz = isUltVfx ? (isFlying ? 175 : 255) : 165;
           // RC9b: Strict horizontal straight flight (0deg, zero tilt/rotation) using original VFX sprite animation!
           const heroDs = 196;
-          const heroDrawY = groundY - heroDs + 11;
+          const heroDrawY = groundY - heroDs + 15;
           const startX = heroX + (activeHc === 'mage' ? Math.round(heroDs * 0.37) : Math.round(heroDs * 0.34));
           const startY = heroDrawY + (activeHc === 'mage' ? Math.round(heroDs * 0.45) : Math.round(heroDs * 0.48));
           const targetX = b.enemyX - (b.isBoss ? 36 : 16);
@@ -3009,12 +3009,13 @@ function gameLoop(ts) {
       gCtx.restore();
     } else if (b.hasPotion && IMGS.mon.potion && IMGS.mon.potion.complete) {
       const _pMobSz = Math.round(Math.min(182, Math.max(122, _visW * 0.29)));
-      const _potX = Math.round(Math.min(b.enemyX + _pMobSz * 0.42, _visRight - 58));
-      const _potY = groundY - 92 + Math.sin(ts * 0.006) * 7;
+      const _rawPotX = Math.round(b.enemyX + _pMobSz * 0.36);
+      const _potX = (b.phase === 'approach') ? _rawPotX : Math.round(Math.min(_rawPotX, _visRight - 56));
+      const _potY = groundY - 56 + Math.sin(ts * 0.005) * 2;
       gCtx.save();
       gCtx.shadowColor = '#fb7185';
-      gCtx.shadowBlur = 14;
-      gCtx.drawImage(IMGS.mon.potion, _potX, _potY, 52, 52);
+      gCtx.shadowBlur = 10;
+      gCtx.drawImage(IMGS.mon.potion, _potX, _potY, 48, 48);
       gCtx.restore();
     }
   }
@@ -3299,7 +3300,6 @@ document.getElementById('choicesGrid').addEventListener('click', (e) => {
     if (battle.combo >= 3) battle.isFever = true;
     if (battle.combo >= 10) unlockAchievement('combo_10');
     if (isCritical) {
-      battle.enemyShake = 1.0;
       spawnFloatingText('CRITICAL! x2', battle.enemyX, 210, '#facc15');
     }
     if (battle.isFever) {
