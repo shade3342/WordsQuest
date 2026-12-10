@@ -511,14 +511,37 @@ async function syncUserToCloud(action, extra = {}) {
   }
 }
 
-function applyCloudUserToLocal(cloudUser) {
+let _localHeroLockedAt = 0;
+let _localHeroLockedClass = null;
+let _saveQueue = Promise.resolve();
+
+function lockLocalHeroClass(hc) {
+  if (hc && HERO_META[hc]) {
+    _localHeroLockedAt = Date.now();
+    _localHeroLockedClass = hc;
+    if (typeof currentUser !== 'undefined' && currentUser) {
+      currentUser.hero_class = hc;
+    }
+  }
+}
+
+function applyCloudUserToLocal(cloudUser, opts = {}) {
   if (!cloudUser || !cloudUser.user_id) return;
   const db = getUsersDB();
   const prev = db[cloudUser.user_id] || {};
+  const inBattle = (typeof battle !== 'undefined' && !!battle);
+  const reqStartAt = opts.reqStartAt || 0;
+  const keepLocalHero = !!opts.preserveHero || inBattle ||
+    (!!_localHeroLockedClass && (_localHeroLockedAt >= reqStartAt || reqStartAt === 0));
+  const preservedHc = (currentUser && currentUser.user_id === cloudUser.user_id && currentUser.hero_class && HERO_META[currentUser.hero_class])
+    ? currentUser.hero_class
+    : (_localHeroLockedClass || prev.hero_class || cloudUser.hero_class || 'knight');
   const merged = {
     ...prev,
     ...cloudUser,
-    password_hash: prev.password_hash || cloudUser.password_hash || ''
+    password_hash: prev.password_hash || cloudUser.password_hash || '',
+    hero_class: keepLocalHero ? preservedHc : (cloudUser.hero_class || prev.hero_class || 'knight'),
+    needs_hero_select: keepLocalHero ? false : !!cloudUser.needs_hero_select
   };
   db[merged.user_id] = merged;
   saveUsersDB(db);
@@ -534,9 +557,10 @@ function applyCloudUserToLocal(cloudUser) {
 async function pullUserFromCloud(uid) {
   if (!uid || !getActiveGasUrl()) return null;
   if (currentUser && currentUser.auth_provider === 'guest') return null;
+  const reqStartAt = Date.now();
   const res = await syncUserToCloud('get_user', { user_id: uid, session_token: (currentUser && currentUser.session_token) || '' });
   if (res && res.ok && res.user) {
-    applyCloudUserToLocal(res.user);
+    applyCloudUserToLocal(res.user, { reqStartAt });
     return res;
   }
   if (res && res.not_found && currentUser && currentUser.user_id === uid) {
@@ -557,9 +581,11 @@ function josa(word, consonantForm, vowelForm) {
   return consonantForm;
 }
 
-async function saveCurrentUser(eventName = 'state_update') {
+async function _saveCurrentUserImpl(eventName = 'state_update', isRetry = false) {
   if (!currentUser) return null;
   const snapUid = currentUser.user_id;
+  const snapHero = currentUser.hero_class || 'knight';
+  const reqStartAt = Date.now();
   const db = getUsersDB();
   db[currentUser.user_id] = currentUser;
   saveUsersDB(db);
@@ -569,7 +595,7 @@ async function saveCurrentUser(eventName = 'state_update') {
     session_token: currentUser.session_token || '',
     client_updated_at: currentUser.updated_at || '',
     display_name: currentUser.display_name,
-    hero_class: currentUser.hero_class || 'archer',
+    hero_class: snapHero,
     needs_hero_select: !!currentUser.needs_hero_select,
     gold: currentUser.gold,
     unlocked_level: currentUser.unlocked_level,
@@ -582,8 +608,19 @@ async function saveCurrentUser(eventName = 'state_update') {
   });
   if (res && res.auth_error) { if (typeof showToast === 'function') showToast('세션이 만료되어 DB 저장에 실패했습니다. 다시 로그인해 주세요.'); }
   if (res && res.conflict && res.user) {
-    // Admin edited Google Sheets directly -> honor server DB state!
-    applyCloudUserToLocal(res.user);
+    const isHeroEvent = String(eventName || '').startsWith('hero_selected:') || !!_localHeroLockedClass;
+    if (isHeroEvent && !isRetry && currentUser && currentUser.user_id === snapUid) {
+      // Adopt latest server timestamp & non-hero state, preserve user's chosen hero, and push once!
+      applyCloudUserToLocal(res.user, { preserveHero: true, reqStartAt });
+      currentUser.hero_class = _localHeroLockedClass || snapHero;
+      currentUser.needs_hero_select = false;
+      currentUser.updated_at = res.user.updated_at || currentUser.updated_at;
+      const dbFix = getUsersDB();
+      dbFix[currentUser.user_id] = currentUser;
+      saveUsersDB(dbFix);
+      return _saveCurrentUserImpl(eventName, true);
+    }
+    applyCloudUserToLocal(res.user, { reqStartAt });
   } else if (res && res.ok === false && res.error) {
     if (typeof showToast === 'function') showToast('클라우드 저장 실패: ' + res.error);
   } else if (res && res.ok && res.updated_at) {
@@ -596,6 +633,17 @@ async function saveCurrentUser(eventName = 'state_update') {
     }
   }
   return res;
+}
+
+function saveCurrentUser(eventName = 'state_update') {
+  if (currentUser) {
+    const db = getUsersDB();
+    db[currentUser.user_id] = currentUser;
+    saveUsersDB(db);
+  }
+  const run = () => _saveCurrentUserImpl(eventName, false);
+  _saveQueue = _saveQueue.then(run, run);
+  return _saveQueue;
 }
 
 
@@ -1235,8 +1283,9 @@ const _heroAudioPool = {};
 function releaseHeroAudioPool(hc) {
   const p = _heroAudioPool[hc];
   if (!p) return;
-  Object.values(p).forEach(a => {
-    try { a.pause(); a.src = ''; a.load(); } catch {}
+  Object.values(p).forEach(entry => {
+    const arr = Array.isArray(entry) ? entry : [entry];
+    arr.forEach(a => { try { a.pause(); a.src = ''; a.load(); } catch {} });
   });
   delete _heroAudioPool[hc];
 }
@@ -1247,14 +1296,23 @@ function playHeroAudio(hc, key, vol = 0.85) {
     const effKey = bank[key] ? key : (key === 'v_ultimate' ? 'v_attack' : null);
     if (!effKey || !bank[effKey]) return;
     if (!_heroAudioPool[hc]) _heroAudioPool[hc] = {};
-    let a = _heroAudioPool[hc][effKey];
+    let slots = _heroAudioPool[hc][effKey];
+    if (!Array.isArray(slots)) {
+      const a0 = new Audio(bank[effKey]); a0.preload = 'auto';
+      const a1 = new Audio(bank[effKey]); a1.preload = 'auto';
+      slots = [a0, a1];
+      slots._idx = 0;
+      _heroAudioPool[hc][effKey] = slots;
+    }
+    // Prefer a finished/paused slot so an active voice clip is NEVER abruptly cut off!
+    let a = slots.find(el => el.paused || el.ended);
     if (!a) {
-      a = new Audio(bank[effKey]);
-      a.preload = 'auto';
-      _heroAudioPool[hc][effKey] = a;
+      slots._idx = (slots._idx + 1) % slots.length;
+      a = slots[slots._idx];
+      try { a.pause(); } catch {}
     }
     a.volume = Math.min(1, Math.max(0, vol));
-    a.currentTime = 0;
+    try { a.currentTime = 0; } catch {}
     a.play().catch(() => {});
   } catch {}
 }
@@ -1847,13 +1905,83 @@ function shuffle(arr) {
 
 
 /* === game-battle.js === */
+// === RC13 Battle Helpers: Hero Lock, Dynamic Scale & Boss Top HP Bar ===
+const SMALL_MONSTERS = new Set(['slime', 'king_slime', 'mushroom_imp', 'hornet_wasp', 'crystal_bat', 'scarab_beetle', 'fire_imp', 'lava_salamander', 'void_stalker']);
+const MON_VIS_RATIO = {
+  dragon: 1.0, goblin: 1.0, golem: 1.0, slime: 0.88, king_slime: 0.871,
+  forest_wolf: 0.65, boar_warrior: 0.704, scarab_beetle: 0.579,
+  lava_salamander: 0.438, void_stalker: 0.458, astral_behemoth: 0.662, infernal_cerberus: 0.70
+};
+const MON_BOTTOM_PAD = {
+  dragon: 0.0, goblin: 0.0, golem: 0.0,
+  forest_wolf: 0.142, slime: 0.058, king_slime: 0.058
+};
+
+function getBattleHeroClass() {
+  if (typeof battle !== 'undefined' && battle && battle.heroClass && HERO_META[battle.heroClass]) {
+    return battle.heroClass;
+  }
+  return getActiveHeroClass();
+}
+
+function getHeroDrawSize(hc, H) {
+  // Knight & Ranger visual height = 52% of battleH (50~54%); Mage (w/ tall hat) = 57% of battleH (56~58%)
+  if (hc === 'mage') return Math.round((H * 0.57) / 0.754);
+  return Math.round((H * 0.52) / 0.75);
+}
+
+function getMonsterDrawSize(monKey, isBossUnit, isDoubleUnit, H) {
+  const visRatio = MON_VIS_RATIO[monKey] || 0.88;
+  let targetFrac;
+  if (isBossUnit) {
+    targetFrac = (monKey === 'dragon' || monKey === 'seraphim_guardian' || monKey === 'abyssal_sovereign') ? 0.85 : 0.82;
+  } else if (isDoubleUnit) {
+    targetFrac = SMALL_MONSTERS.has(monKey) ? 0.34 : 0.42;
+  } else {
+    targetFrac = SMALL_MONSTERS.has(monKey) ? 0.345 : 0.47;
+  }
+  return Math.round((H * targetFrac) / visRatio);
+}
+
+function getTargetHitX(b, W, H) {
+  if (!b) return Math.round(W * 0.74);
+  const monKey = b.isBoss ? b.st.boss : ((b.st.monPool && b.st.monPool.length) ? b.st.monPool[(b.wave - 1) % b.st.monPool.length] : b.st.mon);
+  const sz = getMonsterDrawSize(monKey, !!b.isBoss, !!b.isDouble, H);
+  if (b.isBoss) {
+    return Math.round(Math.min(b.enemyX - sz * 0.14, W * 0.74));
+  }
+  return Math.round(b.enemyX - sz * 0.06);
+}
+
+function updateBossTopHpBar(b) {
+  const wrap = document.getElementById('bossTopHpBar');
+  if (!wrap) return;
+  const show = !!(b && b.isBoss && !b.enemyDeath && b.enemies && b.enemies[0]);
+  wrap.classList.toggle('hidden', !show);
+  if (!show) return;
+  const unit = b.enemies[0];
+  const cur = Math.max(0, Math.round(unit.currentHp));
+  const max = Math.max(1, Math.round(unit.maxHp));
+  const wHp = Math.max(cur, Math.round(unit.whiteHp != null ? unit.whiteHp : cur));
+  const nameEl = document.getElementById('bossTopName');
+  const valEl = document.getElementById('bossTopVal');
+  const fillEl = document.getElementById('bossTopFill');
+  const whiteEl = document.getElementById('bossTopWhite');
+  if (nameEl) nameEl.textContent = '👑 ' + (b.st.bossName || 'BOSS');
+  if (valEl) valEl.textContent = `${cur.toLocaleString()} / ${max.toLocaleString()}`;
+  if (fillEl) fillEl.style.width = `${Math.max(0, Math.min(100, (cur / max) * 100))}%`;
+  if (whiteEl) whiteEl.style.width = `${Math.max(0, Math.min(100, (wHp / max) * 100))}%`;
+}
+
 // === js/battle-engine.js ===
 // 웨이브 진행·영단어 문제 출제·전투 판정·스테이지 클리어
 function startStage(lv) {
   const st = STAGES.find(s => s.lv === lv);
   const pool = shuffle(VOCAB[String(lv)] || VOCAB['1']);
+  const _lockedHc = getActiveHeroClass();
   battle = {
     mode: 'normal',
+    heroClass: _lockedHc,
     st,
     pool,
     wordIdx: 0,
@@ -2046,13 +2174,14 @@ function buildQuestion() {
   clearWrongFeedbackBar();
   const cgEl = document.getElementById('choicesGrid');
   cgEl.classList.remove('quiz-clearing');
-  const isVerticalChoices = (b.mode === 'idiom') || (b.currentQ && b.currentQ.qType === 'idiom');
-  cgEl.classList.toggle('choices-vertical', !!isVerticalChoices);
+  cgEl.classList.add('choices-vertical');
   const bcmEl = document.getElementById('bossClearedMsg');
   if (bcmEl) bcmEl.classList.add('hidden');
-  cgEl.innerHTML = b.currentQ.opts.map((o, idx) => `
-    <button data-idx="${idx}" class="choice-btn f-btn-sky font-black transition">${o.text}</button>
-  `).join('');
+  cgEl.innerHTML = b.currentQ.opts.map((o, idx) => {
+    const len = (o.text || '').length;
+    const lenCls = len >= 20 ? ' choice-text-long' : len >= 13 ? ' choice-text-mid' : '';
+    return `<button data-idx="${idx}" class="choice-btn f-btn-sky font-black transition${lenCls}">${o.text}</button>`;
+  }).join('');
 }
 
 function updateBattleHUD() {
@@ -2078,9 +2207,10 @@ function updateBattleHUD() {
 
   const cBtn = document.getElementById('btn-ult-charge');
   const skImg = document.getElementById('ultSkillIcon');
+  updateBossTopHpBar(b);
   if (cBtn) {
-    const hc = getActiveHeroClass();
-    const skSrc = (window.UI_PACK && window.UI_PACK[`ult_skill_${hc}.png`]) || `./assets/ui/ult_skill_${hc}.png?v=rc11`;
+    const hc = getBattleHeroClass();
+    const skSrc = (window.UI_PACK && window.UI_PACK[`ult_skill_${hc}.png`]) || `./assets/ui/ult_skill_${hc}.png?v=rc13`;
     if (skImg && skImg.dataset.hero !== hc) { skImg.src = skSrc; skImg.dataset.hero = hc; }
 
     const ch = Math.max(0, Math.min(2, b.ult || 0));
@@ -2111,7 +2241,7 @@ const ONE_SHOT_ANIMS = new Set(['attack1', 'attack2', 'ultimate', 'hurt', 'death
 function triggerHeroAction(anim, isUlt = false) {
   const b = battle;
   b.phase = 'resolving';
-  const activeHc = getActiveHeroClass();
+  const activeHc = getBattleHeroClass();
   const hMeta = HERO_META[activeHc] || HERO_META.knight;
   const frames = (hMeta.frames && hMeta.frames[anim]) || 8;
   const fps = getHeroAnimFps(hMeta, anim);
@@ -2150,7 +2280,12 @@ function triggerHeroAction(anim, isUlt = false) {
     const _defNote = _blk > 0 ? ` (적 방어 -${_blk})` : '';
     const dmgLabel = isUltHit ? `-${dmg.toLocaleString()} 궁극기!${_defNote}` : isCritHit ? `-${dmg.toLocaleString()} CRIT!${_defNote}` : `-${dmg.toLocaleString()}${_defNote}`;
     const dmgColor = isUltHit ? '#facc15' : isCritHit ? '#fb923c' : '#ffffff';
-    spawnFloatingText(dmgLabel, b.enemyX, 230, dmgColor);
+    const _cW = gCanvas ? (gCanvas.width || 530) : 530;
+    const _cH = gCanvas ? (gCanvas.height || 440) : 440;
+    const _gY = Math.round(_cH * 0.90);
+    const _hitX = getTargetHitX(b, _cW, _cH);
+    const _hitY = b.isBoss ? Math.round(_gY - _cH * 0.48) : Math.round(_gY - _cH * 0.42);
+    spawnFloatingText(dmgLabel, _hitX, _hitY, dmgColor);
 
     // Apply damage to individual enemies
     if (Array.isArray(b.enemies) && b.enemies.length) {
@@ -2164,7 +2299,7 @@ function triggerHeroAction(anim, isUlt = false) {
       // Boss hit bonus time (+2s) to prevent unfair timeout with lower-tier weapon!
       const bonusSec = COMBAT_FORMULAS.BOSS_HIT_BONUS_SEC || 2;
       b.timer = Math.min(b.maxTimer, b.timer + bonusSec);
-      spawnFloatingText(`+${bonusSec}s`, b.enemyX + 40, 195, '#38bdf8');
+      spawnFloatingText(`+${bonusSec}s`, Math.min(_hitX + 32, _cW - 44), Math.max(76, _hitY - 34), '#38bdf8');
       updateBattleHUD();
       if (b.bossHp <= 0) {
         const cg = document.getElementById('choicesGrid');
@@ -2257,8 +2392,11 @@ function triggerHeroAction(anim, isUlt = false) {
     b._lastDefBlocked = _dmgInfo.defBlocked;
 
     if (activeHc === 'knight') {
-      // KNIGHT MELEE DASH-STRIKE-RETURN (Swings EXACTLY ONCE right in front of enemy!)
-      const targetX = b.enemyX - (b.isBoss ? 150 : 95);
+      // KNIGHT MELEE DASH-STRIKE-RETURN (Swings EXACTLY ONCE right at synced torso Hit Anchor!)
+      const _kW = gCanvas ? (gCanvas.width || 530) : 530;
+      const _kH = gCanvas ? (gCanvas.height || 440) : 440;
+      const _kDs = getHeroDrawSize('knight', _kH);
+      const targetX = Math.max(b.baseHeroX + 40, getTargetHitX(b, _kW, _kH) - Math.round(_kDs * 0.30));
       b.heroAnim = 'run';
       b.heroFrame = 0;
       b.heroAccum = 0;
@@ -2403,7 +2541,7 @@ function stageClear() {
   saveCurrentUser('stage_clear:Lv' + b.st.lv);
   updateHUD();
   stopStageBGM();
-  playHeroAudio(getActiveHeroClass(), 'v_victory', 0.95);
+  playHeroAudio(getBattleHeroClass(), 'v_victory', 0.95);
   showBattleBanner(`🏆 스테이지 클리어! +${bonus}G 획득`, 1800);
   setTimeout(() => {
     if (battle) showBattleResultModal(true);
@@ -2425,30 +2563,39 @@ function gameLoop(ts) {
 
   if (battle) {
     const b = battle;
-    const W = gCanvas.width, H = gCanvas.height;
-    const groundY = 404;
+    const H = 440;
     const _cRect = gCanvas.getBoundingClientRect();
-    const _visW = (_cRect.width > 0 && _cRect.height > 0) ? Math.min(W, H * (_cRect.width / _cRect.height)) : W;
-    const _visLeft = (W - _visW) / 2;
-    const _visRight = (W + _visW) / 2;
-    const _dynMobSz = 106;
-    const _dynDoubleSz = 90;
-    const _dynBossSz = Math.min(202, Math.max(162, Math.round(_dynMobSz * 1.88)));
-    b.baseHeroX = Math.round(_visLeft + Math.max(32, _visW * 0.125));
-    const _d1X = Math.round(_visLeft + _visW * 0.70);
-    const _d2X = Math.round(Math.min(_visLeft + _visW * 0.87, _visRight - _dynDoubleSz * 0.5 - 8));
+    if (_cRect.width > 40 && _cRect.height > 40) {
+      const targetW = Math.max(440, Math.min(1100, Math.round(H * (_cRect.width / _cRect.height))));
+      if (Math.abs(gCanvas.width - targetW) > 2) gCanvas.width = targetW;
+      if (gCanvas.height !== H) gCanvas.height = H;
+    }
+    const W = gCanvas.width;
+    const groundY = Math.round(H * 0.90); // 10% above bottom (spec: 8~12%)
+    const _visW = W;
+    const _visLeft = 0;
+    const _visRight = W;
+    const activeHc = getBattleHeroClass();
+    const monKeyTop = b.isBoss ? b.st.boss : ((b.st.monPool && b.st.monPool.length) ? b.st.monPool[(b.wave - 1) % b.st.monPool.length] : b.st.mon);
+    const _dynMobSz = getMonsterDrawSize(monKeyTop, false, false, H);
+    const _dynDoubleSz = getMonsterDrawSize(monKeyTop, false, true, H);
+    const _dynBossSz = getMonsterDrawSize(monKeyTop, true, false, H);
+    // Hero X: 18~20% (19%) in Boss battle, 20~24% (22%) in Normal battle
+    b.baseHeroX = Math.round(W * (b.isBoss ? 0.19 : 0.22));
+    const _d1X = Math.round(W * 0.67);
+    const _d2X = Math.round(W * 0.82);
     b.doubleX1 = _d1X;
     b.doubleX2 = _d2X;
+    // Normal mob X: 74~78% (76%); Boss X: 82% allowing natural right-edge wing/tail bleed while keeping face & torso inside!
     b.targetEnemyX = b.isBoss
-      ? Math.round(Math.min(_visLeft + _visW * 0.82, _visLeft + _visW * 0.95 - _dynBossSz * 0.5, _visRight - _dynBossSz * 0.5 - 16))
+      ? Math.round(W * 0.82)
       : b.isDouble
         ? Math.round((_d1X + _d2X) / 2)
         : b.hasPotion
-          ? Math.round(Math.min(_visLeft + _visW * 0.71, _visRight - _dynMobSz * 0.5 - 58))
-          : Math.round(Math.min(_visLeft + _visW * 0.83, _visRight - _dynMobSz * 0.5 - 12));
+          ? Math.round(W * 0.74)
+          : Math.round(W * 0.76);
     if (b.phase !== 'approach') b.enemyX = b.targetEnemyX;
     // Per-hero sprite frame ticker (Knight 30fps / Archer 10fps / Mage 9fps)
-    const activeHc = getActiveHeroClass();
     const hMeta = HERO_META[activeHc];
     const maxF = (hMeta.frames && hMeta.frames[b.heroAnim]) || 4;
     const animFps = getHeroAnimFps(hMeta, b.heroAnim);
@@ -2545,22 +2692,26 @@ function gameLoop(ts) {
     gCtx.fillStyle = '#0f172a';
     gCtx.fillRect(0, 0, W, H);
     const bg = ensureBgLoaded(b.st.bg);
-    if (bg && bg.complete && bg.naturalWidth) {
-      const tileW = Math.round(W * 1.26);
+    if (bg && bg.complete && bg.naturalWidth && bg.naturalHeight) {
+      // True cover + bottom-center alignment: NEVER squish scaleY; only upper sky/foliage crops cleanly!
+      const bgScale = Math.max((W * 1.12) / bg.naturalWidth, H / bg.naturalHeight);
+      const tileW = Math.max(W, Math.round(bg.naturalWidth * bgScale));
+      const tileH = Math.max(H, Math.round(bg.naturalHeight * bgScale));
+      const bgY = H - tileH; // Anchor bottom of background image to bottom of battle canvas
       const period = tileW * 2;
       const rawScroll = Number.isFinite(b.scrollX) ? b.scrollX : 0;
-      const shift = (((rawScroll * 0.55) + 120) % period + period) % period;
+      const shift = (((rawScroll * 0.55) + Math.round((tileW - W) * 0.5)) % period + period) % period;
       for (let k = 0; ; k++) {
         const tx = -shift + k * tileW;
         if (tx >= W) break;
         if (tx + tileW <= 0) continue;
         if (k % 2 === 0) {
-          gCtx.drawImage(bg, tx, 0, tileW, H);
+          gCtx.drawImage(bg, tx, bgY, tileW, tileH);
         } else {
           gCtx.save();
-          gCtx.translate(tx + tileW, 0);
+          gCtx.translate(tx + tileW, bgY);
           gCtx.scale(-1, 1);
-          gCtx.drawImage(bg, 0, 0, tileW, H);
+          gCtx.drawImage(bg, 0, 0, tileW, tileH);
           gCtx.restore();
         }
       }
@@ -2664,10 +2815,7 @@ function gameLoop(ts) {
     const drawEnemy = (ex, sz, isBossUnit = false, yOffset = 0) => {
       const shouldFlip = FLIP_MONSTERS.has(monKey);
       let curEx = ex + enemyAttackOffsetX;
-      // Guarantee boss never clips past right edge on narrow mobile viewports
-      if (isBossUnit && b.phase !== 'approach') {
-        curEx = Math.min(curEx, _visRight - sz * 0.5 - 16);
-      }
+      // Bosses allow natural right-edge bleed (wings/tail) while face & torso remain inside viewport
       const curBob = mBob + enemyAttackLiftY + yOffset;
       const idleBreath = b.enemyDeath || b.enemyAttack ? 0 : Math.sin(ts * 0.0055) * 0.025;
       const sx = (enemyAttackScaleX + idleBreath) * (shouldFlip ? -1 : 1);
@@ -2743,11 +2891,15 @@ function gameLoop(ts) {
       } else if (mImg && mImg.complete && mImg.naturalWidth) {
         if (b.enemyShake > 0.08) void 0;
         else if (enemyAttackGlow > 0.4) void 0;
-        // Pivot at monster's feet for natural lean/lunge/squash-stretch & facing-left flip!
-        gCtx.translate(curEx + mShake, groundY + 13 + curBob);
+        // Pivot at monster's feet for natural lean/lunge/squash-stretch & preserve native aspect ratio!
+        const _mAspect = (mImg.naturalWidth && mImg.naturalHeight) ? (mImg.naturalWidth / mImg.naturalHeight) : 1;
+        const _mDrawH = sz;
+        const _mDrawW = Math.round(sz * _mAspect);
+        const _mFootPad = Math.round(_mDrawH * (MON_BOTTOM_PAD[monKey] != null ? MON_BOTTOM_PAD[monKey] : 0.04));
+        gCtx.translate(curEx + mShake, groundY + _mFootPad + curBob);
         gCtx.rotate(enemyAttackRot);
         gCtx.scale(sx, sy);
-        gCtx.drawImage(mImg, -sz / 2, -sz, sz, sz);
+        gCtx.drawImage(mImg, -_mDrawW / 2, -_mDrawH, _mDrawW, _mDrawH);
         void 0;
       }
       gCtx.restore();
@@ -2793,26 +2945,37 @@ function gameLoop(ts) {
 
     if (b.isBoss) {
       drawEnemy(b.enemyX, _dynBossSz, true);
-      if (!b.enemyDeath && b.enemies && b.enemies[0]) {
-        drawUnitHpBar((_visLeft + _visRight) / 2, 46, Math.min(220, Math.round(_visW * 0.56)), 14, b.enemies[0], false, b.st.bossName || 'BOSS');
+      // Boss floating HP bar disabled! Smoothly drain whiteHp and sync to dedicated top-fixed #bossTopHpBar
+      if (b.enemies && b.enemies[0]) {
+        const u = b.enemies[0];
+        if (u.whiteHp > u.currentHp) {
+          u.whiteHp = Math.max(u.currentHp, u.whiteHp - Math.max(u.maxHp * 0.9 * dt, 1));
+        } else {
+          u.whiteHp = u.currentHp;
+        }
       }
+      updateBossTopHpBar(b);
     } else if (b.isDouble) {
+      updateBossTopHpBar(null);
       const _offD = b.enemyX - b.targetEnemyX;
       const _ex1 = b.doubleX1 + _offD;
       const _ex2 = b.doubleX2 + _offD;
-      // Draw back monster (Y - 14px) first, then front monster (Y = baseline) for crisp RPG depth!
       drawEnemy(_ex2, Math.round(_dynDoubleSz * 0.94), false, -14);
       drawEnemy(_ex1, _dynDoubleSz, false, 0);
       if (!b.enemyDeath && b.enemies) {
-        const _hp1Y = groundY - _dynDoubleSz - 10;
-        const _hp2Y = groundY - _dynDoubleSz - 32;
+        const _visD = Math.round(_dynDoubleSz * (MON_VIS_RATIO[monKey] || 0.88));
+        const _hp1Y = Math.max(54, groundY - _visD - 14);
+        const _hp2Y = Math.max(36, _hp1Y - 22);
         if (b.enemies[0]) drawUnitHpBar(_ex1, _hp1Y, 64, 7, b.enemies[0], false);
         if (b.enemies[1]) drawUnitHpBar(_ex2, _hp2Y, 64, 7, b.enemies[1], false);
       }
     } else {
+      updateBossTopHpBar(null);
       drawEnemy(b.enemyX, _dynMobSz, false);
       if (!b.enemyDeath && b.enemies && b.enemies[0]) {
-        drawUnitHpBar(b.enemyX, groundY - _dynMobSz - 12, 80, 8, b.enemies[0], !!b.hasPotion);
+        const _visM = Math.round(_dynMobSz * (MON_VIS_RATIO[monKey] || 0.88));
+        const _mobHpY = Math.max(46, groundY - _visM - 16); // Clamp strictly below top timer badge!
+        drawUnitHpBar(b.enemyX, _mobHpY, 84, 8, b.enemies[0], !!b.hasPotion);
       }
     }
 
@@ -2877,12 +3040,12 @@ function gameLoop(ts) {
     const heroStrips = ensureHeroLoaded(activeHc);
     const strip = heroStrips[b.heroAnim] || heroStrips.idle;
     if (strip && strip.complete && strip.naturalWidth) {
-      const ds = 196;
+      const ds = getHeroDrawSize(activeHc, H);
       gCtx.save();
       gCtx.imageSmoothingEnabled = true;
       gCtx.imageSmoothingQuality = 'high';
       let drawX = heroX;
-      let drawY = groundY - ds + 15;
+      let drawY = groundY - ds + Math.round(ds * 0.055);
       if (b.heroHurtRecoil > 0) {
         b.heroHurtRecoil = Math.max(0, b.heroHurtRecoil - dt * 2.8);
         drawX -= b.heroHurtRecoil * 20;
@@ -2946,12 +3109,13 @@ function gameLoop(ts) {
           const isFlying = (flyFrames > 0 && vfIdx < flyFrames);
           const vsz = isUltVfx ? (isFlying ? 175 : 255) : 165;
           // RC9b: Strict horizontal straight flight (0deg, zero tilt/rotation) using original VFX sprite animation!
-          const heroDs = 196;
-          const heroDrawY = groundY - heroDs + 15;
-          const startX = heroX + (activeHc === 'mage' ? Math.round(heroDs * 0.37) : Math.round(heroDs * 0.34));
-          const startY = heroDrawY + (activeHc === 'mage' ? Math.round(heroDs * 0.45) : Math.round(heroDs * 0.48));
-          const targetX = b.enemyX - (b.isBoss ? 36 : 16);
-          const targetY = startY; // Strictly horizontal straight line (dy = 0, angle = 0)
+          const heroDs = getHeroDrawSize(activeHc, H);
+          const heroDrawY = groundY - heroDs + Math.round(heroDs * 0.055);
+          // Exact weapon tip anchors: Mage staff crystal tip (0.35, 0.44), Archer bow center (0.33, 0.49)
+          const startX = heroX + (activeHc === 'mage' ? Math.round(heroDs * 0.35) : Math.round(heroDs * 0.33));
+          const startY = heroDrawY + (activeHc === 'mage' ? Math.round(heroDs * 0.44) : Math.round(heroDs * 0.49));
+          const targetX = getTargetHitX(b, W, H);
+          const targetY = startY; // Strictly horizontal straight line (dy = 0, angle = 0, zero arc)
           const dxLine = targetX - startX;
 
           let vx, vy;
@@ -3374,6 +3538,7 @@ if (_inlineTtsBtn) {
 document.getElementById('exitBattleBtn').addEventListener('click', () => {
   stopStageBGM();
   battle = null;
+  updateBossTopHpBar(null);
   showView('map');
   renderStageMap();
 });
@@ -3381,6 +3546,7 @@ document.getElementById('exitBattleBtn').addEventListener('click', () => {
 document.getElementById('openStageMapBtn').addEventListener('click', () => {
   stopStageBGM();
   battle = null;
+  updateBossTopHpBar(null);
   showView('map');
   renderStageMap();
 });
@@ -3414,12 +3580,14 @@ document.getElementById('fullSelectTabs').addEventListener('click', (e) => {
   }
 });
 
-    document.getElementById('confirmHeroSelectBtn').addEventListener('click', () => {
+document.getElementById('confirmHeroSelectBtn').addEventListener('click', () => {
   if (!currentUser) return;
   const chosen = HERO_ORDER[selectHeroIdx];
   currentUser.hero_class = chosen;
   currentUser.needs_hero_select = false;
+  if (typeof lockLocalHeroClass === 'function') lockLocalHeroClass(chosen);
   getClassEquipped(chosen);
+  ensureHeroLoaded(chosen);
   saveCurrentUser('hero_selected:' + chosen);
   updateHUD();
   renderStageMap();
@@ -3832,8 +4000,10 @@ function startIdiomDungeon(tierId) {
   }
   const pool = shuffle((IDIOMS && IDIOMS[st.id]) || []);
   if (!pool.length) return;
+  const _lockedHc = getActiveHeroClass();
   battle = {
     mode: 'idiom',
+    heroClass: _lockedHc,
     st,
     pool,
     wordIdx: 0,
@@ -3897,8 +4067,10 @@ function startRevengeBossBattle() {
   const combinedPool = revPool;
   const bossHp = Math.max(120, Math.min(4, wrongs.length) * Math.max(40, getCurrentHeroStats(lv).totalAtk));
   const revSt = { ...baseSt, name: '오답 복수전 · 망각의 제단', bossName: '망각의 복수 보스', bossHp, bossDef: Math.round((baseSt.bossDef || 15) * 0.5), bossTime: 50, reward: 200 };
+  const _lockedHc = getActiveHeroClass();
   battle = {
     mode: 'revenge',
+    heroClass: _lockedHc,
     st: revSt,
     pool: combinedPool,
     wordIdx: 0,
