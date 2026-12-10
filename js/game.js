@@ -875,7 +875,7 @@ function renderStageMap() {
           </div>
         </div>
         <button data-startlv="${st.lv}" ${unlocked ? '' : 'disabled'} class="start-lv-btn mt-3.5 mb-1.5 w-full py-2.5 rounded-xl text-xs font-black transition ${unlocked ? 'fantasy-btn-gold shadow-lg' : 'bg-stone-300 border-2 border-stone-400 text-stone-700 cursor-not-allowed'}">
-          ${unlocked ? '출전' : '잠김'}
+          ${unlocked ? '출전' : `🔒 ${getShortGradeLabel(st.lv - 1)} 클리어 시 해금`}
         </button>
       </div>
     `;
@@ -2058,8 +2058,8 @@ function updateBattleHUD() {
   const skImg = document.getElementById('ultSkillIcon');
   if (cBtn) {
     const hc = getActiveHeroClass();
-    const skSrc = window.UI_PACK[`ult_skill_${hc}.png`];
-    if (skImg && !skImg.src.includes(`ult_skill_${hc}.png`)) skImg.src = skSrc;
+    const skSrc = (window.UI_PACK && window.UI_PACK[`ult_skill_${hc}.png`]) || `./assets/ui/ult_skill_${hc}.png?v=rc10`;
+    if (skImg && skImg.dataset.hero !== hc) { skImg.src = skSrc; skImg.dataset.hero = hc; }
 
     const ch = Math.max(0, Math.min(2, b.ult || 0));
     const pct = Math.round((ch / 2) * 100);
@@ -2417,7 +2417,9 @@ function gameLoop(ts) {
       ? Math.round(Math.min(_visLeft + _visW * 0.82, _visLeft + _visW * 0.95 - _dynBossSz * 0.5, _visRight - _dynBossSz * 0.5 - 16))
       : b.isDouble
         ? Math.round((_d1X + _d2X) / 2)
-        : Math.round(Math.min(_visLeft + _visW * 0.83, _visRight - _dynMobSz * 0.5 - 12));
+        : b.hasPotion
+          ? Math.round(Math.min(_visLeft + _visW * 0.71, _visRight - _dynMobSz * 0.5 - 58))
+          : Math.round(Math.min(_visLeft + _visW * 0.83, _visRight - _dynMobSz * 0.5 - 12));
     if (b.phase !== 'approach') b.enemyX = b.targetEnemyX;
     // Per-hero sprite frame ticker (Knight 30fps / Archer 10fps / Mage 9fps)
     const activeHc = getActiveHeroClass();
@@ -2979,7 +2981,14 @@ function gameLoop(ts) {
       gCtx.drawImage(IMGS.mon.potion, px - psz / 2, py - psz / 2, psz, psz);
       gCtx.restore();
     } else if (b.hasPotion && IMGS.mon.potion && IMGS.mon.potion.complete) {
-      gCtx.drawImage(IMGS.mon.potion, b.enemyX + 75, groundY - 95 + Math.sin(ts * 0.006) * 8, 52, 52);
+      const _pMobSz = Math.round(Math.min(182, Math.max(122, _visW * 0.29)));
+      const _potX = Math.round(Math.min(b.enemyX + _pMobSz * 0.42, _visRight - 58));
+      const _potY = groundY - 92 + Math.sin(ts * 0.006) * 7;
+      gCtx.save();
+      gCtx.shadowColor = '#fb7185';
+      gCtx.shadowBlur = 14;
+      gCtx.drawImage(IMGS.mon.potion, _potX, _potY, 52, 52);
+      gCtx.restore();
     }
   }
   // Render Floating Texts (CRITICAL!, +1 HP HEAL!, -1 HP) with thick stroke & auto GC
@@ -3349,16 +3358,26 @@ document.getElementById('openHeroSelectBtn').addEventListener('click', () => {
   if (!currentUser) return;
   openFullHeroSelect(currentUser.hero_class);
 });
-document.getElementById('heroPrevBtn').addEventListener('click', () => {
-  selectHeroIdx = (selectHeroIdx - 1 + HERO_ORDER.length) % HERO_ORDER.length;
+function applyImmediateHeroSwitch(idx) {
+  selectHeroIdx = idx;
   previewFrame = 0; previewAccum = 0;
+  if (currentUser) {
+    const chosen = HERO_ORDER[selectHeroIdx];
+    currentUser.hero_class = chosen;
+    currentUser.needs_hero_select = false;
+    getClassEquipped(chosen);
+    saveCurrentUser('hero_switched:' + chosen);
+    updateHUD();
+    renderStageMap();
+  }
   renderFullHeroSelect();
+}
+document.getElementById('heroPrevBtn').addEventListener('click', () => {
+  applyImmediateHeroSwitch((selectHeroIdx - 1 + HERO_ORDER.length) % HERO_ORDER.length);
   playTone(520, 0.06, 'sine');
 });
 document.getElementById('heroNextBtn').addEventListener('click', () => {
-  selectHeroIdx = (selectHeroIdx + 1) % HERO_ORDER.length;
-  previewFrame = 0; previewAccum = 0;
-  renderFullHeroSelect();
+  applyImmediateHeroSwitch((selectHeroIdx + 1) % HERO_ORDER.length);
   playTone(580, 0.06, 'sine');
 });
 document.getElementById('fullSelectTabs').addEventListener('click', (e) => {
@@ -3366,9 +3385,7 @@ document.getElementById('fullSelectTabs').addEventListener('click', (e) => {
   if (!b) return;
   const idx = HERO_ORDER.indexOf(b.dataset.pick);
   if (idx >= 0) {
-    selectHeroIdx = idx;
-    previewFrame = 0; previewAccum = 0;
-    renderFullHeroSelect();
+    applyImmediateHeroSwitch(idx);
     playTone(560, 0.06, 'sine');
   }
 });

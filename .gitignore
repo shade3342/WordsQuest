@@ -4,3 +4,6 @@
 .idea/
 .DS_Store
 Thumbs.db
+
+# 받은 소스 압축본(풀어서 쓰므로 저장소에 올리지 않음)
+*.zip

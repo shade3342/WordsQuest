@@ -5,15 +5,24 @@ const IDIOMS = {"ID4":[["wake up","잠에서 깨다"],["sit down","자리에 앉
 
 // 배경·몬스터·영웅·VFX·오디오·장비 에셋 경로 매니페스트
 const BGS_SRC = {
-  "meadow": "./assets/bg/meadow.webp?v=rc9",
-  "desert": "./assets/bg/desert.webp?v=rc9",
-  "tundra": "./assets/bg/tundra.webp?v=rc9",
-  "castle": "./assets/bg/castle.webp?v=rc9",
-  "forest": "./assets/bg/forest.webp?v=rc9",
-  "field": "./assets/bg/field.webp?v=rc9",
-  "sun_temple": "./assets/bg/sun_temple.webp?v=rc9",
-  "ice_fortress": "./assets/bg/ice_fortress.webp?v=rc9",
-  "dragon_castle": "./assets/bg/dragon_castle.webp?v=rc9"
+  "meadow": "./assets/bg/meadow.webp?v=rc10",
+  "desert": "./assets/bg/desert.webp?v=rc10",
+  "tundra": "./assets/bg/tundra.webp?v=rc10",
+  "castle": "./assets/bg/castle.webp?v=rc10",
+  "forest": "./assets/bg/forest.webp?v=rc10",
+  "field": "./assets/bg/field.webp?v=rc10",
+  "sun_temple": "./assets/bg/sun_temple.webp?v=rc10",
+  "ice_fortress": "./assets/bg/ice_fortress.webp?v=rc10",
+  "dragon_castle": "./assets/bg/dragon_castle.webp?v=rc10",
+  "dungeon_e1": window.BG_PACK["dungeon_e1.webp"],
+  "dungeon_e2": window.BG_PACK["dungeon_e2.webp"],
+  "dungeon_e3": window.BG_PACK["dungeon_e3.webp"],
+  "dungeon_m1": window.BG_PACK["dungeon_m1.webp"],
+  "dungeon_m2": window.BG_PACK["dungeon_m2.webp"],
+  "dungeon_m3": window.BG_PACK["dungeon_m3.webp"],
+  "dungeon_h1": window.BG_PACK["dungeon_h1.webp"],
+  "dungeon_h2": window.BG_PACK["dungeon_h2.webp"],
+  "dungeon_h3": window.BG_PACK["dungeon_h3.webp"]
 };
 const HERO_AUDIO_SRC = { knight: {}, archer: {}, mage: {} };
 const MONS_SRC = {
@@ -37,7 +46,27 @@ const MONS_SRC = {
   "green_gargoyle": window.MONSTER_PACK["green_gargoyle.png"],
   "frost_orc": window.MONSTER_PACK["frost_orc.png"],
   "shadow_knight": window.MONSTER_PACK["shadow_knight.png"],
-  "forest_wolf": window.MONSTER_PACK["forest_wolf.png"]
+  "forest_wolf": window.MONSTER_PACK["forest_wolf.png"],
+  "mushroom_imp": window.MONSTER_PACK["mushroom_imp.webp"],
+  "hornet_wasp": window.MONSTER_PACK["hornet_wasp.webp"],
+  "boar_warrior": window.MONSTER_PACK["boar_warrior.webp"],
+  "treant_sapling": window.MONSTER_PACK["treant_sapling.webp"],
+  "sand_scorpion": window.MONSTER_PACK["sand_scorpion.webp"],
+  "mummy_guard": window.MONSTER_PACK["mummy_guard.webp"],
+  "scarab_beetle": window.MONSTER_PACK["scarab_beetle.webp"],
+  "fire_imp": window.MONSTER_PACK["fire_imp.webp"],
+  "lava_salamander": window.MONSTER_PACK["lava_salamander.webp"],
+  "ice_yeti": window.MONSTER_PACK["ice_yeti.webp"],
+  "snow_wraith": window.MONSTER_PACK["snow_wraith.webp"],
+  "crystal_bat": window.MONSTER_PACK["crystal_bat.webp"],
+  "bone_archer": window.MONSTER_PACK["bone_archer.webp"],
+  "dark_mage": window.MONSTER_PACK["dark_mage.webp"],
+  "iron_knight": window.MONSTER_PACK["iron_knight.webp"],
+  "stone_mimic": window.MONSTER_PACK["stone_mimic.webp"],
+  "wyvern_drake": window.MONSTER_PACK["wyvern_drake.webp"],
+  "abyss_eye": window.MONSTER_PACK["abyss_eye.webp"],
+  "void_stalker": window.MONSTER_PACK["void_stalker.webp"],
+  "chrono_golem": window.MONSTER_PACK["chrono_golem.webp"]
 };
 const MONS_DEATH_SRC = {
   "slime": window.MONSTER_PACK["death_slime.webp"],
@@ -59,7 +88,27 @@ const MONS_DEATH_SRC = {
   "green_gargoyle": window.MONSTER_PACK["death_green_gargoyle.webp"],
   "frost_orc": window.MONSTER_PACK["death_frost_orc.webp"],
   "shadow_knight": window.MONSTER_PACK["death_shadow_knight.webp"],
-  "forest_wolf": window.MONSTER_PACK["death_forest_wolf.webp"]
+  "forest_wolf": window.MONSTER_PACK["death_forest_wolf.webp"],
+  "mushroom_imp": window.MONSTER_PACK["mushroom_imp_death.webp"],
+  "hornet_wasp": window.MONSTER_PACK["hornet_wasp_death.webp"],
+  "boar_warrior": window.MONSTER_PACK["boar_warrior_death.webp"],
+  "treant_sapling": window.MONSTER_PACK["treant_sapling_death.webp"],
+  "sand_scorpion": window.MONSTER_PACK["sand_scorpion_death.webp"],
+  "mummy_guard": window.MONSTER_PACK["mummy_guard_death.webp"],
+  "scarab_beetle": window.MONSTER_PACK["scarab_beetle_death.webp"],
+  "fire_imp": window.MONSTER_PACK["fire_imp_death.webp"],
+  "lava_salamander": window.MONSTER_PACK["lava_salamander_death.webp"],
+  "ice_yeti": window.MONSTER_PACK["ice_yeti_death.webp"],
+  "snow_wraith": window.MONSTER_PACK["snow_wraith_death.webp"],
+  "crystal_bat": window.MONSTER_PACK["crystal_bat_death.webp"],
+  "bone_archer": window.MONSTER_PACK["bone_archer_death.webp"],
+  "dark_mage": window.MONSTER_PACK["dark_mage_death.webp"],
+  "iron_knight": window.MONSTER_PACK["iron_knight_death.webp"],
+  "stone_mimic": window.MONSTER_PACK["stone_mimic_death.webp"],
+  "wyvern_drake": window.MONSTER_PACK["wyvern_drake_death.webp"],
+  "abyss_eye": window.MONSTER_PACK["abyss_eye_death.webp"],
+  "void_stalker": window.MONSTER_PACK["void_stalker_death.webp"],
+  "chrono_golem": window.MONSTER_PACK["chrono_golem_death.webp"]
 };
 const MONS_ATTACK_SRC = {
   "slime": window.MONSTER_PACK["attack_slime.webp"],
@@ -81,58 +130,78 @@ const MONS_ATTACK_SRC = {
   "green_gargoyle": window.MONSTER_PACK["attack_green_gargoyle.webp"],
   "frost_orc": window.MONSTER_PACK["attack_frost_orc.webp"],
   "shadow_knight": window.MONSTER_PACK["attack_shadow_knight.webp"],
-  "forest_wolf": window.MONSTER_PACK["attack_forest_wolf.webp"]
+  "forest_wolf": window.MONSTER_PACK["attack_forest_wolf.webp"],
+  "mushroom_imp": window.MONSTER_PACK["mushroom_imp_attack.webp"],
+  "hornet_wasp": window.MONSTER_PACK["hornet_wasp_attack.webp"],
+  "boar_warrior": window.MONSTER_PACK["boar_warrior_attack.webp"],
+  "treant_sapling": window.MONSTER_PACK["treant_sapling_attack.webp"],
+  "sand_scorpion": window.MONSTER_PACK["sand_scorpion_attack.webp"],
+  "mummy_guard": window.MONSTER_PACK["mummy_guard_attack.webp"],
+  "scarab_beetle": window.MONSTER_PACK["scarab_beetle_attack.webp"],
+  "fire_imp": window.MONSTER_PACK["fire_imp_attack.webp"],
+  "lava_salamander": window.MONSTER_PACK["lava_salamander_attack.webp"],
+  "ice_yeti": window.MONSTER_PACK["ice_yeti_attack.webp"],
+  "snow_wraith": window.MONSTER_PACK["snow_wraith_attack.webp"],
+  "crystal_bat": window.MONSTER_PACK["crystal_bat_attack.webp"],
+  "bone_archer": window.MONSTER_PACK["bone_archer_attack.webp"],
+  "dark_mage": window.MONSTER_PACK["dark_mage_attack.webp"],
+  "iron_knight": window.MONSTER_PACK["iron_knight_attack.webp"],
+  "stone_mimic": window.MONSTER_PACK["stone_mimic_attack.webp"],
+  "wyvern_drake": window.MONSTER_PACK["wyvern_drake_attack.webp"],
+  "abyss_eye": window.MONSTER_PACK["abyss_eye_attack.webp"],
+  "void_stalker": window.MONSTER_PACK["void_stalker_attack.webp"],
+  "chrono_golem": window.MONSTER_PACK["chrono_golem_attack.webp"]
 };
 const HERO_STRIPS_SRC = {
   "knight": {
-    "idle": "./assets/heroes/knight/idle.webp?v=rc9",
-    "walk": "./assets/heroes/knight/walk.webp?v=rc9",
-    "run": "./assets/heroes/knight/run.webp?v=rc9",
-    "attack1": "./assets/heroes/knight/attack1.webp?v=rc9",
-    "ultimate": "./assets/heroes/knight/ultimate.webp?v=rc9",
-    "hurt": "./assets/heroes/knight/hurt.webp?v=rc9",
-    "death": "./assets/heroes/knight/death.webp?v=rc9",
-    "victory": "./assets/heroes/knight/victory.webp?v=rc9"
+    "idle": "./assets/heroes/knight/idle.webp?v=rc10",
+    "walk": "./assets/heroes/knight/walk.webp?v=rc10",
+    "run": "./assets/heroes/knight/run.webp?v=rc10",
+    "attack1": "./assets/heroes/knight/attack1.webp?v=rc10",
+    "ultimate": "./assets/heroes/knight/ultimate.webp?v=rc10",
+    "hurt": "./assets/heroes/knight/hurt.webp?v=rc10",
+    "death": "./assets/heroes/knight/death.webp?v=rc10",
+    "victory": "./assets/heroes/knight/victory.webp?v=rc10"
   },
   "archer": {
-    "idle": "./assets/heroes/archer/idle.webp?v=rc9",
-    "walk": "./assets/heroes/archer/walk.webp?v=rc9",
-    "run": "./assets/heroes/archer/run.webp?v=rc9",
-    "attack1": "./assets/heroes/archer/attack1.webp?v=rc9",
-    "ultimate": "./assets/heroes/archer/ultimate.webp?v=rc9",
-    "hurt": "./assets/heroes/archer/hurt.webp?v=rc9",
-    "death": "./assets/heroes/archer/death.webp?v=rc9",
-    "victory": "./assets/heroes/archer/victory.webp?v=rc9"
+    "idle": "./assets/heroes/archer/idle.webp?v=rc10",
+    "walk": "./assets/heroes/archer/walk.webp?v=rc10",
+    "run": "./assets/heroes/archer/run.webp?v=rc10",
+    "attack1": "./assets/heroes/archer/attack1.webp?v=rc10",
+    "ultimate": "./assets/heroes/archer/ultimate.webp?v=rc10",
+    "hurt": "./assets/heroes/archer/hurt.webp?v=rc10",
+    "death": "./assets/heroes/archer/death.webp?v=rc10",
+    "victory": "./assets/heroes/archer/victory.webp?v=rc10"
   },
   "mage": {
-    "idle": "./assets/heroes/mage/idle.webp?v=rc9",
-    "walk": "./assets/heroes/mage/walk.webp?v=rc9",
-    "run": "./assets/heroes/mage/run.webp?v=rc9",
-    "attack1": "./assets/heroes/mage/attack1.webp?v=rc9",
-    "ultimate": "./assets/heroes/mage/ultimate.webp?v=rc9",
-    "hurt": "./assets/heroes/mage/hurt.webp?v=rc9",
-    "death": "./assets/heroes/mage/death.webp?v=rc9",
-    "victory": "./assets/heroes/mage/victory.webp?v=rc9"
+    "idle": "./assets/heroes/mage/idle.webp?v=rc10",
+    "walk": "./assets/heroes/mage/walk.webp?v=rc10",
+    "run": "./assets/heroes/mage/run.webp?v=rc10",
+    "attack1": "./assets/heroes/mage/attack1.webp?v=rc10",
+    "ultimate": "./assets/heroes/mage/ultimate.webp?v=rc10",
+    "hurt": "./assets/heroes/mage/hurt.webp?v=rc10",
+    "death": "./assets/heroes/mage/death.webp?v=rc10",
+    "victory": "./assets/heroes/mage/victory.webp?v=rc10"
   }
 };
 const HERO_PORTRAITS_SRC = {
-  "knight": "./assets/heroes/knight/portrait.webp?v=rc9",
-  "archer": "./assets/heroes/archer/portrait.webp?v=rc9",
-  "mage": "./assets/heroes/mage/portrait.webp?v=rc9"
+  "knight": "./assets/heroes/knight/portrait.webp?v=rc10",
+  "archer": "./assets/heroes/archer/portrait.webp?v=rc10",
+  "mage": "./assets/heroes/mage/portrait.webp?v=rc10"
 };
 const HERO_FULL_SRC = {
-  "knight": "./assets/heroes/knight/full.webp?v=rc9",
-  "archer": "./assets/heroes/archer/full.webp?v=rc9",
-  "mage": "./assets/heroes/mage/full.webp?v=rc9"
+  "knight": "./assets/heroes/knight/full.webp?v=rc10",
+  "archer": "./assets/heroes/archer/full.webp?v=rc10",
+  "mage": "./assets/heroes/mage/full.webp?v=rc10"
 };
 const HERO_VFX_SRC = {
   "archer": {
-    "normal": "./assets/heroes/archer/vfx_normal.webp?v=rc9",
-    "ultimate": "./assets/heroes/archer/vfx_ultimate.webp?v=rc9"
+    "normal": "./assets/heroes/archer/vfx_normal.webp?v=rc10",
+    "ultimate": "./assets/heroes/archer/vfx_ultimate.webp?v=rc10"
   },
   "mage": {
-    "normal": "./assets/heroes/mage/vfx_normal.webp?v=rc9",
-    "ultimate": "./assets/heroes/mage/vfx_ultimate.webp?v=rc9"
+    "normal": "./assets/heroes/mage/vfx_normal.webp?v=rc10",
+    "ultimate": "./assets/heroes/mage/vfx_ultimate.webp?v=rc10"
   }
 };
 const HERO_META = {
@@ -266,30 +335,30 @@ const ITEM_IMGS = {};
 // Lv.1~Lv.9 스테이지 구성 데이터
 
 const IDIOM_STAGES = [
-  { id:'ID4',  lv:4,  shortLabel:'초4 숙어', name:'기초 생활 구동사 던전',   bossName:'그린 가고일',     bg:'desert',        mon:'forest_wolf',    boss:'green_gargoyle',    time:18, bossTime:45, bossHp:540,  bossDef:22,  mobDef:14, normalMobHp:105, mobRawAtk:680,    bossRawAtk:920,    reward:850,  recTotalAtk:75  },
-  { id:'ID5',  lv:5,  shortLabel:'초5 숙어', name:'초등 필수 표현 던전',     bossName:'프로스트 오크',   bg:'sun_temple',    mon:'goblin',         boss:'frost_orc',         time:18, bossTime:45, bossHp:680,  bossDef:30,  mobDef:18, normalMobHp:135, mobRawAtk:1450,   bossRawAtk:1950,   reward:1050, recTotalAtk:95  },
-  { id:'ID6',  lv:6,  shortLabel:'초6 숙어', name:'초등 심화 표현 던전',     bossName:'쉐도우 나이트',   bg:'tundra',        mon:'skeleton',       boss:'shadow_knight',     time:17, bossTime:45, bossHp:890,  bossDef:45,  mobDef:28, normalMobHp:180, mobRawAtk:3200,   bossRawAtk:4400,   reward:1250, recTotalAtk:120 },
-  { id:'ID7',  lv:7,  shortLabel:'중1 숙어', name:'중학 기초 구동사 던전',   bossName:'크림슨 리치',     bg:'ice_fortress',  mon:'frost_orc',      boss:'lich',              time:16, bossTime:45, bossHp:1180, bossDef:65,  mobDef:42, normalMobHp:240, mobRawAtk:6800,   bossRawAtk:9200,   reward:1500, recTotalAtk:155 },
-  { id:'ID8',  lv:8,  shortLabel:'중2 숙어', name:'중학 필수 숙어 던전',     bossName:'어비스 히드라',   bg:'castle',        mon:'shadow_knight',  boss:'hydra',             time:16, bossTime:45, bossHp:1340, bossDef:85,  mobDef:55, normalMobHp:295, mobRawAtk:12500,  bossRawAtk:16800,  reward:1750, recTotalAtk:190 },
-  { id:'ID9',  lv:9,  shortLabel:'중3 숙어', name:'중학 심화 숙어 던전',     bossName:'아케인 엠퍼러',   bg:'dragon_castle', mon:'demon_lord',     boss:'emperor',           time:15, bossTime:45, bossHp:1680, bossDef:120, mobDef:78, normalMobHp:365, mobRawAtk:24000,  bossRawAtk:32000,  reward:2000, recTotalAtk:235 },
-  { id:'ID10', lv:10, shortLabel:'고1 숙어', name:'고교 내신 필수 던전',     bossName:'세라핌 가디언',   bg:'sun_temple',    mon:'green_gargoyle', boss:'seraphim_guardian', time:15, bossTime:45, bossHp:2020, bossDef:175, mobDef:115,normalMobHp:440, mobRawAtk:48000,  bossRawAtk:64000,  reward:2300, recTotalAtk:285 },
-  { id:'ID11', lv:11, shortLabel:'고2 숙어', name:'고교 모의고사 숙어 던전', bossName:'보이드 아크로드', bg:'ice_fortress',  mon:'lich',           boss:'void_archlord',     time:14, bossTime:45, bossHp:2140, bossDef:230, mobDef:150,normalMobHp:505, mobRawAtk:82000,  bossRawAtk:110000, reward:2650, recTotalAtk:335 },
-  { id:'ID12', lv:12, shortLabel:'고3 숙어', name:'수능 최빈출 관용구 던전', bossName:'이터널 크로노스', bg:'dragon_castle', mon:'dragon',         boss:'eternal_chronos',   time:14, bossTime:42, bossHp:2480, bossDef:295, mobDef:195,normalMobHp:580, mobRawAtk:120000, bossRawAtk:165000, reward:3000, recTotalAtk:390 }
+  { id:'ID4',  lv:4,  shortLabel:'초4 숙어', name:'기초 생활 구동사 던전',   bossName:'그린 가고일',     bg:'dungeon_e1', mon:'mushroom_imp',  monPool:['mushroom_imp','hornet_wasp','treant_sapling','forest_wolf'], boss:'green_gargoyle',    time:18, bossTime:45, bossHp:540,  bossDef:22,  mobDef:14, normalMobHp:105, mobRawAtk:680,    bossRawAtk:920,    reward:850,  recTotalAtk:75  },
+  { id:'ID5',  lv:5,  shortLabel:'초5 숙어', name:'초등 필수 표현 던전',     bossName:'프로스트 오크',   bg:'dungeon_e2', mon:'crystal_bat',   monPool:['crystal_bat','boar_warrior','goblin','scarab_beetle'],        boss:'frost_orc',         time:18, bossTime:45, bossHp:680,  bossDef:30,  mobDef:18, normalMobHp:135, mobRawAtk:1450,   bossRawAtk:1950,   reward:1050, recTotalAtk:95  },
+  { id:'ID6',  lv:6,  shortLabel:'초6 숙어', name:'초등 심화 표현 던전',     bossName:'쉐도우 나이트',   bg:'dungeon_e3', mon:'stone_mimic',   monPool:['stone_mimic','mummy_guard','sand_scorpion','skeleton'],       boss:'shadow_knight',     time:17, bossTime:45, bossHp:890,  bossDef:45,  mobDef:28, normalMobHp:180, mobRawAtk:3200,   bossRawAtk:4400,   reward:1250, recTotalAtk:120 },
+  { id:'ID7',  lv:7,  shortLabel:'중1 숙어', name:'중학 기초 구동사 던전',   bossName:'크림슨 리치',     bg:'dungeon_m1', mon:'bone_archer',   monPool:['bone_archer','snow_wraith','skeleton','frost_orc'],           boss:'lich',              time:16, bossTime:45, bossHp:1180, bossDef:65,  mobDef:42, normalMobHp:240, mobRawAtk:6800,   bossRawAtk:9200,   reward:1500, recTotalAtk:155 },
+  { id:'ID8',  lv:8,  shortLabel:'중2 숙어', name:'중학 필수 숙어 던전',     bossName:'어비스 히드라',   bg:'dungeon_m2', mon:'fire_imp',      monPool:['fire_imp','lava_salamander','iron_knight','shadow_knight'],   boss:'hydra',             time:16, bossTime:45, bossHp:1340, bossDef:85,  mobDef:55, normalMobHp:295, mobRawAtk:12500,  bossRawAtk:16800,  reward:1750, recTotalAtk:190 },
+  { id:'ID9',  lv:9,  shortLabel:'중3 숙어', name:'중학 심화 숙어 던전',     bossName:'아케인 엠퍼러',   bg:'dungeon_m3', mon:'chrono_golem',  monPool:['chrono_golem','iron_knight','stone_mimic','dark_mage'],       boss:'emperor',           time:15, bossTime:45, bossHp:1680, bossDef:120, mobDef:78, normalMobHp:365, mobRawAtk:24000,  bossRawAtk:32000,  reward:2000, recTotalAtk:235 },
+  { id:'ID10', lv:10, shortLabel:'고1 숙어', name:'고교 내신 필수 던전',     bossName:'세라핌 가디언',   bg:'dungeon_h1', mon:'dark_mage',     monPool:['dark_mage','bone_archer','iron_knight','ice_yeti'],           boss:'seraphim_guardian', time:15, bossTime:45, bossHp:2020, bossDef:175, mobDef:115,normalMobHp:440, mobRawAtk:48000,  bossRawAtk:64000,  reward:2300, recTotalAtk:285 },
+  { id:'ID11', lv:11, shortLabel:'고2 숙어', name:'고교 모의고사 숙어 던전', bossName:'보이드 아크로드', bg:'dungeon_h2', mon:'abyss_eye',     monPool:['abyss_eye','void_stalker','chrono_golem','lich'],             boss:'void_archlord',     time:14, bossTime:45, bossHp:2140, bossDef:230, mobDef:150,normalMobHp:505, mobRawAtk:82000,  bossRawAtk:110000, reward:2650, recTotalAtk:335 },
+  { id:'ID12', lv:12, shortLabel:'고3 숙어', name:'수능 최빈출 관용구 던전', bossName:'이터널 크로노스', bg:'dungeon_h3', mon:'wyvern_drake',  monPool:['wyvern_drake','void_stalker','abyss_eye','lava_salamander'],  boss:'eternal_chronos',   time:14, bossTime:42, bossHp:2480, bossDef:295, mobDef:195,normalMobHp:580, mobRawAtk:120000, bossRawAtk:165000, reward:3000, recTotalAtk:390 }
 ];
 
 const STAGES = [
-  { lv:1,  tier:'elem', name:'초등 1학년 · 에메랄드 초원',   bossName:'킹 슬라임',       bg:'meadow',        mon:'slime',          monPool:['slime','forest_wolf'],                  boss:'king_slime',        time:20, doubleTime:25, bossTime:45, bossHp:220,  reward:250  },
-  { lv:2,  tier:'elem', name:'초등 2학년 · 신비의 숲',       bossName:'오크 워로드',     bg:'forest',        mon:'forest_wolf',    monPool:['forest_wolf','goblin'],                 boss:'orc',               time:20, doubleTime:25, bossTime:45, bossHp:285,  reward:450  },
-  { lv:3,  tier:'elem', name:'초등 3학년 · 황금 사막 유적',   bossName:'파라오 스핑크스', bg:'field',         mon:'green_gargoyle', monPool:['goblin','green_gargoyle','orc'],        boss:'sphinx',            time:20, doubleTime:25, bossTime:45, bossHp:445,  reward:650  },
-  { lv:4,  tier:'elem', name:'초등 4학년 · 태양의 신전',     bossName:'프로스트 타이탄', bg:'desert',        mon:'golem',          monPool:['orc','green_gargoyle','golem'],         boss:'frost_titan',       time:17, doubleTime:22, bossTime:45, bossHp:595,  reward:850  },
-  { lv:5,  tier:'elem', name:'초등 5학년 · 설원의 성채',     bossName:'인페르노 드래곤', bg:'sun_temple',    mon:'frost_orc',      monPool:['frost_orc','skeleton'],                 boss:'dragon',            time:17, doubleTime:22, bossTime:45, bossHp:715,  reward:1050 },
-  { lv:6,  tier:'elem', name:'초등 6학년 · 혹한의 빙성',     bossName:'암흑 마왕',       bg:'tundra',        mon:'frost_orc',      monPool:['frost_orc','skeleton','golem'],         boss:'demon_lord',        time:17, doubleTime:22, bossTime:45, bossHp:960,  reward:1250 },
-  { lv:7,  tier:'mid',  name:'중등 1학년 · 고대 왕성',       bossName:'크림슨 리치',     bg:'ice_fortress',  mon:'shadow_knight',  monPool:['skeleton','shadow_knight','golem'],     boss:'lich',              time:15, doubleTime:20, bossTime:45, bossHp:1255, reward:1500 },
-  { lv:8,  tier:'mid',  name:'중등 2학년 · 암흑 요새',       bossName:'어비스 히드라',   bg:'castle',        mon:'shadow_knight',  monPool:['shadow_knight','golem','dragon'],       boss:'hydra',             time:15, doubleTime:20, bossTime:45, bossHp:1390, reward:1750 },
-  { lv:9,  tier:'mid',  name:'중등 3학년 · 용의 성채',       bossName:'아케인 엠퍼러',   bg:'dragon_castle', mon:'demon_lord',     monPool:['shadow_knight','dragon','demon_lord'],  boss:'emperor',           time:15, doubleTime:20, bossTime:45, bossHp:1755, reward:2000 },
-  { lv:10, tier:'high', name:'고등 1학년 · 천공의 탑',       bossName:'세라핌 가디언',   bg:'sun_temple',    mon:'green_gargoyle', monPool:['green_gargoyle','golem','dragon'],      boss:'seraphim_guardian', time:14, doubleTime:19, bossTime:45, bossHp:2110, reward:2300 },
-  { lv:11, tier:'high', name:'고등 2학년 · 성운의 균열',     bossName:'보이드 아크로드', bg:'ice_fortress',  mon:'lich',           monPool:['shadow_knight','lich','hydra'],         boss:'void_archlord',     time:13, doubleTime:18, bossTime:45, bossHp:2170, reward:2650 },
-  { lv:12, tier:'high', name:'고등 3학년 · 영원의 왕좌',     bossName:'이터널 크로노스', bg:'dragon_castle', mon:'dragon',         monPool:['dragon','hydra','emperor'],             boss:'eternal_chronos',   time:12, doubleTime:17, bossTime:42, bossHp:2545, reward:3000 }
+  { lv:1,  tier:'elem', name:'초등 1학년 · 에메랄드 초원',   bossName:'킹 슬라임',       bg:'meadow',        mon:'slime',          monPool:['slime','mushroom_imp','hornet_wasp'],                             boss:'king_slime',        time:20, doubleTime:25, bossTime:45, bossHp:220,  reward:250  },
+  { lv:2,  tier:'elem', name:'초등 2학년 · 신비의 숲',       bossName:'오크 워로드',     bg:'forest',        mon:'forest_wolf',    monPool:['forest_wolf','goblin','boar_warrior','treant_sapling'],           boss:'orc',               time:20, doubleTime:25, bossTime:45, bossHp:285,  reward:450  },
+  { lv:3,  tier:'elem', name:'초등 3학년 · 황금 사막 유적',   bossName:'파라오 스핑크스', bg:'desert',        mon:'sand_scorpion',  monPool:['sand_scorpion','mummy_guard','scarab_beetle','goblin'],           boss:'sphinx',            time:20, doubleTime:25, bossTime:45, bossHp:445,  reward:650  },
+  { lv:4,  tier:'elem', name:'초등 4학년 · 태양의 신전',     bossName:'프로스트 타이탄', bg:'sun_temple',    mon:'mummy_guard',    monPool:['mummy_guard','scarab_beetle','fire_imp','lava_salamander','green_gargoyle'], boss:'frost_titan', time:17, doubleTime:22, bossTime:45, bossHp:595,  reward:850  },
+  { lv:5,  tier:'elem', name:'초등 5학년 · 설원의 성채',     bossName:'인페르노 드래곤', bg:'tundra',        mon:'ice_yeti',       monPool:['ice_yeti','snow_wraith','crystal_bat','frost_orc'],               boss:'dragon',            time:17, doubleTime:22, bossTime:45, bossHp:715,  reward:1050 },
+  { lv:6,  tier:'elem', name:'초등 6학년 · 혹한의 빙성',     bossName:'암흑 마왕',       bg:'ice_fortress',  mon:'snow_wraith',    monPool:['snow_wraith','ice_yeti','crystal_bat','frost_orc','skeleton'],    boss:'demon_lord',        time:17, doubleTime:22, bossTime:45, bossHp:960,  reward:1250 },
+  { lv:7,  tier:'mid',  name:'중등 1학년 · 고대 왕성',       bossName:'크림슨 리치',     bg:'castle',        mon:'bone_archer',    monPool:['bone_archer','iron_knight','stone_mimic','skeleton','shadow_knight'], boss:'lich',          time:15, doubleTime:20, bossTime:45, bossHp:1255, reward:1500 },
+  { lv:8,  tier:'mid',  name:'중등 2학년 · 암흑 요새',       bossName:'어비스 히드라',   bg:'dungeon_h1',    mon:'dark_mage',      monPool:['dark_mage','iron_knight','bone_archer','fire_imp','shadow_knight'], boss:'hydra',         time:15, doubleTime:20, bossTime:45, bossHp:1390, reward:1750 },
+  { lv:9,  tier:'mid',  name:'중등 3학년 · 용의 성채',       bossName:'아케인 엠퍼러',   bg:'dragon_castle', mon:'wyvern_drake',   monPool:['wyvern_drake','lava_salamander','iron_knight','dragon'],          boss:'emperor',           time:15, doubleTime:20, bossTime:45, bossHp:1755, reward:2000 },
+  { lv:10, tier:'high', name:'고등 1학년 · 천공의 탑',       bossName:'세라핌 가디언',   bg:'sun_temple',    mon:'chrono_golem',   monPool:['chrono_golem','stone_mimic','crystal_bat','green_gargoyle','golem'], boss:'seraphim_guardian', time:14, doubleTime:19, bossTime:45, bossHp:2110, reward:2300 },
+  { lv:11, tier:'high', name:'고등 2학년 · 성운의 균열',     bossName:'보이드 아크로드', bg:'dungeon_h2',    mon:'abyss_eye',      monPool:['abyss_eye','void_stalker','dark_mage','chrono_golem','lich'],     boss:'void_archlord',     time:13, doubleTime:18, bossTime:45, bossHp:2170, reward:2650 },
+  { lv:12, tier:'high', name:'고등 3학년 · 영원의 왕좌',     bossName:'이터널 크로노스', bg:'dungeon_h3',    mon:'void_stalker',   monPool:['void_stalker','wyvern_drake','abyss_eye','chrono_golem','dragon'], boss:'eternal_chronos',  time:12, doubleTime:17, bossTime:42, bossHp:2545, reward:3000 }
 ];
 
 // Preload images (all 3 playable heroes + VFX strips!)
