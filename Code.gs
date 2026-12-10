@@ -1,36 +1,41 @@
 /**
  * =========================================================================
- * 워드 크로니클 v23 — Google Sheets + Apps Script 통합 백엔드 (Code.gs v4.1)
+ * 워드 크로니클 (Word Chronicle) — 하이브리드 라이브옵스 백엔드 (Code.gs v5.1)
  * =========================================================================
- * [핵심 기능 및 보안]
- * 1. GET  : 초1~중3 9레벨 영단어 조회 (학년별 중복 허용) / ?action=ping 연결 확인
- * 2. POST :
- *    - ping            : 백엔드 상태 확인
- *    - register        : 신규 회원가입 (SHA-256 해시 + 멀티 기기 세션 토큰 발급)
- *    - login           : 일반(local) 계정 전용 로그인 (Google/이메일 계정 우회 차단)
- *    - google_login    : 이메일 간편 로그인 (구버전 마이그레이션 계정 자동 복구 + 비밀번호 계정 보호)
- *    - get_user        : 세션 토큰 엄격 검증(빈 토큰 우회 차단) + 레거시 행 토큰 자동 발급
- *    - save_user_state : 멀티 기기 세션 토큰(최대 3대) 검증 + updated_at 낙관적 잠금
- * 3. onEdit(e) 단순 트리거 :
- *    - 관리자가 구글 시트 users 탭(6~14열: 영웅·골드·레벨·인벤토리 등)을 직접 수정하면
- *      16열(updated_at)을 자동으로 현재 시각으로 갱신해 학생 기기가 관리자 수정을 덮어쓰지 못하게 보호!
+ * [아키텍처 역할 분담]
+ * - 영단어 2,550개 + 숙어 450개 (총 3,000개 교육과정 데이터): 프론트엔드(data-world.js) 내장 (0ms 로딩, 오프라인 지원)
+ * - Google Sheets + Apps Script 백엔드:
+ *   1. GET  :
+ *      - ?action=ping        : 백엔드 상태 확인
+ *      - ?action=get_balance : 전투 공식/무기/방어구/스테이지 라이브 밸런스 조회 (CacheService 10분 캐싱)
+ *      - ?action=clear_cache : 밸런스 캐시 즉시 초기화 (?nocache=1 로도 우회 가능)
+ *   2. POST :
+ *      - ping            : 백엔드 상태 확인
+ *      - register        : 신규 회원가입 (SHA-256 해시 + 멀티 기기 세션 토큰 발급)
+ *      - login           : 일반(local) 계정 전용 로그인 (Google/이메일 계정 우회 차단)
+ *      - google_login    : 이메일 간편 로그인 (구버전 마이그레이션 계정 자동 복구 + 비밀번호 계정 보호)
+ *      - get_user        : 세션 토큰 엄격 검증 + 레거시 행 토큰 자동 발급
+ *      - save_user_state : 멀티 기기 세션 토큰(최대 10대) 검증 + updated_at 낙관적 잠금 + play_logs 기록
+ *   3. onEdit(e) 단순 트리거 :
+ *      - 관리자가 구글 시트 users 탭(6~14열)을 직접 수정하면 16열(updated_at)을 자동 갱신해 충돌 방지
  *
  * [배포 방법]
- * 1. '초등 영단어 횡스크롤 게임 DB' -> [확장 프로그램] -> [Apps Script]
+ * 1. Google Sheets -> [확장 프로그램] -> [Apps Script]
  * 2. 기존 코드를 모두 지우고 이 코드 전체 붙여넣기 -> 저장(Ctrl+S)
  * 3. [배포] -> [배포 관리] -> 연필 아이콘 -> 버전: [새 버전] -> [배포]
  *    (실행 주체: 나 / 액세스 권한: 모든 사용자)
  * =========================================================================
  */
 
-const GRADE_SHEETS = ['grade_1', 'grade_2', 'grade_3', 'grade_4', 'grade_5', 'grade_6', 'grade_7', 'grade_8', 'grade_9', 'grade_10', 'grade_11', 'grade_12'];
+const BACKEND_VERSION = 'Code.gs v5.1 (Word Chronicle Hybrid Live-Ops)';
 const SHEET_USERS = 'users';
 const SHEET_LOGS = 'play_logs';
 const DEFAULT_HERO = 'knight';
 const MAX_ACTIVE_TOKENS = 10;
 const BALANCE_SPREADSHEET_ID = '1WGxEvonbhDbZBqbd8Bm3MCinilq2QtcNIvmHJnmuzB0';
+const BALANCE_CACHE_KEY = 'wc_balance_v51';
+const BALANCE_CACHE_TTL_SEC = 600; // 10분 스크립트 캐시
 
-const WORD_HEADERS = ['id', 'grade', 'word', 'meaning', 'category'];
 const USER_HEADERS = [
   'user_id', 'auth_provider', 'display_name', 'password_hash', 'email',
   'hero_class', 'needs_hero_select', 'gold', 'unlocked_level',
@@ -117,35 +122,6 @@ function appendLog_(ss, uid, displayName, eventName, heroClass, unlockedLv, clea
     JSON.stringify(Array.isArray(clearedArr) ? clearedArr : []),
     Number(gold || 0)
   ]);
-}
-
-function readGradeWords_(ss) {
-  const allWords = [];
-  const seenPerGrade = {};
-  GRADE_SHEETS.forEach((sheetName, idx) => {
-    const gradeNum = idx + 1;
-    const sheet = ss.getSheetByName(sheetName);
-    if (!sheet) return;
-    const lastRow = sheet.getLastRow();
-    if (lastRow < 2) return;
-    const values = sheet.getRange(2, 1, lastRow - 1, WORD_HEADERS.length).getValues();
-    values.forEach((row, rIdx) => {
-      const word = String(row[2] || '').trim();
-      const meaning = String(row[3] || '').trim();
-      if (!word || !meaning) return;
-      const key = gradeNum + ':' + word.toLowerCase();
-      if (seenPerGrade[key]) return;
-      seenPerGrade[key] = true;
-      allWords.push({
-        id: String(row[0] || ('g' + gradeNum + '_' + (rIdx + 1))),
-        grade: Number(row[1]) || gradeNum,
-        word: word,
-        meaning: meaning,
-        category: String(row[4] || '')
-      });
-    });
-  });
-  return allWords;
 }
 
 function safeParse_(str, fallback) {
@@ -530,27 +506,70 @@ function readBalanceConfig_() {
   }
 }
 
+function getCachedBalance_(forceRefresh) {
+  const cache = CacheService.getScriptCache();
+  if (!forceRefresh) {
+    try {
+      const hit = cache.get(BALANCE_CACHE_KEY);
+      if (hit) {
+        return { balance: JSON.parse(hit), cacheHit: true };
+      }
+    } catch (e) {}
+  }
+  const bal = readBalanceConfig_();
+  if (bal) {
+    try {
+      const raw = JSON.stringify(bal);
+      if (raw.length < 95000) {
+        cache.put(BALANCE_CACHE_KEY, raw, BALANCE_CACHE_TTL_SEC);
+      }
+    } catch (e) {}
+  }
+  return { balance: bal, cacheHit: false };
+}
+
+function clearBalanceCache_() {
+  try {
+    CacheService.getScriptCache().remove(BALANCE_CACHE_KEY);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 function doGet(e) {
   try {
-    const act = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : '';
+    const params = (e && e.parameter) ? e.parameter : {};
+    const act = params.action ? String(params.action) : '';
+    const forceRefresh = String(params.nocache || '') === '1';
+
     if (act === 'ping') {
-      return jsonResponse_({ ok: true, version: 'Code.gs v5.0 (Word Chronicle RPG Balance Live-Ops)', time: new Date().toISOString() });
-    }
-    if (act === 'get_balance') {
-      const bal = readBalanceConfig_();
       return jsonResponse_({
-        ok: !!bal,
-        balance: bal,
-        updatedAt: new Date().toISOString()
+        ok: true,
+        version: BACKEND_VERSION,
+        contentMode: 'frontend_bundled',
+        time: new Date().toISOString()
       });
     }
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (act === 'clear_cache') {
+      return jsonResponse_({
+        ok: clearBalanceCache_(),
+        version: BACKEND_VERSION,
+        cleared: true,
+        time: new Date().toISOString()
+      });
+    }
+
+    // Default & action=get_balance: return cached live-ops balance (no grade_1~12 sheet scan)
+    const res = getCachedBalance_(forceRefresh);
     return jsonResponse_({
-      ok: true,
-      version: 'Code.gs v5.0 (Word Chronicle RPG Balance Live-Ops)',
-      words: readGradeWords_(ss),
-      balance: readBalanceConfig_(),
-      syncedAt: new Date().toISOString()
+      ok: !!res.balance,
+      version: BACKEND_VERSION,
+      contentMode: 'frontend_bundled',
+      cacheHit: res.cacheHit,
+      balance: res.balance,
+      updatedAt: new Date().toISOString()
     });
   } catch (err) {
     return jsonResponse_({ ok: false, error: String(err) });
@@ -566,7 +585,20 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
     if (body.action === 'ping') {
-      return jsonResponse_({ ok: true, version: 'Code.gs v4.2 (Word Chronicle v24)', time: new Date().toISOString() });
+      return jsonResponse_({
+        ok: true,
+        version: BACKEND_VERSION,
+        contentMode: 'frontend_bundled',
+        time: new Date().toISOString()
+      });
+    }
+    if (body.action === 'clear_cache') {
+      return jsonResponse_({
+        ok: clearBalanceCache_(),
+        version: BACKEND_VERSION,
+        cleared: true,
+        time: new Date().toISOString()
+      });
     }
     if (['get_user', 'register', 'login', 'google_login', 'save_user_state'].indexOf(body.action) >= 0) {
       return jsonResponse_(handleUserAuthAndSync_(ss, body));
@@ -577,11 +609,4 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
-}
-
-// RC1: Idiom Dungeon sheet parser helper
-function getIdiomSheetRows(ss) {
-  const sh = ss.getSheetByName('idioms');
-  if (!sh) return [];
-  return sh.getDataRange().getValues().slice(1).filter(r => r[0] && r[1]);
 }
