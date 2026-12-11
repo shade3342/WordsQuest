@@ -9,13 +9,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="워드 크로니클" />
-  <link rel="manifest" href="./manifest.json?v=rc12" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=rc12" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=rc12" />
+  <link rel="manifest" href="./manifest.json?v=rc15" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=rc15" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=rc15" />
   <title>워드 크로니클 — 밝은 2D 판타지 리뉴얼 &amp; 신규 성기사 풀 모션</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./app.css?v=rc12" />
+  <link rel="stylesheet" href="./app.css?v=rc15c" />
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -206,9 +206,9 @@
           <button id="heroNextBtn" aria-label="다음 영웅" class="flex items-center justify-center"></button>
 
           <!-- Pre-mounted 3-Hero Full-Body Layers (0ms zero-flicker switch) -->
-          <img id="fullHeroImg_knight" data-hero="knight" src="./assets/heroes/knight/full.webp?v=rc12" alt="성기사" class="full-hero-layer select-none" />
-          <img id="fullHeroImg_archer" data-hero="archer" src="./assets/heroes/archer/full.webp?v=rc12" alt="레인저" class="full-hero-layer select-none" />
-          <img id="fullHeroImg_mage" data-hero="mage" src="./assets/heroes/mage/full.webp?v=rc12" alt="빛의 마법사" class="full-hero-layer select-none" />
+          <img id="fullHeroImg_knight" data-hero="knight" src="./assets/heroes/knight/full.webp?v=rc15" alt="성기사" class="full-hero-layer select-none" />
+          <img id="fullHeroImg_archer" data-hero="archer" src="./assets/heroes/archer/full.webp?v=rc15" alt="레인저" class="full-hero-layer select-none" />
+          <img id="fullHeroImg_mage" data-hero="mage" src="./assets/heroes/mage/full.webp?v=rc15" alt="빛의 마법사" class="full-hero-layer select-none" />
 
           <!-- Bottom Nameplate Overlay (Hero Name + Short Role) -->
           <div class="hero-stage-nameplate">
@@ -365,6 +365,10 @@
             </div>
           </div>
 
+                    <div id="invSetBonusBanner" class="w-full rounded-xl border border-amber-500/70 bg-amber-50/90 px-2.5 py-1.5 text-[10.5px] font-black text-amber-950 shadow-sm flex flex-wrap items-center justify-between gap-1">
+            <span>🛡️ 방어구 세트 효과: 미발동</span>
+            <span class="text-[10px] text-amber-800">2세트 공격력 · 4세트 클리어 골드</span>
+          </div>
           <div class="inv-showcase-stage">
             <div class="inv-showcase-hdr">
               <div id="diabloHeroName" class="px-2.5 py-0.5 f-badge-gold text-[10.5px] font-black whitespace-nowrap"></div>
@@ -374,21 +378,21 @@
               <div class="inv-slot-col">
                 <div class="inv-slot-unit">
                   <button data-eqslot="helm" class="eq-slot-btn flex items-center justify-center relative">
-                    <img id="eqImg_helm" class="hidden max-w-full max-h-full object-contain" alt="투구" />
+                    <img id="eqImg_helm" class="hidden w-full h-full p-1 object-contain" alt="투구" />
                     <span id="eqEmpty_helm" class="eq-empty-lbl hidden"></span>
                   </button>
                   <span class="inv-slot-chip">투구</span>
                 </div>
                 <div class="inv-slot-unit">
                   <button data-eqslot="weapon" class="eq-slot-btn flex items-center justify-center relative">
-                    <img id="eqImg_weapon" class="hidden max-w-full max-h-full object-contain" alt="무기" />
+                    <img id="eqImg_weapon" class="hidden w-full h-full p-1 object-contain" alt="무기" />
                     <span id="eqEmpty_weapon" class="eq-empty-lbl hidden"></span>
                   </button>
                   <span class="inv-slot-chip">무기</span>
                 </div>
                 <div class="inv-slot-unit">
                   <button data-eqslot="cape" class="eq-slot-btn flex items-center justify-center relative">
-                    <img id="eqImg_cape" class="hidden max-w-full max-h-full object-contain" alt="망토" />
+                    <img id="eqImg_cape" class="hidden w-full h-full p-1 object-contain" alt="망토" />
                     <span id="eqEmpty_cape" class="eq-empty-lbl hidden"></span>
                   </button>
                   <span class="inv-slot-chip">망토</span>
@@ -403,17 +407,17 @@
               <div class="inv-slot-col">
                 <div class="inv-slot-unit">
                   <button data-eqslot="armor" class="eq-slot-btn flex items-center justify-center relative">
-                    <img id="eqImg_armor" class="hidden max-w-full max-h-full object-contain" alt="갑옷" />
+                    <img id="eqImg_armor" class="hidden w-full h-full p-1 object-contain" alt="갑옷" />
                     <span id="eqEmpty_armor" class="eq-empty-lbl hidden"></span>
                   </button>
                   <span class="inv-slot-chip">갑옷</span>
                 </div>
                 <div class="inv-slot-unit">
-                  <button data-eqslot="pet" class="eq-slot-btn flex items-center justify-center relative">
-                    <img id="eqImg_pet" class="hidden max-w-full max-h-full object-contain" alt="펫" />
-                    <span id="eqEmpty_pet" class="eq-empty-lbl hidden"></span>
+                  <button data-eqslot="boots" class="eq-slot-btn flex items-center justify-center relative">
+                    <img id="eqImg_boots" class="hidden w-full h-full p-1 object-contain" alt="신발" />
+                    <span id="eqEmpty_boots" class="eq-empty-lbl hidden"></span>
                   </button>
-                  <span class="inv-slot-chip">펫</span>
+                  <span class="inv-slot-chip">신발</span>
                 </div>
               </div>
             </div>
@@ -431,7 +435,7 @@
             <button data-ifilter="armor" class="if-btn f-btn-wood py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">갑옷</button>
             <button data-ifilter="helm" class="if-btn f-btn-wood py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">투구</button>
             <button data-ifilter="cape" class="if-btn f-btn-wood py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">망토</button>
-            <button data-ifilter="pet" class="if-btn f-btn-wood py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">펫</button>
+            <button data-ifilter="boots" class="if-btn f-btn-wood py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">신발</button>
           </div>
           <div id="diabloGrid" class="bag-scroll grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
         </div>
@@ -451,13 +455,17 @@
         </div>
       </div>
 
+            <div id="shopSetBonusBanner" class="w-full rounded-xl border border-amber-500/70 bg-amber-50/90 px-3 py-1.5 text-[11px] font-black text-amber-950 shadow-sm flex flex-wrap items-center justify-between gap-1">
+        <span>🛡️ 방어구 세트 효과: 미발동</span>
+        <span class="text-[10px] text-amber-800">2세트 공격력 · 4세트 클리어 골드</span>
+      </div>
       <div id="shopSlotFilters" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
         <button data-sfilter="all" class="sf-btn f-btn-wood py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">전체</button>
         <button data-sfilter="weapon" class="sf-btn f-btn-wood py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">무기</button>
         <button data-sfilter="armor" class="sf-btn f-btn-wood py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">갑옷</button>
         <button data-sfilter="helm" class="sf-btn f-btn-wood py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">투구</button>
         <button data-sfilter="cape" class="sf-btn f-btn-wood py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">망토</button>
-        <button data-sfilter="pet" class="sf-btn f-btn-wood py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">펫</button>
+        <button data-sfilter="boots" class="sf-btn f-btn-wood py-1.5 px-1.5 text-[11px] font-black whitespace-nowrap">신발</button>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-100/70 border border-amber-400/70 rounded-xl px-2.5 py-1.5">
@@ -589,10 +597,18 @@
   </div>
 
     <!-- Data Modules -->
-  <script src="./js/pack-assets.js?v=rc12"></script>
-  <script src="./js/data-world.js?v=rc12"></script>
-  <script src="./js/pack-items.js?v=rc12"></script>
-  <script src="./js/pack-audio.js?v=rc12"></script>
-  <script src="./js/game.js?v=rc12"></script>
+  <script src="./js/data-world.js?v=rc15c"></script>
+  <script src="./js/pack-ui.js?v=rc15c"></script>
+  <script src="./js/pack-bg.js?v=rc15c"></script>
+  <script src="./js/pack-monsters-1.js?v=rc15c"></script>
+  <script src="./js/pack-monsters-2.js?v=rc15c"></script>
+  <script src="./js/pack-monsters-3.js?v=rc15c"></script>
+  <script src="./js/pack-equip-pal.js?v=rc15c"></script>
+  <script src="./js/pack-equip-arc.js?v=rc15c"></script>
+  <script src="./js/pack-equip-mag.js?v=rc15c"></script>
+  <script src="./js/pack-audio.js?v=rc15c"></script>
+  <script src="./js/data-items.js?v=rc15c"></script>
+  <script src="./js/game-core.js?v=rc15c"></script>
+  <script src="./js/game-battle.js?v=rc15c"></script>
 </body>
 </html>

@@ -1,18 +1,53 @@
-const CACHE_NAME = 'word-chronicle-rc12-v1';
-const ASSETS = [
-  './', './index.html', './app.css?v=rc12', './manifest.json?v=rc12',
-  './icon-192.png?v=rc12', './icon-512.png?v=rc12', './icon-maskable-512.png?v=rc12', './apple-touch-icon.png?v=rc12',
-  './js/pack-assets.js?v=rc12', './js/data-world.js?v=rc12', './js/pack-items.js?v=rc12', './js/pack-audio.js?v=rc12', './js/game.js?v=rc12',
-  './assets/ui/bg_hero.webp?v=rc12', './assets/ui/bg_inv.webp?v=rc12', './assets/ui/bg_login.webp?v=rc12',
-  './assets/ui/bg_map.webp?v=rc12', './assets/ui/shopkeeper_banner.webp?v=rc12'
+const CACHE_NAME = 'word-chronicle-rc15c-v1';
+const HERO_CACHE_NAME = 'word-chronicle-rc15c-heroes-v1';
+const PRECACHE_URLS = [
+  './',
+  './index.html',
+  './manifest.json?v=rc15',
+  './app.css?v=rc15c',
+  './js/data-world.js?v=rc15c',
+  './js/pack-ui.js?v=rc15c',
+  './js/pack-bg.js?v=rc15c',
+  './js/pack-monsters-1.js?v=rc15c',
+  './js/pack-monsters-2.js?v=rc15c',
+  './js/pack-monsters-3.js?v=rc15c',
+  './js/pack-equip-pal.js?v=rc15c',
+  './js/pack-equip-arc.js?v=rc15c',
+  './js/pack-equip-mag.js?v=rc15c',
+  './js/pack-audio.js?v=rc15c',
+  './js/data-items.js?v=rc15c',
+  './js/game-core.js?v=rc15c',
+  './js/game-battle.js?v=rc15c'
 ];
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS).catch(() => {})).then(() => self.skipWaiting()));
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS).catch(() => {})).then(() => self.skipWaiting())
+  );
 });
-self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(
+      keys.filter((k) => k !== CACHE_NAME && k !== HERO_CACHE_NAME).map((k) => caches.delete(k))
+    )).then(() => self.clients.claim())
+  );
 });
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+
+self.addEventListener('fetch', (event) => {
+  const url = event.request.url || '';
+  if (url.includes('/assets/heroes/')) {
+    event.respondWith(
+      caches.open(HERO_CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((hit) => hit || fetch(event.request).then((res) => {
+          if (res && res.ok) cache.put(event.request, res.clone());
+          return res;
+        }))
+      )
+    );
+    return;
+  }
+  event.respondWith(
+    caches.match(event.request).then((hit) => hit || fetch(event.request))
+  );
 });

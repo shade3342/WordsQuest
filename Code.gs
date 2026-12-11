@@ -27,7 +27,7 @@
  * =========================================================================
  */
 
-const BACKEND_VERSION = 'Code.gs v5.1 (Word Chronicle Hybrid Live-Ops)';
+const BACKEND_VERSION = 'Code.gs v5.2 (RC14 5-Slot BTS + StageClearCounts)';
 const SHEET_USERS = 'users';
 const SHEET_LOGS = 'play_logs';
 const DEFAULT_HERO = 'knight';
@@ -41,7 +41,7 @@ const USER_HEADERS = [
   'hero_class', 'needs_hero_select', 'gold', 'unlocked_level',
   'cleared_levels_json', 'owned_items_json', 'equipped_json',
   'equipped_by_class_json', 'wrong_words_json', 'created_at', 'updated_at',
-  'session_token'
+  'session_token', 'stage_clear_counts_json', 'cleared_idioms_json'
 ];
 const LOG_HEADERS = ['timestamp', 'user_id', 'display_name', 'event', 'hero_class', 'unlocked_level', 'cleared_levels', 'gold'];
 
@@ -155,9 +155,9 @@ function verifyGoogleIdToken_(idToken, expectedEmail) {
 function rowToUser_(r, issuedToken) {
   const hc = String(r[5] || DEFAULT_HERO);
   const defaultEqByClass = {
-    knight: { weapon: 'knight_weapon_01', armor: null, helm: null, cape: null, pet: null },
-    archer: { weapon: 'archer_weapon_01', armor: null, helm: null, cape: null, pet: null },
-    mage:   { weapon: 'mage_weapon_01',   armor: null, helm: null, cape: null, pet: null }
+    knight: { weapon: 'PAL_S01_WPN', armor: null, helm: null, cape: null, boots: null },
+    archer: { weapon: 'ARC_S01_WPN', armor: null, helm: null, cape: null, boots: null },
+    mage:   { weapon: 'MAG_S01_WPN', armor: null, helm: null, cape: null, boots: null }
   };
   const defEq = defaultEqByClass[hc] || defaultEqByClass[DEFAULT_HERO];
   const parsedEq = safeParse_(r[11], defEq);
@@ -171,12 +171,14 @@ function rowToUser_(r, issuedToken) {
     gold: sanitizeGold_(r[7], 250),
     unlocked_level: Math.max(1, Math.min(12, Number(r[8] || 1))),
     cleared_levels: safeParse_(r[9], []),
-    owned_items: safeParse_(r[10], ['knight_weapon_01', 'archer_weapon_01', 'mage_weapon_01']),
+    owned_items: safeParse_(r[10], ['PAL_S01_WPN', 'ARC_S01_WPN', 'MAG_S01_WPN']),
     equipped: (parsedEq && Object.keys(parsedEq).length) ? parsedEq : defEq,
     equipped_by_class: safeParse_(r[12], defaultEqByClass),
     wrong_words: safeParse_(r[13], []),
     created_at: String(r[14] || ''),
-    updated_at: String(r[15] || '')
+    updated_at: String(r[15] || ''),
+    stageClearCounts: safeParse_(r[17], {}),
+    cleared_idioms: safeParse_(r[18], [])
   };
   if (issuedToken) u.session_token = String(issuedToken);
   return u;
@@ -192,11 +194,11 @@ function handleUserAuthAndSync_(ss, payload) {
   const existingRow = foundRow > 0 ? sh.getRange(foundRow, 1, 1, USER_HEADERS.length).getValues()[0] : null;
 
   const now = new Date().toISOString();
-  const defaultOwned = ['knight_weapon_01', 'archer_weapon_01', 'mage_weapon_01'];
+  const defaultOwned = ['PAL_S01_WPN', 'ARC_S01_WPN', 'MAG_S01_WPN'];
   const defaultEqByClass = {
-    knight: { weapon: 'knight_weapon_01', armor: null, helm: null, cape: null, pet: null },
-    archer: { weapon: 'archer_weapon_01', armor: null, helm: null, cape: null, pet: null },
-    mage:   { weapon: 'mage_weapon_01',   armor: null, helm: null, cape: null, pet: null }
+    knight: { weapon: 'PAL_S01_WPN', armor: null, helm: null, cape: null, boots: null },
+    archer: { weapon: 'ARC_S01_WPN', armor: null, helm: null, cape: null, boots: null },
+    mage:   { weapon: 'MAG_S01_WPN', armor: null, helm: null, cape: null, boots: null }
   };
 
   if (action === 'get_user') {
@@ -239,7 +241,9 @@ function handleUserAuthAndSync_(ss, payload) {
       JSON.stringify(payload.wrong_words || []),
       now,
       now,
-      token
+      token,
+      JSON.stringify(payload.stageClearCounts || {}),
+      JSON.stringify(payload.cleared_idioms || [])
     ];
     sh.appendRow(newRow);
     appendLog_(ss, uid, newRow[2], 'register', hc, 1, [], newRow[7]);
@@ -301,7 +305,9 @@ function handleUserAuthAndSync_(ss, payload) {
         '[]',
         now,
         now,
-        token
+        token,
+        '{}',
+        '[]'
       ];
       sh.appendRow(newRow);
       appendLog_(ss, uid, newRow[2], 'email_register', hc, 1, [], 250);
@@ -374,6 +380,13 @@ function handleUserAuthAndSync_(ss, payload) {
       JSON.stringify(payload.wrong_words || [])
     ]]);
     sh.getRange(foundRow, 16).setValue(now);
+    const sccObj = (payload.stageClearCounts && typeof payload.stageClearCounts === 'object')
+      ? payload.stageClearCounts
+      : safeParse_(existingRow[17], {});
+    const cIdioms = Array.isArray(payload.cleared_idioms)
+      ? payload.cleared_idioms
+      : safeParse_(existingRow[18], []);
+    sh.getRange(foundRow, 18, 1, 2).setValues([[JSON.stringify(sccObj), JSON.stringify(cIdioms)]]);
 
     const ev = String(payload.event || 'state_update');
     if (ev.indexOf('hero_selected') === 0 || ev.indexOf('stage_clear') === 0 || ev.indexOf('shop_buy') === 0) {
