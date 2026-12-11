@@ -15,7 +15,7 @@
   <title>워드 크로니클 — 밝은 2D 판타지 리뉴얼 &amp; 신규 성기사 풀 모션</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./app.css?v=rc15c" />
+  <link rel="stylesheet" href="./app.css?v=rc16c" />
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -309,11 +309,11 @@
         </div>
         <div id="timerSecBadge" class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg f-badge-parch text-[11px] font-black shadow whitespace-nowrap z-10">20.0s</div>
         <div id="battleBanner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-xl bg-[#1e1812]/95 border border-amber-400 text-amber-200 text-xs font-black shadow-lg whitespace-nowrap pointer-events-none z-10"></div>
-      </div>
-
-      <!-- Tier 5: Non-Blocking 1-Line Double Banner / Wrong Feedback -->
-      <div id="thumbActionBar" class="hidden">
-        <div id="wrongFeedbackBar" class="hidden wrong-feedback-inline"></div>
+        <!-- Floating Wrong Feedback & Boss Cleared Overlays (0px layout shift on #quizCard!) -->
+        <div id="thumbActionBar" class="hidden floating-wrong-overlay">
+          <div id="wrongFeedbackBar" class="hidden wrong-feedback-inline"></div>
+        </div>
+        <div id="bossClearedMsg" class="hidden floating-boss-cleared">🏆 보스 격파! 전투 결과를 집계하고 있습니다...</div>
       </div>
 
       <!-- Tier 6: Compact Bottom Quiz Card + Circular Charge Ultimate Button -->
@@ -339,7 +339,6 @@
             <span class="ult-top-diamond" aria-hidden="true"></span>
           </button>
         </div>
-        <div id="bossClearedMsg" class="hidden text-center py-2 text-xs font-black text-amber-900">🏆 보스 격파! 전투 결과를 집계하고 있습니다...</div>
       </div>
     </section>
       <!-- VIEW 3: UNIFIED INVENTORY TAB (FULL-BODY HERO + 5 SLOT FRAMES + ZERO MODAL CHROME) -->
@@ -597,18 +596,18 @@
   </div>
 
     <!-- Data Modules -->
-  <script src="./js/data-world.js?v=rc15c"></script>
-  <script src="./js/pack-ui.js?v=rc15c"></script>
-  <script src="./js/pack-bg.js?v=rc15c"></script>
-  <script src="./js/pack-monsters-1.js?v=rc15c"></script>
-  <script src="./js/pack-monsters-2.js?v=rc15c"></script>
-  <script src="./js/pack-monsters-3.js?v=rc15c"></script>
-  <script src="./js/pack-equip-pal.js?v=rc15c"></script>
-  <script src="./js/pack-equip-arc.js?v=rc15c"></script>
-  <script src="./js/pack-equip-mag.js?v=rc15c"></script>
-  <script src="./js/pack-audio.js?v=rc15c"></script>
-  <script src="./js/data-items.js?v=rc15c"></script>
-  <script src="./js/game-core.js?v=rc15c"></script>
-  <script src="./js/game-battle.js?v=rc15c"></script>
+  <script src="./js/data-world.js?v=rc16c"></script>
+  <script src="./js/pack-ui.js?v=rc16c"></script>
+  <script src="./js/pack-bg.js?v=rc16c"></script>
+  <script src="./js/pack-monsters-1.js?v=rc16c"></script>
+  <script src="./js/pack-monsters-2.js?v=rc16c"></script>
+  <script src="./js/pack-monsters-3.js?v=rc16c"></script>
+  <script src="./js/pack-equip-pal.js?v=rc16c"></script>
+  <script src="./js/pack-equip-arc.js?v=rc16c"></script>
+  <script src="./js/pack-equip-mag.js?v=rc16c"></script>
+  <script src="./js/pack-audio.js?v=rc16c"></script>
+  <script src="./js/data-items.js?v=rc16c"></script>
+  <script src="./js/game-core.js?v=rc16c"></script>
+  <script src="./js/game-battle.js?v=rc16c"></script>
 </body>
 </html>

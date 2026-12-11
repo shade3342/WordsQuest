@@ -5107,3 +5107,105 @@ body.battle-mode #btn-ult-charge[data-charge="2"] .ult-skill-icon {
 }
 
 .hidden { display: none !important; }
+
+
+/* ==================== RC16 BUG FIXES: FLOATING WRONG/CLEAR OVERLAYS & STATIC ULT EMBLEM ==================== */
+#battleCanvasWrap {
+  position: relative !important;
+}
+
+/* Bug #3: Floating Wrong Feedback Overlay (0px height impact on #quizCard!) */
+#thumbActionBar.floating-wrong-overlay,
+body.battle-mode #thumbActionBar {
+  position: absolute !important;
+  left: 8px !important;
+  right: 8px !important;
+  bottom: 8px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 5px 10px !important;
+  border-radius: 12px !important;
+  background: rgba(28, 16, 10, 0.92) !important;
+  border: 1.5px solid #f59e0b !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55) !important;
+  z-index: 46 !important;
+  pointer-events: none !important;
+}
+#thumbActionBar.hidden {
+  display: none !important;
+}
+
+/* Bug #1: Floating Boss/Mission Cleared Overlay (0px height impact on #choicesGrid!) */
+#bossClearedMsg.floating-boss-cleared {
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 10px !important;
+  transform: translateX(-50%) !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  background: rgba(24, 16, 8, 0.92) !important;
+  border: 1.5px solid #fbbf24 !important;
+  color: #fef08a !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  white-space: nowrap !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55) !important;
+  z-index: 45 !important;
+  pointer-events: none !important;
+}
+#bossClearedMsg.hidden {
+  display: none !important;
+}
+
+/* Bug #2: Ultimate Ready — Emblem 100% Stationary, ONLY Glow/Aura Effect Animates! */
+@keyframes ultGlowOnly {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.65), inset 0 1px 4px rgba(255, 255, 255, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(250, 204, 21, 1), 0 0 36px var(--ult-glow-col, rgba(250, 204, 21, 0.75)), inset 0 2px 8px rgba(255, 255, 255, 0.85);
+  }
+}
+@keyframes ultAuraFlarePulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(1.0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+}
+body.battle-mode #btn-ult-charge.is-ready,
+body.battle-mode #btn-ult-charge[data-charge="2"],
+.ult-circle-btn.is-ready {
+  transform: none !important;
+  animation: ultGlowOnly 1.15s infinite ease-in-out !important;
+}
+body.battle-mode #btn-ult-charge.is-ready .ult-aura-flare,
+body.battle-mode #btn-ult-charge[data-charge="2"] .ult-aura-flare {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 112% !important;
+  height: 112% !important;
+  border-radius: 9999px !important;
+  pointer-events: none !important;
+  animation: ultAuraFlarePulse 1.15s infinite ease-in-out !important;
+}
+body.battle-mode #btn-ult-charge .ult-skill-icon,
+body.battle-mode #btn-ult-charge[data-charge="0"] .ult-skill-icon,
+body.battle-mode #btn-ult-charge[data-charge="1"] .ult-skill-icon,
+body.battle-mode #btn-ult-charge[data-charge="2"] .ult-skill-icon,
+body.battle-mode #btn-ult-charge.is-ready .ult-skill-icon {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  animation: none !important;
+  width: 85% !important;
+  height: 85% !important;
+  transition: opacity 0.25s ease, filter 0.25s ease !important;
+}

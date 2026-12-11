@@ -1,23 +1,23 @@
-const CACHE_NAME = 'word-chronicle-rc15c-v1';
-const HERO_CACHE_NAME = 'word-chronicle-rc15c-heroes-v1';
+const CACHE_NAME = 'word-chronicle-rc16c-v1';
+const HERO_CACHE_NAME = 'word-chronicle-rc16c-heroes-v1';
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json?v=rc15',
-  './app.css?v=rc15c',
-  './js/data-world.js?v=rc15c',
-  './js/pack-ui.js?v=rc15c',
-  './js/pack-bg.js?v=rc15c',
-  './js/pack-monsters-1.js?v=rc15c',
-  './js/pack-monsters-2.js?v=rc15c',
-  './js/pack-monsters-3.js?v=rc15c',
-  './js/pack-equip-pal.js?v=rc15c',
-  './js/pack-equip-arc.js?v=rc15c',
-  './js/pack-equip-mag.js?v=rc15c',
-  './js/pack-audio.js?v=rc15c',
-  './js/data-items.js?v=rc15c',
-  './js/game-core.js?v=rc15c',
-  './js/game-battle.js?v=rc15c'
+  './app.css?v=rc16c',
+  './js/data-world.js?v=rc16c',
+  './js/pack-ui.js?v=rc16c',
+  './js/pack-bg.js?v=rc16c',
+  './js/pack-monsters-1.js?v=rc16c',
+  './js/pack-monsters-2.js?v=rc16c',
+  './js/pack-monsters-3.js?v=rc16c',
+  './js/pack-equip-pal.js?v=rc16c',
+  './js/pack-equip-arc.js?v=rc16c',
+  './js/pack-equip-mag.js?v=rc16c',
+  './js/pack-audio.js?v=rc16c',
+  './js/data-items.js?v=rc16c',
+  './js/game-core.js?v=rc16c',
+  './js/game-battle.js?v=rc16c'
 ];
 
 self.addEventListener('install', (event) => {
@@ -48,6 +48,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   event.respondWith(
-    caches.match(event.request).then((hit) => hit || fetch(event.request))
+    fetch(event.request).then((res) => {
+      if (res && res.ok && event.request.method === 'GET') {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(event.request, clone)).catch(() => {});
+      }
+      return res;
+    }).catch(() => caches.match(event.request))
   );
 });

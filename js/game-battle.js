@@ -1232,17 +1232,20 @@ function gameLoop(ts) {
       if (b.meleeDash && b.meleeDash.stage === 'dashBack') {
         drawY -= Math.sin((b.meleeDash.t / b.meleeDash.dashBackDur) * Math.PI) * 24;
       }
+      const explicitGrid = hMeta && hMeta.grid && hMeta.grid[b.heroAnim];
       const cellSz = (hMeta && hMeta.cellSize) || CELL_SZ;
-      const cols = Math.max(1, Math.floor(strip.naturalWidth / cellSz));
-      const rows = Math.max(1, Math.floor(strip.naturalHeight / cellSz));
+      const cols = explicitGrid ? explicitGrid[0] : Math.max(1, Math.floor(strip.naturalWidth / cellSz));
+      const rows = explicitGrid ? explicitGrid[1] : Math.max(1, Math.floor(strip.naturalHeight / cellSz));
+      const cellW = strip.naturalWidth / cols;
+      const cellH = strip.naturalHeight / rows;
       const metaF = (hMeta.frames && hMeta.frames[b.heroAnim]) || (cols * rows);
       const maxF = Math.max(1, Math.min(metaF, cols * rows));
       const safeF = ONE_SHOT_ANIMS.has(b.heroAnim)
         ? Math.min(b.heroFrame, maxF - 1)
         : (b.heroFrame % maxF);
-      const srcX = (safeF % cols) * cellSz;
-      const srcY = Math.floor(safeF / cols) * cellSz;
-      gCtx.drawImage(strip, srcX, srcY, cellSz, cellSz, drawX - ds / 2, drawY, ds, ds);
+      const srcX = (safeF % cols) * cellW;
+      const srcY = Math.floor(safeF / cols) * cellH;
+      gCtx.drawImage(strip, srcX, srcY, cellW, cellH, drawX - ds / 2, drawY, ds, ds);
       gCtx.restore();
     }
 

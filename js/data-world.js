@@ -172,24 +172,24 @@ const MONS_ATTACK_SRC = {
 };
 const HERO_STRIPS_SRC = {
   "knight": {
-    "idle": "./assets/heroes/knight/idle.webp?v=rc15",
-    "walk": "./assets/heroes/knight/walk.webp?v=rc15",
-    "run": "./assets/heroes/knight/run.webp?v=rc15",
-    "attack1": "./assets/heroes/knight/attack1.webp?v=rc15",
-    "ultimate": "./assets/heroes/knight/ultimate.webp?v=rc15",
-    "hurt": "./assets/heroes/knight/hurt.webp?v=rc15",
-    "death": "./assets/heroes/knight/death.webp?v=rc15",
-    "victory": "./assets/heroes/knight/victory.webp?v=rc15"
+    "idle": "./assets/heroes/knight/idle.webp?v=rc16",
+    "walk": "./assets/heroes/knight/walk.webp?v=rc16",
+    "run": "./assets/heroes/knight/run.webp?v=rc16",
+    "attack1": "./assets/heroes/knight/attack1.webp?v=rc16",
+    "ultimate": "./assets/heroes/knight/ultimate.webp?v=rc16",
+    "hurt": "./assets/heroes/knight/hurt.webp?v=rc16",
+    "death": "./assets/heroes/knight/death.webp?v=rc16",
+    "victory": "./assets/heroes/knight/victory.webp?v=rc16"
   },
   "archer": {
-    "idle": "./assets/heroes/archer/idle.webp?v=rc15",
-    "walk": "./assets/heroes/archer/walk.webp?v=rc15",
-    "run": "./assets/heroes/archer/run.webp?v=rc15",
-    "attack1": "./assets/heroes/archer/attack1.webp?v=rc15",
-    "ultimate": "./assets/heroes/archer/ultimate.webp?v=rc15",
-    "hurt": "./assets/heroes/archer/hurt.webp?v=rc15",
-    "death": "./assets/heroes/archer/death.webp?v=rc15",
-    "victory": "./assets/heroes/archer/victory.webp?v=rc15"
+    "idle": "./assets/heroes/archer/idle.webp?v=rc16",
+    "walk": "./assets/heroes/archer/walk.webp?v=rc16",
+    "run": "./assets/heroes/archer/run.webp?v=rc16",
+    "attack1": "./assets/heroes/archer/attack1.webp?v=rc16",
+    "ultimate": "./assets/heroes/archer/ultimate.webp?v=rc16",
+    "hurt": "./assets/heroes/archer/hurt.webp?v=rc16",
+    "death": "./assets/heroes/archer/death.webp?v=rc16",
+    "victory": "./assets/heroes/archer/victory.webp?v=rc16"
   },
   "mage": {
     "idle": "./assets/heroes/mage/idle.webp?v=rc10",
@@ -234,6 +234,7 @@ const HERO_META = {
     "themeGlow": "rgba(250, 204, 21, 0.35)",
     "accentText": "text-amber-800",
     "cellSize": 512,
+    "grid": { "idle":[4,3], "walk":[4,3], "run":[4,3], "attack1":[4,3], "attack2":[4,3], "ultimate":[4,3], "hurt":[4,3], "death":[4,3], "victory":[4,3], "heal":[4,3] },
     "fps": 12.5,
     "frames": {
       "idle": 12,
@@ -272,6 +273,7 @@ const HERO_META = {
     "themeGlow": "rgba(52, 211, 153, 0.40)",
     "accentText": "text-emerald-300",
     "cellSize": 512,
+    "grid": { "idle":[4,3], "walk":[4,2], "run":[4,2], "attack1":[4,3], "attack2":[4,3], "ultimate":[6,4], "hurt":[4,2], "death":[4,3], "victory":[4,3], "heal":[4,3] },
     "fps": 11.1,
     "animFps": {
       "idle": 8.3,
