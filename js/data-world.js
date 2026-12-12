@@ -172,54 +172,54 @@ const MONS_ATTACK_SRC = {
 };
 const HERO_STRIPS_SRC = {
   "knight": {
-    "idle": "./assets/heroes/knight/idle.webp?v=rc19",
-    "walk": "./assets/heroes/knight/walk.webp?v=rc19",
-    "run": "./assets/heroes/knight/run.webp?v=rc19",
-    "attack1": "./assets/heroes/knight/attack1.webp?v=rc19",
-    "ultimate": "./assets/heroes/knight/ultimate.webp?v=rc19",
-    "hurt": "./assets/heroes/knight/hurt.webp?v=rc19",
-    "death": "./assets/heroes/knight/death.webp?v=rc19",
-    "victory": "./assets/heroes/knight/victory.webp?v=rc19"
+    "idle": "./assets/heroes/knight/idle.webp?v=rc22a",
+    "walk": "./assets/heroes/knight/walk.webp?v=rc22a",
+    "run": "./assets/heroes/knight/run.webp?v=rc22a",
+    "attack1": "./assets/heroes/knight/attack1.webp?v=rc22a",
+    "ultimate": "./assets/heroes/knight/ultimate.webp?v=rc22a",
+    "hurt": "./assets/heroes/knight/hurt.webp?v=rc22a",
+    "death": "./assets/heroes/knight/death.webp?v=rc22a",
+    "victory": "./assets/heroes/knight/victory.webp?v=rc22a"
   },
   "archer": {
-    "idle": "./assets/heroes/archer/idle.webp?v=rc19",
-    "walk": "./assets/heroes/archer/walk.webp?v=rc19",
-    "run": "./assets/heroes/archer/run.webp?v=rc19",
-    "attack1": "./assets/heroes/archer/attack1.webp?v=rc19",
-    "ultimate": "./assets/heroes/archer/ultimate.webp?v=rc19",
-    "hurt": "./assets/heroes/archer/hurt.webp?v=rc19",
-    "death": "./assets/heroes/archer/death.webp?v=rc19",
-    "victory": "./assets/heroes/archer/victory.webp?v=rc19"
+    "idle": "./assets/heroes/archer/idle.webp?v=rc22a",
+    "walk": "./assets/heroes/archer/walk.webp?v=rc22a",
+    "run": "./assets/heroes/archer/run.webp?v=rc22a",
+    "attack1": "./assets/heroes/archer/attack1.webp?v=rc22a",
+    "ultimate": "./assets/heroes/archer/ultimate.webp?v=rc22a",
+    "hurt": "./assets/heroes/archer/hurt.webp?v=rc22a",
+    "death": "./assets/heroes/archer/death.webp?v=rc22a",
+    "victory": "./assets/heroes/archer/victory.webp?v=rc22a"
   },
   "mage": {
-    "idle": "./assets/heroes/mage/idle.webp?v=rc19",
-    "walk": "./assets/heroes/mage/walk.webp?v=rc19",
-    "run": "./assets/heroes/mage/run.webp?v=rc19",
-    "attack1": "./assets/heroes/mage/attack1.webp?v=rc19",
-    "ultimate": "./assets/heroes/mage/ultimate.webp?v=rc19",
-    "hurt": "./assets/heroes/mage/hurt.webp?v=rc19",
-    "death": "./assets/heroes/mage/death.webp?v=rc19",
-    "victory": "./assets/heroes/mage/victory.webp?v=rc19"
+    "idle": "./assets/heroes/mage/idle.webp?v=rc22a",
+    "walk": "./assets/heroes/mage/walk.webp?v=rc22a",
+    "run": "./assets/heroes/mage/run.webp?v=rc22a",
+    "attack1": "./assets/heroes/mage/attack1.webp?v=rc22a",
+    "ultimate": "./assets/heroes/mage/ultimate.webp?v=rc22a",
+    "hurt": "./assets/heroes/mage/hurt.webp?v=rc22a",
+    "death": "./assets/heroes/mage/death.webp?v=rc22a",
+    "victory": "./assets/heroes/mage/victory.webp?v=rc22a"
   }
 };
 const HERO_PORTRAITS_SRC = {
-  "knight": "./assets/heroes/knight/portrait.webp?v=rc19",
-  "archer": "./assets/heroes/archer/portrait.webp?v=rc19",
-  "mage": "./assets/heroes/mage/portrait.webp?v=rc19"
+  "knight": "./assets/heroes/knight/portrait.webp?v=rc22a",
+  "archer": "./assets/heroes/archer/portrait.webp?v=rc22a",
+  "mage": "./assets/heroes/mage/portrait.webp?v=rc22a"
 };
 const HERO_FULL_SRC = {
-  "knight": "./assets/heroes/knight/full.webp?v=rc19",
-  "archer": "./assets/heroes/archer/full.webp?v=rc19",
-  "mage": "./assets/heroes/mage/full.webp?v=rc19"
+  "knight": "./assets/heroes/knight/full.webp?v=rc22a",
+  "archer": "./assets/heroes/archer/full.webp?v=rc22a",
+  "mage": "./assets/heroes/mage/full.webp?v=rc22a"
 };
 const HERO_VFX_SRC = {
   "archer": {
-    "normal": "./assets/heroes/archer/vfx_normal.webp?v=rc19",
-    "ultimate": "./assets/heroes/archer/vfx_ultimate.webp?v=rc19"
+    "normal": "./assets/heroes/archer/vfx_normal.webp?v=rc22a",
+    "ultimate": "./assets/heroes/archer/vfx_ultimate.webp?v=rc22a"
   },
   "mage": {
-    "normal": "./assets/heroes/mage/vfx_normal.webp?v=rc19",
-    "ultimate": "./assets/heroes/mage/vfx_ultimate.webp?v=rc19"
+    "normal": "./assets/heroes/mage/vfx_normal.webp?v=rc22a",
+    "ultimate": "./assets/heroes/mage/vfx_ultimate.webp?v=rc22a"
   }
 };
 const HERO_META = {
@@ -253,9 +253,9 @@ const HERO_META = {
       "idle": 9.1,
       "walk": 10.0,
       "run": 12.5,
-      "attack1": 11.0,
-      "attack2": 11.0,
-      "ultimate": 11.0,
+      "attack1": 13.6,
+      "attack2": 13.6,
+      "ultimate": 12.5,
       "hurt": 12.5,
       "death": 11.1,
       "victory": 11.1,
@@ -279,9 +279,9 @@ const HERO_META = {
       "idle": 8.3,
       "walk": 9.1,
       "run": 11.1,
-      "attack1": 11.1,
-      "attack2": 11.1,
-      "ultimate": 11.1,
+      "attack1": 12.5,
+      "attack2": 12.5,
+      "ultimate": 14.5,
       "hurt": 10.0,
       "death": 8.3,
       "victory": 8.3,

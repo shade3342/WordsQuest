@@ -672,12 +672,16 @@ function triggerHeroAction(anim, isUlt = false) {
     if (activeHc === 'archer' || activeHc === 'mage') {
       const vType = isUlt ? 'ultimate' : 'normal';
       const vFrames = (hMeta.vfxFrames && hMeta.vfxFrames[vType]) || (isUlt ? 16 : 12);
+      // RC21: Exact bow-release frame sync for Archer (normal F8 / 12.5fps = 0.64s, ultimate F12 / 14.5fps = 0.83s)
+      const archerReleaseDelay = isUlt ? (12 / fps) : (8 / fps);
+      const vDelay = activeHc === 'mage' ? (isUlt ? 0.24 : 0.26) : archerReleaseDelay;
+      const vFps = activeHc === 'mage' ? (isUlt ? 12.5 : 14.3) : (isUlt ? 22 : 22);
       const vObj = {
         hero: activeHc,
         type: vType,
         elapsed: 0,
-        delay: activeHc === 'mage' ? (isUlt ? 0.24 : 0.26) : (isUlt ? 0.20 : 0.24),
-        fps: activeHc === 'mage' ? (isUlt ? 12.5 : 14.3) : (isUlt ? 18 : 16),
+        delay: vDelay,
+        fps: vFps,
         frames: vFrames,
         hitTriggered: false
       };
@@ -699,10 +703,10 @@ function triggerHeroAction(anim, isUlt = false) {
       }
     }, strikeMs);
 
-    // RC14 Non-Blocking Ultimate: trigger damage hit right at projectile impact (~560ms) without waiting for 1.5s VFX/audio tail!
+    // RC21: Trigger damage hit right at projectile impact (AFTER archer arrow release + flight!)
     const totalMs = isUlt
-      ? (activeHc === 'mage' ? 560 : 580)
-      : (strikeMs + 140);
+      ? (activeHc === 'mage' ? 560 : Math.round(((12 / fps) + (7 / 22)) * 1000))
+      : (activeHc === 'archer' ? Math.round(((8 / fps) + (7 / 22)) * 1000) : (strikeMs + 140));
     setTimeout(() => finishDamageResolution(dmg, _isCritHit, isUlt), totalMs);
   } else if (anim === 'hurt') {
     const _mKey = b.isBoss ? b.st.boss : ((b.st.monPool && b.st.monPool.length) ? b.st.monPool[(b.wave - 1) % b.st.monPool.length] : b.st.mon);
@@ -943,7 +947,7 @@ function gameLoop(ts) {
       } else if (md.stage === 'strike') {
         b.heroX = md.targetX;
         const strikeMaxF = (hMeta.frames && hMeta.frames[md.strikeAnim]) || 12;
-        if (!md.hitDone && (b.heroFrame >= 5 || md.t >= md.strikeDur * 0.45)) {
+        if (!md.hitDone && b.heroFrame >= 5) {
           md.hitDone = true;
           b.enemyShake = md.isUlt ? 1.6 : 1.1;
           playTone(md.isUlt ? 840 : 600, 0.15, 'triangle');
@@ -1361,7 +1365,8 @@ function gameLoop(ts) {
         : (b.heroFrame % maxF);
       const srcX = (safeF % cols) * cellW;
       const srcY = Math.floor(safeF / cols) * cellH;
-      gCtx.drawImage(strip, srcX, srcY, cellW, cellH, drawX - ds / 2, drawY, ds, ds);
+      const drawW = Math.round(ds * (cellW / cellH));
+      gCtx.drawImage(strip, srcX, srcY, cellW, cellH, drawX - drawW / 2, drawY, drawW, ds);
       gCtx.restore();
     }
 
@@ -2061,7 +2066,7 @@ function openBuyConfirmModal(it) {
   img.style.filter = '';
   document.getElementById('buyConfirmAura').className = `w-20 h-20 rounded-xl flex items-center justify-center item-aura-${it.rarity}`;
   document.getElementById('buyConfirmTier').textContent = `${it.rarLabel}`;
-  document.getElementById('buyConfirmName').textContent = it.name;
+  document.getElementById('buyConfirmName').textContent = it.setName ? `[${it.setName}] ${it.name}` : it.name;
   document.getElementById('buyConfirmPrice').textContent = `가격: ${it.price.toLocaleString()}G`;
   const afterGold = Math.max(0, currentUser.gold - it.price);
   document.getElementById('buyConfirmAfter').textContent = `보유 골드: ${currentUser.gold.toLocaleString()}G → ${(currentUser.gold - it.price).toLocaleString()}G`;

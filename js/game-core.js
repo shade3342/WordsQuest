@@ -365,26 +365,52 @@ function computeArmorSetBonus(heroClass, equippedByClass) {
   const hc = heroClass || 'knight';
   const eq = (equippedByClass && equippedByClass[hc]) ? equippedByClass[hc] : {};
   const defSlots = ['armor', 'helm', 'cape', 'boots'];
-  const ranks = [];
+  const groups = {};
+  let equippedCount = 0;
   for (const slot of defSlots) {
     const item = getItemById(eq[slot]);
-    if (item && item.heroClass === hc) ranks.push(getRarityRank(item));
+    if (item && item.heroClass === hc) {
+      equippedCount++;
+      const sid = item.setId || (item.id ? String(item.id).split('_').slice(0, 2).join('_') : 'UNKNOWN');
+      if (!groups[sid]) {
+        groups[sid] = {
+          setId: sid,
+          setName: item.setName || sid,
+          rank: getRarityRank(item),
+          rarLabel: item.rarLabel || '',
+          count: 0
+        };
+      }
+      groups[sid].count++;
+    }
   }
-  const equippedCount = ranks.length;
-  // Independent upward-compatible evaluation: highest rarity R where count(rank >= R) >= 2 (or >= 4)
-  let rank2 = 0;
-  let rank4 = 0;
-  for (let r = 4; r >= 1; r--) {
-    const cnt = ranks.filter(x => x >= r).length;
-    if (!rank2 && cnt >= 2) rank2 = r;
-    if (!rank4 && cnt >= 4) rank4 = r;
-  }
+  // RC21: Strict setId matching ONLY — mixed items of the same rarity NEVER activate a set bonus!
+  let best2 = null;
+  let best4 = null;
+  const setCounts = {};
+  Object.values(groups).forEach(g => {
+    setCounts[g.setId] = g.count;
+    if (g.count >= 2 && (!best2 || g.rank > best2.rank || (g.rank === best2.rank && g.count > best2.count))) {
+      best2 = g;
+    }
+    if (g.count >= 4 && (!best4 || g.rank > best4.rank)) {
+      best4 = g;
+    }
+  });
+  const rank2 = best2 ? best2.rank : 0;
+  const rank4 = best4 ? best4.rank : 0;
   const b2 = rank2 ? ARMOR_SET_BONUS_TABLE[rank2] : null;
   const b4 = rank4 ? ARMOR_SET_BONUS_TABLE[rank4] : null;
   return {
     equippedCount,
+    setCounts,
     rank2,
     rank4,
+    setId2: best2 ? best2.setId : '',
+    setName2: best2 ? best2.setName : '',
+    setCount2: best2 ? best2.count : 0,
+    setId4: best4 ? best4.setId : '',
+    setName4: best4 ? best4.setName : '',
     label2: b2 ? b2.label : '',
     label4: b4 ? b4.label : '',
     atkPct: b2 ? b2.atkPct : 0,
@@ -1290,12 +1316,12 @@ function renderSetBonusBanners() {
   const eqByClass = currentUser.equipped_by_class || { [hc]: getClassEquipped(hc) };
   const sb = computeArmorSetBonus(hc, eqByClass);
   const parts = [];
-  if (sb.rank2) parts.push(`<span class="px-1.5 py-0.5 rounded bg-amber-200/90 text-amber-950">2세트(${sb.label2}) 공격력 +${Math.round(sb.atkPct * 100)}%</span>`);
-  if (sb.rank4) parts.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-200/90 text-emerald-950">4세트(${sb.label4}) 클리어 골드 +${Math.round(sb.goldPct * 100)}%</span>`);
+  if (sb.rank2) parts.push(`<span class="px-1.5 py-0.5 rounded bg-amber-200/90 text-amber-950">2세트 [${sb.setName2} ${sb.setCount2}/4] 공격력 +${Math.round(sb.atkPct * 100)}%</span>`);
+  if (sb.rank4) parts.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-200/90 text-emerald-950">4세트 [${sb.setName4} 4/4] 클리어 골드 +${Math.round(sb.goldPct * 100)}%</span>`);
   const leftHtml = parts.length
     ? `<span class="flex flex-wrap items-center gap-1">✨ ${parts.join(' ')}</span>`
-    : `<span>🛡️ 방어구 세트 효과: 미발동 (${sb.equippedCount}/4 장착)</span>`;
-  const rightHtml = `<span class="text-[10px] text-amber-800 whitespace-nowrap">방어구 ${sb.equippedCount}/4 · 상위 등급 호환</span>`;
+    : `<span>🛡️ 세트 효과 미발동 — 동일 세트 방어구 2/4파츠 장착 시 발동</span>`;
+  const rightHtml = `<span class="text-[10px] text-amber-800 whitespace-nowrap">동일 세트 기준 · 방어구 ${sb.equippedCount}/4</span>`;
   ['invSetBonusBanner', 'shopSetBonusBanner'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.innerHTML = leftHtml + rightHtml;
@@ -1315,6 +1341,21 @@ let shopSortBy = 'tier_asc';
 let pendingBuyItemId = null;
 
 const SLOT_LABELS = { all: '전체', weapon: '무기', armor: '갑옷', helm: '투구', cape: '망토', boots: '신발' };
+
+
+function formatSetBadgeHtml(it, eqSetCounts, isLocked = false) {
+  if (!it) return '';
+  const tierCode = 'S' + String(it.tier || 1).padStart(2, '0');
+  if (isLocked) {
+    return `<div class="mt-0.5 text-[9.5px] font-extrabold text-stone-600 truncate">🏷️ ${tierCode} · 미해금 세트</div>`;
+  }
+  const sName = it.setName || (it.setId || tierCode);
+  const cnt = (eqSetCounts && it.setId) ? (eqSetCounts[it.setId] || 0) : 0;
+  const cntTag = (it.slot !== 'weapon' && cnt > 0)
+    ? ` <span class="font-black ${cnt >= 2 ? 'text-emerald-800' : 'text-amber-800'}">(${cnt}/4)</span>`
+    : '';
+  return `<div class="mt-0.5 px-1.5 py-0.5 rounded bg-amber-100/80 border border-amber-400/70 text-[9.5px] font-extrabold text-amber-900 truncate" title="${sName}">🏷️ ${tierCode} · ${sName}${cntTag}</div>`;
+}
 
 function renderDiabloModal() {
   if (!currentUser) return;
@@ -1367,6 +1408,7 @@ function renderDiabloModal() {
   if (!list.length) {
     grid.innerHTML = `<div class="col-span-full text-center py-7 px-4 f-subbox text-xs font-extrabold text-amber-900">해당 부위에 보유한 ${hMeta.name} 장비가 없습니다. 상단 '무기 상점'에서 장비를 구매해 보세요!</div>`;
   } else {
+    const _invSb = computeArmorSetBonus(hc, currentUser.equipped_by_class || { [hc]: eq });
     grid.innerHTML = list.map(it => {
       const isEq = eq[it.slot] === it.id;
       return `
@@ -1378,7 +1420,8 @@ function renderDiabloModal() {
           <div class="h-[90px] flex items-center justify-center my-1 item-aura-${it.rarity}">
             <img src="${getItemImgSrc(it)}" alt="${it.name}" loading="lazy" decoding="async" class="w-[82px] h-[82px] p-1 object-contain drop-shadow" />
           </div>
-          <div class="text-xs font-black text-amber-950 leading-snug line-clamp-2 min-h-[32px]">${it.name}</div>
+          ${formatSetBadgeHtml(it, _invSb.setCounts, false)}
+          <div class="text-xs font-black text-amber-950 leading-snug line-clamp-2 min-h-[32px] mt-0.5">${it.name}</div>
           <div class="wq-stat-inline">
             ${it.slot==='weapon'
               ? `<div class="wq-stat-line wq-stat-atk">⚔️ 공격력 +${(it.atkBonus||10).toLocaleString()}</div>`
@@ -1453,6 +1496,7 @@ function renderShopModal(dialogueMsg = null) {
     return;
   }
 
+  const _shopSb = computeArmorSetBonus(hc, currentUser.equipped_by_class || { [hc]: eq });
   grid.innerHTML = list.map(it => {
     const isOwned = ownedSet.has(it.id);
     const isEq = eq[it.slot] === it.id;
@@ -1483,7 +1527,8 @@ function renderShopModal(dialogueMsg = null) {
         <div class="h-[90px] flex items-center justify-center my-1 relative ${isLocked ? 'shop-silhouette-wrap' : 'item-aura-' + it.rarity}">
           <img src="${getItemImgSrc(it)}" alt="${isLocked ? '미해금 장비' : it.name}" loading="lazy" decoding="async" class="w-[82px] h-[82px] p-1 object-contain ${isLocked ? 'equip-silhouette' : 'drop-shadow'}" />
         </div>
-        <div class="text-xs font-black ${isLocked ? 'text-stone-600' : 'text-amber-950'} leading-snug line-clamp-2 min-h-[32px]">${isLocked ? `??? (${it.rarLabel} 미해금)` : it.name}</div>
+        ${formatSetBadgeHtml(it, _shopSb.setCounts, isLocked)}
+        <div class="text-xs font-black ${isLocked ? 'text-stone-600' : 'text-amber-950'} leading-snug line-clamp-2 min-h-[32px] mt-0.5">${isLocked ? `??? (${it.rarLabel} 미해금)` : it.name}</div>
         <div class="wq-stat-inline ${isLocked ? 'opacity-55' : ''}">
           ${it.slot==='weapon'
             ? `<div class="wq-stat-line wq-stat-atk">⚔️ 공격력 +${(it.atkBonus||10).toLocaleString()}</div>`
