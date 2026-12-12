@@ -58,6 +58,45 @@ const DEFAULT_COMBAT_FORMULAS = {
 // RC14 Progressive Minimum Stage Clear Requirements (clears of lv needed to unlock lv+1; total 51 clears for Lv.12)
 const STAGE_UNLOCK_REQ = { 1:1, 2:2, 3:2, 4:3, 5:3, 6:4, 7:5, 8:6, 9:7, 10:8, 11:10 };
 
+// RC20 Fix 1: Hydrate MONS_SRC from packed window.MONSTER_DATA_MAP so Codex & Battle never 404
+function resolveMonsterSrc(key) {
+  const k = String(key || 'slime').trim();
+  const map = (typeof window !== 'undefined' && window.MONSTER_DATA_MAP) ? window.MONSTER_DATA_MAP : null;
+  if (map) {
+    if (map[k + '.webp']) return map[k + '.webp'];
+    if (map[k + '.png']) return map[k + '.png'];
+    if (map[k]) return map[k];
+  }
+  if (typeof MONS_SRC !== 'undefined' && MONS_SRC[k]) return MONS_SRC[k];
+  return (typeof MONS_SRC !== 'undefined' && MONS_SRC.slime) ? MONS_SRC.slime : '';
+}
+(function hydrateMonsSrcFromPack() {
+  if (typeof MONS_SRC === 'undefined' || typeof window === 'undefined' || !window.MONSTER_DATA_MAP) return;
+  const map = window.MONSTER_DATA_MAP;
+  Object.keys(MONS_SRC).forEach(k => {
+    const val = String(MONS_SRC[k] || '');
+    if (!val.startsWith('data:')) {
+      if (map[k + '.webp']) MONS_SRC[k] = map[k + '.webp'];
+      else if (map[k + '.png']) MONS_SRC[k] = map[k + '.png'];
+    }
+  });
+})();
+
+// RC20 Fix 4: Equipment rarity unlock gate by grade progression (초등=일반/희귀, 중1=영웅, 고1=신화)
+function getEquipmentUnlockInfo(it, user) {
+  const u = user || (typeof currentUser !== 'undefined' ? currentUser : null);
+  const unlockedLv = Number((u && u.unlocked_level) || 1);
+  const rar = String((it && it.rarity) || 'common').toLowerCase();
+  if (rar === 'epic' && unlockedLv < 7) {
+    return { unlocked: false, reqLv: 7, shortBadge: '🔒 중1 해금', label: '중1 진입 시 해금' };
+  }
+  if (rar === 'mythic' && unlockedLv < 10) {
+    return { unlocked: false, reqLv: 10, shortBadge: '🔒 고1 해금', label: '고1 진입 시 해금' };
+  }
+  return { unlocked: true, reqLv: 1, shortBadge: '', label: '' };
+}
+
+
 // RC14 4-Piece Armor (ARM/HLM/CLK/BTS) Upward-Compatible Rarity Set Bonuses
 const ARMOR_SET_BONUS_TABLE = {
   1: { rarity: 'common', label: '일반', atkPct: 0.05, goldPct: 0.10 },
@@ -755,6 +794,7 @@ async function _saveCurrentUserImpl(eventName = 'state_update', isRetry = false)
   db[currentUser.user_id] = currentUser;
   saveUsersDB(db);
   if (currentUser.auth_provider === 'guest') return { ok: true, local_only: true };
+  const isManualSync = (eventName === 'manual_cloud_save');
   const res = await syncUserToCloud('save_user_state', {
     user_id: currentUser.user_id,
     session_token: currentUser.session_token || '',
@@ -767,17 +807,24 @@ async function _saveCurrentUserImpl(eventName = 'state_update', isRetry = false)
     cleared_levels: currentUser.cleared_levels || [],
     cleared_idioms: currentUser.cleared_idioms || [],
     stageClearCounts: currentUser.stageClearCounts || {},
+    seen_words_by_stage: currentUser.seen_words_by_stage || {},
     owned_items: currentUser.owned_items || [],
     equipped: currentUser.equipped || {},
     equipped_by_class: currentUser.equipped_by_class || {},
     wrong_words: currentUser.wrong_words || [],
     event: eventName
   });
-  if (res && res.auth_error) { if (typeof showToast === 'function') showToast('세션이 만료되어 DB 저장에 실패했습니다. 다시 로그인해 주세요.'); }
-  if (res && res.conflict && res.user) {
+  if (res && res.auth_error) {
+    // Only alert once on manual sync or outside battle; never spam during gameplay
+    if (isManualSync && typeof showToast === 'function') {
+      showToast('세션이 만료되어 DB 저장에 실패했습니다. 다시 로그인해 주세요.');
+    } else if (!window._rc20AuthWarned && !(typeof battle !== 'undefined' && battle && battle.phase !== 'end')) {
+      window._rc20AuthWarned = true;
+      console.warn('[CloudSync] auth_error (local save preserved):', res.error);
+    }
+  } else if (res && res.conflict && res.user) {
     const isHeroEvent = String(eventName || '').startsWith('hero_selected:') || !!_localHeroLockedClass;
     if (isHeroEvent && !isRetry && currentUser && currentUser.user_id === snapUid) {
-      // Adopt latest server timestamp & non-hero state, preserve user's chosen hero, and push once!
       applyCloudUserToLocal(res.user, { preserveHero: true, reqStartAt });
       currentUser.hero_class = _localHeroLockedClass || snapHero;
       currentUser.needs_hero_select = false;
@@ -789,8 +836,20 @@ async function _saveCurrentUserImpl(eventName = 'state_update', isRetry = false)
     }
     applyCloudUserToLocal(res.user, { reqStartAt });
   } else if (res && res.ok === false && res.error) {
-    if (typeof showToast === 'function') showToast('클라우드 저장 실패: ' + res.error);
+    // RC20 Fix 2: Transient GAS / rate-limit / network errors must NOT spam battle screen toasts.
+    // Local storage is already saved safely; retry once silently on transient failure.
+    console.warn('[CloudSync] transient save failure (local preserved):', res.error);
+    if (!isRetry && !res.auth_error) {
+      await new Promise(r => setTimeout(r, 1500));
+      if (currentUser && currentUser.user_id === snapUid) {
+        return _saveCurrentUserImpl(eventName, true);
+      }
+    }
+    if (isManualSync && typeof showToast === 'function') {
+      showToast('클라우드 저장 실패: ' + res.error);
+    }
   } else if (res && res.ok && res.updated_at) {
+    window._rc20AuthWarned = false;
     if (currentUser && currentUser.user_id === snapUid) {
       currentUser.updated_at = res.updated_at;
       if (res.session_token) currentUser.session_token = res.session_token;
@@ -802,14 +861,31 @@ async function _saveCurrentUserImpl(eventName = 'state_update', isRetry = false)
   return res;
 }
 
+let _rc20SaveDebounceTimer = null;
+let _rc20PendingEventName = 'state_update';
 function saveCurrentUser(eventName = 'state_update') {
   if (currentUser) {
     const db = getUsersDB();
     db[currentUser.user_id] = currentUser;
     saveUsersDB(db);
   }
-  const run = () => _saveCurrentUserImpl(eventName, false);
-  _saveQueue = _saveQueue.then(run, run);
+  const ev = String(eventName || 'state_update');
+  const isImmediate = ev === 'manual_cloud_save' || ev.startsWith('stage_clear') || ev.startsWith('hero_selected') || ev.startsWith('buy_') || ev === 'login';
+  if (isImmediate) {
+    if (_rc20SaveDebounceTimer) { clearTimeout(_rc20SaveDebounceTimer); _rc20SaveDebounceTimer = null; }
+    const run = () => _saveCurrentUserImpl(ev, false);
+    _saveQueue = _saveQueue.then(run, run);
+    return _saveQueue;
+  }
+  // Coalesce rapid routine state updates (e.g. during battle) to prevent GAS rate-limit errors
+  _rc20PendingEventName = ev;
+  if (_rc20SaveDebounceTimer) clearTimeout(_rc20SaveDebounceTimer);
+  _rc20SaveDebounceTimer = setTimeout(() => {
+    _rc20SaveDebounceTimer = null;
+    const pendingEv = _rc20PendingEventName;
+    const run = () => _saveCurrentUserImpl(pendingEv, false);
+    _saveQueue = _saveQueue.then(run, run);
+  }, 1500);
   return _saveQueue;
 }
 
@@ -1364,7 +1440,7 @@ function renderShopModal(dialogueMsg = null) {
   let list = classItems.slice();
   if (shopSlotFilter !== 'all') list = list.filter(c => c.slot === shopSlotFilter);
   if (shopOnlyUnowned) list = list.filter(c => !ownedSet.has(c.id));
-  if (shopOnlyAfford) list = list.filter(c => !ownedSet.has(c.id) && currentUser.gold >= c.price);
+  if (shopOnlyAfford) list = list.filter(c => !ownedSet.has(c.id) && getEquipmentUnlockInfo(c, currentUser).unlocked && currentUser.gold >= c.price);
 
   if (shopSortBy === 'tier_desc') list.sort((a, b) => b.tier - a.tier || b.price - a.price);
   else if (shopSortBy === 'price_asc') list.sort((a, b) => a.price - b.price || a.tier - b.tier);
@@ -1380,9 +1456,13 @@ function renderShopModal(dialogueMsg = null) {
   grid.innerHTML = list.map(it => {
     const isOwned = ownedSet.has(it.id);
     const isEq = eq[it.slot] === it.id;
+    const lockInfo = getEquipmentUnlockInfo(it, currentUser);
+    const isLocked = !isOwned && !lockInfo.unlocked;
     const canAfford = currentUser.gold >= it.price;
     let btnHtml = '';
-    if (isEq) {
+    if (isLocked) {
+      btnHtml = `<button type="button" disabled data-shopact="locked" data-id="${it.id}" class="shop-direct-btn shop-locked-btn mt-2 w-full py-1.5 rounded-lg text-[10.5px] font-black whitespace-nowrap cursor-not-allowed">🔒 ${lockInfo.label}</button>`;
+    } else if (isEq) {
       btnHtml = `<button data-shopact="noop" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 fantasy-btn-gold opacity-90 text-[11px] font-black whitespace-nowrap">✓ 장착 중</button>`;
     } else if (isOwned) {
       btnHtml = `<button data-shopact="equip" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 f-btn-sky text-[11px] font-black whitespace-nowrap">바로 장착</button>`;
@@ -1392,17 +1472,19 @@ function renderShopModal(dialogueMsg = null) {
       btnHtml = `<button data-shopact="short" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 f-btn-wood text-[11px] font-black whitespace-nowrap opacity-80">${it.price.toLocaleString()}G</button>`;
     }
     return `
-      <div class="f-card-item rar-${it.rarity} px-2.5 pt-3 pb-3 text-left flex flex-col justify-between relative">
-        ${it.tier === ((currentUser.unlocked_level || 1) * 2) ? `<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 border border-amber-900 text-[9px] font-black shadow whitespace-nowrap z-10">⭐ Lv.${currentUser.unlocked_level || 1} 추천</span>` : ''}
+      <div class="f-card-item rar-${it.rarity} ${isLocked ? 'shop-card-locked' : ''} px-2.5 pt-3 pb-3 text-left flex flex-col justify-between relative">
+        ${(!isLocked && it.tier === ((currentUser.unlocked_level || 1) * 2)) ? `<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 border border-amber-900 text-[9px] font-black shadow whitespace-nowrap z-10">⭐ Lv.${currentUser.unlocked_level || 1} 추천</span>` : ''}
         <div class="flex items-center justify-between gap-1 text-[10px]">
-          <span class="font-black text-amber-900 whitespace-nowrap">${it.rarLabel}</span>
-          ${(isOwned && !isEq) ? '<span class="px-1.5 py-0.5 rounded-full f-badge-parch text-[10px] font-black whitespace-nowrap">보유</span>' : ''}
+          <span class="font-black ${isLocked ? 'text-stone-600' : 'text-amber-900'} whitespace-nowrap">${it.rarLabel}</span>
+          ${isLocked
+            ? `<span class="px-1.5 py-0.5 rounded-full bg-stone-800/85 text-amber-200 text-[9.5px] font-black whitespace-nowrap">${lockInfo.shortBadge}</span>`
+            : ((isOwned && !isEq) ? '<span class="px-1.5 py-0.5 rounded-full f-badge-parch text-[10px] font-black whitespace-nowrap">보유</span>' : '')}
         </div>
-        <div class="h-[90px] flex items-center justify-center my-1 item-aura-${it.rarity}">
-          <img src="${getItemImgSrc(it)}" alt="${it.name}" loading="lazy" decoding="async" class="w-[82px] h-[82px] p-1 object-contain drop-shadow" />
+        <div class="h-[90px] flex items-center justify-center my-1 relative ${isLocked ? 'shop-silhouette-wrap' : 'item-aura-' + it.rarity}">
+          <img src="${getItemImgSrc(it)}" alt="${isLocked ? '미해금 장비' : it.name}" loading="lazy" decoding="async" class="w-[82px] h-[82px] p-1 object-contain ${isLocked ? 'equip-silhouette' : 'drop-shadow'}" />
         </div>
-        <div class="text-xs font-black text-amber-950 leading-snug line-clamp-2 min-h-[32px]">${it.name}</div>
-        <div class="wq-stat-inline">
+        <div class="text-xs font-black ${isLocked ? 'text-stone-600' : 'text-amber-950'} leading-snug line-clamp-2 min-h-[32px]">${isLocked ? `??? (${it.rarLabel} 미해금)` : it.name}</div>
+        <div class="wq-stat-inline ${isLocked ? 'opacity-55' : ''}">
           ${it.slot==='weapon'
             ? `<div class="wq-stat-line wq-stat-atk">⚔️ 공격력 +${(it.atkBonus||10).toLocaleString()}</div>`
             : `<div class="wq-stat-line wq-stat-hp">❤️ 체력 +${(it.hpBonus||0).toLocaleString()}</div><div class="wq-stat-line wq-stat-def">🛡️ 방어 +${(it.defBonus||0).toLocaleString()}</div>`}
@@ -2006,13 +2088,52 @@ function showBattleResultModal(isVictory) {
   }
 
   const pBtn = document.getElementById('resPrimaryBtn');
-  const nextLv = b.st.lv < 9 ? b.st.lv + 1 : b.st.lv;
-  if (isVictory && b.st.lv < 9) {
-    pBtn.textContent = `다음 스테이지 (Lv.${nextLv})`;
-    pBtn.onclick = () => { modal.classList.add('hidden'); startStage(nextLv); };
+  const retryBtn = document.getElementById('resRetryBtn');
+  const navRow = document.getElementById('resNavRow');
+  const maxLv = (Array.isArray(STAGES) && STAGES.length) ? STAGES[STAGES.length - 1].lv : 12;
+  const nextLv = b.st.lv < maxLv ? b.st.lv + 1 : b.st.lv;
+  pBtn.disabled = false;
+  pBtn.classList.remove('res-btn-disabled', 'opacity-60', 'cursor-not-allowed');
+  pBtn.classList.add('fantasy-btn-gold');
+  if (retryBtn) {
+    retryBtn.classList.add('hidden');
+    retryBtn.onclick = null;
+  }
+  if (navRow) {
+    navRow.classList.remove('res-nav-locked');
+  }
+
+  if (isVictory && b.mode === 'normal' && b.st.lv < maxLv) {
+    const reqClears = getRequiredClearsForNextStage(b.st.lv);
+    const curClears = getStageClearCount(currentUser, b.st.lv);
+    const remainClears = Math.max(0, reqClears - curClears);
+    const nextUnlocked = isStageUnlocked(currentUser, nextLv);
+    if (nextUnlocked || remainClears <= 0) {
+      const nextLabel = (typeof getShortGradeLabel === 'function') ? getShortGradeLabel(nextLv) : `Lv.${nextLv}`;
+      pBtn.textContent = `다음 스테이지 (${nextLabel})`;
+      pBtn.onclick = () => { modal.classList.add('hidden'); startStage(nextLv); };
+    } else {
+      // RC20 Fix 3: Disable Next Stage button & show exact remaining clears required + show Retry button
+      pBtn.disabled = true;
+      pBtn.classList.remove('fantasy-btn-gold');
+      pBtn.classList.add('res-btn-disabled', 'opacity-60', 'cursor-not-allowed');
+      pBtn.textContent = `🔒 다음 스테이지 (${remainClears}회 더 클리어 필요)`;
+      pBtn.onclick = null;
+      if (retryBtn) {
+        retryBtn.classList.remove('hidden');
+        retryBtn.textContent = `다시 도전 (${curClears}/${reqClears})`;
+        retryBtn.onclick = () => { modal.classList.add('hidden'); startStage(b.st.lv); };
+      }
+      if (navRow) navRow.classList.add('res-nav-locked');
+    }
   } else {
     pBtn.textContent = '다시 도전';
-    pBtn.onclick = () => { modal.classList.add('hidden'); startStage(b.st.lv); };
+    pBtn.onclick = () => {
+      modal.classList.add('hidden');
+      if (b.mode === 'idiom' && typeof startIdiomStage === 'function') startIdiomStage(b.st.id);
+      else if (b.mode === 'revenge' && typeof startRevengeBattle === 'function') startRevengeBattle();
+      else startStage(b.st.lv);
+    };
   }
   document.getElementById('resLobbyBtn').onclick = () => {
     modal.classList.add('hidden');
@@ -2058,7 +2179,7 @@ function renderCodexModal() {
     }))
   ];
   grid.innerHTML = entries.map(en => {
-    const imgSrc = MONS_SRC[en.monKey] || MONS_SRC.slime;
+    const imgSrc = resolveMonsterSrc(en.monKey);
     return `
       <div class="fantasy-card parchment-safe rounded-xl p-2.5 flex flex-col items-center text-center gap-1.5">
         <div class="text-[10px] font-black text-amber-800">${en.tag}</div>

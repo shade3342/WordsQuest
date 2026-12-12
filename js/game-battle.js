@@ -68,29 +68,65 @@ function updateBossTopHpBar(b) {
 
 // === js/battle-engine.js ===
 // 웨이브 진행·영단어 문제 출제·전투 판정·스테이지 클리어
+function _normWordKey(w) {
+  return String(w || '').trim().toLowerCase();
+}
+function _normMeaningKey(m) {
+  return String(m || '').split('/')[0].trim().toLowerCase();
+}
+function getUniqueVocabForLevel(lv) {
+  const raw = (VOCAB[String(lv)] || VOCAB['1'] || []);
+  const seen = new Set();
+  const out = [];
+  for (let i = 0; i < raw.length; i++) {
+    const item = raw[i];
+    if (!item || !item[0]) continue;
+    const k = _normWordKey(item[0]);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(item);
+  }
+  return out;
+}
+function isStageInStrictNoRepeatPhase(lv) {
+  if (!currentUser) return false;
+  const req = (typeof getRequiredClearsForNextStage === 'function') ? getRequiredClearsForNextStage(lv) : 1;
+  const cur = (typeof getStageClearCount === 'function') ? getStageClearCount(currentUser, lv) : 0;
+  return cur < req;
+}
 function buildPriorityVocabPool(lv) {
-  const raw = (VOCAB[String(lv)] || VOCAB['1'] || []).slice();
-  if (!currentUser) return shuffle(raw);
+  const uniqueRaw = getUniqueVocabForLevel(lv);
+  if (!currentUser) return shuffle(uniqueRaw);
   if (!currentUser.seen_words_by_stage || typeof currentUser.seen_words_by_stage !== 'object') {
     currentUser.seen_words_by_stage = {};
   }
-  const seenArr = Array.isArray(currentUser.seen_words_by_stage[String(lv)]) ? currentUser.seen_words_by_stage[String(lv)] : [];
-  const seenSet = new Set(seenArr);
-  const wrongSet = new Set((currentUser.wrong_words || []).map(w => String(w.word || '').toLowerCase()));
-  const wrongBucket = [];
-  const unseenBucket = [];
-  const seenBucket = [];
-  raw.forEach(item => {
-    const wKey = String(item[0] || '').toLowerCase();
-    if (wrongSet.has(wKey)) wrongBucket.push(item);
-    else if (!seenSet.has(wKey)) unseenBucket.push(item);
-    else seenBucket.push(item);
-  });
-  // If all words in this grade have been seen, reset seen tracker for fresh cycling
-  if (unseenBucket.length === 0 && seenBucket.length > 0) {
-    currentUser.seen_words_by_stage[String(lv)] = [];
+  const lvKey = String(lv);
+  const seenArr = Array.isArray(currentUser.seen_words_by_stage[lvKey]) ? currentUser.seen_words_by_stage[lvKey] : [];
+  const seenSet = new Set(seenArr.map(_normWordKey));
+  const strictNoRepeat = isStageInStrictNoRepeatPhase(lv);
+
+  if (strictNoRepeat) {
+    // While minimum stage clear requirement is NOT yet met:
+    // NEVER repeat words already seen in previous attempts (unless entire stage vocab is exhausted).
+    const unseenBucket = uniqueRaw.filter(item => !seenSet.has(_normWordKey(item[0])));
+    if (unseenBucket.length > 0) {
+      return shuffle(unseenBucket);
+    }
+    // Entire stage vocab exhausted — reset seen list cleanly for a fresh cycle
+    currentUser.seen_words_by_stage[lvKey] = [];
+    return shuffle(uniqueRaw);
   }
-  return [...shuffle(wrongBucket), ...shuffle(unseenBucket), ...shuffle(seenBucket)];
+
+  // Grinding phase (minimum clears met): previously seen words may reappear across retries,
+  // while b.runUsedWords still guarantees ZERO duplicate words within a single attempt.
+  const wrongSet = new Set((currentUser.wrong_words || []).map(w => _normWordKey(w.word)));
+  const wrongBucket = [];
+  const otherBucket = [];
+  uniqueRaw.forEach(item => {
+    if (wrongSet.has(_normWordKey(item[0]))) wrongBucket.push(item);
+    else otherBucket.push(item);
+  });
+  return [...shuffle(wrongBucket), ...shuffle(otherBucket)];
 }
 
 function startStage(lv) {
@@ -103,6 +139,7 @@ function startStage(lv) {
     st,
     pool,
     wordIdx: 0,
+    runUsedWords: new Set(),
     wave: 1,
     maxWaves: 6, // waves 1-5 normal/double + potion, wave 6 boss
     playerStats: getCurrentHeroStats(lv),
@@ -205,42 +242,99 @@ function setupWave() {
 
 function buildQuestion() {
   const b = battle;
-  const pool = b.pool;
-  const pick = () => {
-    if (b.wordIdx >= pool.length) {
-      let reshuffled = shuffle(pool);
-      if (reshuffled.length > 1 && reshuffled[0][0] === b.lastWord) {
+  if (!b.runUsedWords) b.runUsedWords = new Set();
+
+  const fullStageVocab = (b.mode === 'normal')
+    ? getUniqueVocabForLevel(b.st.lv || 1)
+    : (b.pool || []).slice();
+
+  const pick = (excludeWordKey = null) => {
+    const isAllowed = (item) => {
+      if (!item || !item[0]) return false;
+      const k = _normWordKey(item[0]);
+      if (!k) return false;
+      if (excludeWordKey && k === excludeWordKey) return false;
+      return !b.runUsedWords.has(k);
+    };
+
+    // Advance through current b.pool skipping any already used in this run
+    while (b.wordIdx < b.pool.length && !isAllowed(b.pool[b.wordIdx])) {
+      b.wordIdx++;
+    }
+
+    // If current pool ran out during this run, refill smartly without repeating words in this run
+    if (b.wordIdx >= b.pool.length) {
+      let fresh = fullStageVocab.filter(isAllowed);
+      if (fresh.length === 0) {
+        // Every unique word in the entire stage has been asked in this single run — reset run tracker
+        b.runUsedWords.clear();
+        if (b.mode === 'normal' && currentUser && currentUser.seen_words_by_stage) {
+          currentUser.seen_words_by_stage[String(b.st.lv || 1)] = [];
+        }
+        fresh = fullStageVocab.filter(item => {
+          const k = _normWordKey(item[0]);
+          return k && (!excludeWordKey || k !== excludeWordKey);
+        });
+      }
+      let reshuffled = shuffle(fresh.length ? fresh : b.pool);
+      if (reshuffled.length > 1 && _normWordKey(reshuffled[0][0]) === _normWordKey(b.lastWord)) {
         [reshuffled[0], reshuffled[1]] = [reshuffled[1], reshuffled[0]];
       }
       b.pool = reshuffled;
       b.wordIdx = 0;
     }
+
     const w = b.pool[b.wordIdx++];
+    const wk = _normWordKey(w[0]);
     b.lastWord = w[0];
+    if (wk) b.runUsedWords.add(wk);
+
     if (b.mode === 'normal' && currentUser) {
-      if (!currentUser.seen_words_by_stage) currentUser.seen_words_by_stage = {};
+      if (!currentUser.seen_words_by_stage || typeof currentUser.seen_words_by_stage !== 'object') {
+        currentUser.seen_words_by_stage = {};
+      }
       const sk = String(b.st.lv || 1);
       if (!Array.isArray(currentUser.seen_words_by_stage[sk])) currentUser.seen_words_by_stage[sk] = [];
-      const wk = String(w[0] || '').toLowerCase();
       if (wk && !currentUser.seen_words_by_stage[sk].includes(wk)) {
         currentUser.seen_words_by_stage[sk].push(wk);
+        // Immediately persist seen_words_by_stage to localStorage so retries never forget seen words
+        try {
+          const dbNow = getUsersDB();
+          dbNow[currentUser.user_id] = currentUser;
+          saveUsersDB(dbNow);
+        } catch (_) {}
       }
     }
     return w;
   };
+
   if (b.isDouble) {
     const w1 = pick();
-    let w2 = pick();
-    let guard = 0;
-    while (w2[0] === w1[0] && guard++ < 10) w2 = pick();
-    const others = shuffle(pool.filter(x => x[0] !== w1[0] && x[0] !== w2[0]));
-    const d0 = (others[0] || ['sun'])[0], d1 = (others[1] || ['cup'])[0], d2 = (others[2] || ['dog'])[0], d3 = (others[3] || ['pen'])[0];
+    const w1Key = _normWordKey(w1[0]);
+    const w2 = pick(w1Key);
+    const w2Key = _normWordKey(w2[0]);
+    const w1Mean = _normMeaningKey(w1[1]);
+    const w2Mean = _normMeaningKey(w2[1]);
+    const distractorBase = fullStageVocab.length >= 6 ? fullStageVocab : b.pool;
+    const others = shuffle(distractorBase.filter(x => {
+      const k = _normWordKey(x[0]);
+      const m = _normMeaningKey(x[1]);
+      return k && k !== w1Key && k !== w2Key && m !== w1Mean && m !== w2Mean;
+    }));
+    const fallbacks = ['sun', 'cup', 'dog', 'pen', 'map', 'hat', 'box', 'key'].filter(f => f !== w1Key && f !== w2Key);
+    const pickD = (idx) => (others[idx] ? others[idx][0] : fallbacks[idx % fallbacks.length]);
+    const d0 = pickD(0), d1 = pickD(1), d2 = pickD(2), d3 = pickD(3);
     const correctTxt = `${w1[0]} + ${w2[0]}`;
-    const candSet = new Set([correctTxt]);
+    const candSet = new Set([_normWordKey(correctTxt)]);
     const rawOpts = [{ text: correctTxt, ok: true }];
-    for (const c of [`${w1[0]} + ${d0}`, `${d1} + ${w2[0]}`, `${d2} + ${d3}`, `${d0} + ${d2}`, `${d1} + ${d3}`]) {
+    const candidates = [
+      `${w1[0]} + ${d0}`, `${d1} + ${w2[0]}`, `${d2} + ${d3}`,
+      `${d0} + ${d2}`, `${d1} + ${d3}`, `${d0} + ${d1}`, `${d2} + ${d0}`
+    ];
+    for (const c of candidates) {
       if (rawOpts.length >= 4) break;
-      if (!candSet.has(c)) { candSet.add(c); rawOpts.push({ text: c, ok: false }); }
+      const ck = _normWordKey(c);
+      if (!candSet.has(ck)) { candSet.add(ck); rawOpts.push({ text: c, ok: false }); }
     }
     const opts = shuffle(rawOpts);
     const k1 = w1[1].split('/')[0].trim(), k2 = w2[1].split('/')[0].trim();
@@ -248,29 +342,48 @@ function buildQuestion() {
     b.maxTimer = b.st.doubleTime || (b.st.time + 5);
   } else {
     const w = pick();
+    const ansKey = _normWordKey(w[0]);
+    const ansMean = _normMeaningKey(w[1]);
     const isIdiomQ = (b.mode === 'idiom') || (b.mode === 'revenge' && (w[2] === 'idiom' || (w[0] || '').includes(' ')));
-    let dSource = pool;
+    let dSource = (b.mode === 'normal') ? fullStageVocab : b.pool;
     if (b.mode === 'revenge') {
       if (isIdiomQ) {
         dSource = [].concat(IDIOMS.I1 || [], IDIOMS.I2 || [], IDIOMS.I3 || [], IDIOMS.I4 || []);
       } else {
         const lvKey = String(Math.max(1, Math.min(12, b.st.lv || 1)));
-        dSource = (VOCAB[lvKey] || VOCAB['1'] || []).filter(x => !x[0].includes(' '));
+        dSource = getUniqueVocabForLevel(lvKey).filter(x => !x[0].includes(' '));
       }
     }
-    const firstChar = (w[0] || '').trim().toLowerCase().charAt(0);
-    const cands = shuffle(dSource.filter(x => x[0] !== w[0] && (isIdiomQ ? true : !x[0].includes(' '))));
-    // Ensure distractors do NOT all share the same first letter as the answer!
-    const diffStart = cands.filter(x => (x[0] || '').trim().toLowerCase().charAt(0) !== firstChar);
-    const distractors = [];
-    const usedTxt = new Set([w[0]]);
-    for (const d of (diffStart.length >= 3 ? diffStart : cands)) {
-      if (distractors.length >= 3) break;
-      if (!usedTxt.has(d[0])) { usedTxt.add(d[0]); distractors.push(d); }
+    // Always guarantee enough distractors even if pool is tiny
+    if (!isIdiomQ && dSource.length < 8) {
+      dSource = dSource.concat(getUniqueVocabForLevel(b.st.lv || 1));
     }
-    for (const d of cands) {
-      if (distractors.length >= 3) break;
-      if (!usedTxt.has(d[0])) { usedTxt.add(d[0]); distractors.push(d); }
+    const firstChar = ansKey.charAt(0);
+    const cands = shuffle(dSource.filter(x => {
+      const k = _normWordKey(x[0]);
+      const m = _normMeaningKey(x[1]);
+      return k && k !== ansKey && m !== ansMean && (isIdiomQ ? true : !x[0].includes(' '));
+    }));
+    const diffStart = cands.filter(x => _normWordKey(x[0]).charAt(0) !== firstChar);
+    const distractors = [];
+    const usedWordKeys = new Set([ansKey]);
+    const usedMeanKeys = new Set([ansMean]);
+    const tryAdd = (arr) => {
+      for (const d of arr) {
+        if (distractors.length >= 3) break;
+        const dk = _normWordKey(d[0]);
+        const dm = _normMeaningKey(d[1]);
+        if (!dk || usedWordKeys.has(dk) || (dm && usedMeanKeys.has(dm))) continue;
+        usedWordKeys.add(dk);
+        if (dm) usedMeanKeys.add(dm);
+        distractors.push(d);
+      }
+    };
+    tryAdd(diffStart.length >= 3 ? diffStart : cands);
+    tryAdd(cands);
+    // Ultimate safety fallback from Lv.1 if somehow < 3 distractors
+    if (distractors.length < 3 && !isIdiomQ) {
+      tryAdd(shuffle(getUniqueVocabForLevel(1)));
     }
     const opts = shuffle([
       { text: w[0], ok: true },
@@ -2011,6 +2124,13 @@ document.getElementById('shopGrid').addEventListener('click', (e) => {
   if (!it) return;
   const eq = getClassEquipped(getActiveHeroClass());
 
+  const isOwnedNow = (currentUser.owned_items || []).includes(id);
+  const lockInfoNow = (typeof getEquipmentUnlockInfo === 'function') ? getEquipmentUnlockInfo(it, currentUser) : { unlocked: true, label: '' };
+  if (act === 'locked' || (act === 'buy' && !isOwnedNow && !lockInfoNow.unlocked)) {
+    playTone(190, 0.14, 'square');
+    renderShopModal(`"아직 해금되지 않은 장비예요! ${lockInfoNow.label} 후에 제작해 드릴게요."`);
+    return;
+  }
   if (act === 'buy') {
     if (currentUser.gold < it.price) {
       const need = (it.price - currentUser.gold).toLocaleString();
@@ -2272,6 +2392,7 @@ function startIdiomDungeon(tierId) {
     st,
     pool,
     wordIdx: 0,
+    runUsedWords: new Set(),
     wave: 1,
     maxWaves: 5,
     playerStats: getCurrentHeroStats(st.lv),
