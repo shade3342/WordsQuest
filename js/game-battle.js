@@ -2054,8 +2054,24 @@ document.getElementById('shopToggleAfford').addEventListener('click', () => {
   shopOnlyAfford = !shopOnlyAfford;
   renderShopModal();
 });
-document.getElementById('shopSortSelect').addEventListener('change', (e) => {
-  shopSortBy = e.target.value;
+const _shopSortModal = document.getElementById('shopSortModal');
+document.getElementById('shopSortBtn').addEventListener('click', () => {
+  if (typeof updateShopSortUI === 'function') updateShopSortUI();
+  if (_shopSortModal) _shopSortModal.classList.remove('hidden');
+});
+document.getElementById('shopSortCloseBtn').addEventListener('click', () => {
+  if (_shopSortModal) _shopSortModal.classList.add('hidden');
+});
+if (_shopSortModal) {
+  _shopSortModal.addEventListener('click', (e) => {
+    if (e.target === _shopSortModal) _shopSortModal.classList.add('hidden');
+  });
+}
+document.getElementById('shopSortOptions').addEventListener('click', (e) => {
+  const btn = e.target.closest('.shop-sort-opt');
+  if (!btn) return;
+  shopSortBy = btn.dataset.sort || 'tier_asc';
+  if (_shopSortModal) _shopSortModal.classList.add('hidden');
   renderShopModal();
 });
 

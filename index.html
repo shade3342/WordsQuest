@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=rc15" />
   <title>워드 크로니클 — 밝은 2D 판타지 리뉴얼 &amp; 신규 성기사 풀 모션</title>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./app.css?v=rc22a" />
+  <link rel="stylesheet" href="./app.css?v=rc23a" />
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -471,17 +471,38 @@
           <button id="shopToggleUnowned" type="button" class="px-2.5 py-1 f-btn-wood text-[11px] font-black">미보유만</button>
           <button id="shopToggleAfford" type="button" class="px-2.5 py-1 f-btn-wood text-[11px] font-black">구매 가능만</button>
         </div>
-        <select id="shopSortSelect" class="px-2 py-1 rounded-lg f-input text-[11px] font-black">
-          <option value="tier_asc">등급 낮은순</option>
-          <option value="tier_desc">등급 높은순</option>
-          <option value="price_asc">가격 낮은순</option>
-          <option value="price_desc">가격 높은순</option>
-        </select>
+        <button id="shopSortBtn" type="button" class="px-2.5 py-1 rounded-lg f-btn-wood text-[11px] font-black flex items-center gap-1 whitespace-nowrap">
+          <span id="shopSortLabel">등급 낮은순</span>
+          <span class="text-[9px] opacity-80">▾</span>
+        </button>
       </div>
 
       <div id="shopGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 pb-4"></div>
     </section>
   </main>
+
+
+  <!-- ==================== SHOP SORT MODAL (GAME-STYLED SELECTOR) ==================== -->
+  <div id="shopSortModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+    <div class="w-full max-w-xs diablo-panel parchment-safe rc-modal-safe rounded-2xl shadow-2xl space-y-2.5 text-center">
+      <h3 class="fantasy-title text-base font-black text-amber-950">정렬 기준 선택</h3>
+      <div id="shopSortOptions" class="space-y-1.5">
+        <button type="button" data-sort="tier_asc" class="shop-sort-opt w-full py-2.5 px-3 rounded-xl fantasy-btn-gold text-xs font-black flex items-center justify-between">
+          <span>등급 낮은순</span><span>✓</span>
+        </button>
+        <button type="button" data-sort="tier_desc" class="shop-sort-opt w-full py-2.5 px-3 rounded-xl f-btn-wood text-xs font-black flex items-center justify-between">
+          <span>등급 높은순</span><span></span>
+        </button>
+        <button type="button" data-sort="price_asc" class="shop-sort-opt w-full py-2.5 px-3 rounded-xl f-btn-wood text-xs font-black flex items-center justify-between">
+          <span>가격 낮은순</span><span></span>
+        </button>
+        <button type="button" data-sort="price_desc" class="shop-sort-opt w-full py-2.5 px-3 rounded-xl f-btn-wood text-xs font-black flex items-center justify-between">
+          <span>가격 높은순</span><span></span>
+        </button>
+      </div>
+      <button id="shopSortCloseBtn" type="button" class="w-full py-2 rounded-xl f-btn-wood text-xs font-black opacity-90">닫기</button>
+    </div>
+  </div>
 
   <!-- ==================== BUY CONFIRMATION MODAL (PREVENTS ACCIDENTAL 1-TAP GOLD LOSS!) ==================== -->
   <div id="buyConfirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
@@ -596,18 +617,18 @@
   </div>
 
     <!-- Data Modules -->
-  <script src="./js/data-world.js?v=rc22a"></script>
-  <script src="./js/pack-ui.js?v=rc22a"></script>
-  <script src="./js/pack-bg.js?v=rc22a"></script>
-  <script src="./js/pack-monsters-1.js?v=rc22a"></script>
-  <script src="./js/pack-monsters-2.js?v=rc22a"></script>
-  <script src="./js/pack-monsters-3.js?v=rc22a"></script>
-  <script src="./js/pack-equip-pal.js?v=rc22a"></script>
-  <script src="./js/pack-equip-arc.js?v=rc22a"></script>
-  <script src="./js/pack-equip-mag.js?v=rc22a"></script>
-  <script src="./js/pack-audio.js?v=rc22a"></script>
-  <script src="./js/data-items.js?v=rc22a"></script>
-  <script src="./js/game-core.js?v=rc22a"></script>
-  <script src="./js/game-battle.js?v=rc22a"></script>
+  <script src="./js/data-world.js?v=rc23a"></script>
+  <script src="./js/pack-ui.js?v=rc23a"></script>
+  <script src="./js/pack-bg.js?v=rc23a"></script>
+  <script src="./js/pack-monsters-1.js?v=rc23a"></script>
+  <script src="./js/pack-monsters-2.js?v=rc23a"></script>
+  <script src="./js/pack-monsters-3.js?v=rc23a"></script>
+  <script src="./js/pack-equip-pal.js?v=rc23a"></script>
+  <script src="./js/pack-equip-arc.js?v=rc23a"></script>
+  <script src="./js/pack-equip-mag.js?v=rc23a"></script>
+  <script src="./js/pack-audio.js?v=rc23a"></script>
+  <script src="./js/data-items.js?v=rc23a"></script>
+  <script src="./js/game-core.js?v=rc23a"></script>
+  <script src="./js/game-battle.js?v=rc23a"></script>
 </body>
 </html>

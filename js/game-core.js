@@ -1343,18 +1343,53 @@ let pendingBuyItemId = null;
 const SLOT_LABELS = { all: '전체', weapon: '무기', armor: '갑옷', helm: '투구', cape: '망토', boots: '신발' };
 
 
+const SHOP_SORT_LABELS = {
+  tier_asc: '등급 낮은순',
+  tier_desc: '등급 높은순',
+  price_asc: '가격 낮은순',
+  price_desc: '가격 높은순'
+};
+
+function updateShopSortUI() {
+  const lbl = document.getElementById('shopSortLabel');
+  if (lbl) lbl.textContent = SHOP_SORT_LABELS[shopSortBy] || '등급 낮은순';
+  document.querySelectorAll('#shopSortOptions .shop-sort-opt').forEach(btn => {
+    const active = btn.dataset.sort === shopSortBy;
+    btn.className = active
+      ? 'shop-sort-opt w-full py-2.5 px-3 rounded-xl fantasy-btn-gold text-xs font-black flex items-center justify-between'
+      : 'shop-sort-opt w-full py-2.5 px-3 rounded-xl f-btn-wood text-xs font-black flex items-center justify-between opacity-90';
+    const spans = btn.querySelectorAll('span');
+    if (spans.length >= 2) spans[1].textContent = active ? '✓' : '';
+  });
+}
+
 function formatSetBadgeHtml(it, eqSetCounts, isLocked = false) {
   if (!it) return '';
-  const tierCode = 'S' + String(it.tier || 1).padStart(2, '0');
   if (isLocked) {
-    return `<div class="mt-0.5 text-[9.5px] font-extrabold text-stone-600 truncate">🏷️ ${tierCode} · 미해금 세트</div>`;
+    return `<div class="mt-0.5 px-1.5 py-0.5 rounded bg-stone-200/80 border border-stone-400/60 text-[10px] font-extrabold text-stone-600 leading-tight break-keep">🔒 미해금 세트</div>`;
   }
-  const sName = it.setName || (it.setId || tierCode);
+  const sName = it.setName || '';
+  if (!sName) return '';
   const cnt = (eqSetCounts && it.setId) ? (eqSetCounts[it.setId] || 0) : 0;
   const cntTag = (it.slot !== 'weapon' && cnt > 0)
     ? ` <span class="font-black ${cnt >= 2 ? 'text-emerald-800' : 'text-amber-800'}">(${cnt}/4)</span>`
     : '';
-  return `<div class="mt-0.5 px-1.5 py-0.5 rounded bg-amber-100/80 border border-amber-400/70 text-[9.5px] font-extrabold text-amber-900 truncate" title="${sName}">🏷️ ${tierCode} · ${sName}${cntTag}</div>`;
+  let bonusHtml = '';
+  if (it.slot !== 'weapon') {
+    const rank = getRarityRank(it);
+    const sbTbl = ARMOR_SET_BONUS_TABLE[rank];
+    if (sbTbl) {
+      const atkP = Math.round(sbTbl.atkPct * 100);
+      const goldP = Math.round(sbTbl.goldPct * 100);
+      const p2 = `<span class="${cnt >= 2 ? 'text-emerald-800 font-black' : ''}">2셋 공+${atkP}%${cnt >= 2 ? '✓' : ''}</span>`;
+      const p4 = `<span class="${cnt >= 4 ? 'text-emerald-800 font-black' : ''}">4셋 골드+${goldP}%${cnt >= 4 ? '✓' : ''}</span>`;
+      const boxCls = cnt >= 2
+        ? 'bg-emerald-50 border-emerald-400/80 text-emerald-900'
+        : 'bg-amber-50/90 border-amber-300/75 text-amber-900';
+      bonusHtml = `<div class="mt-0.5 px-1.5 py-0.5 rounded border ${boxCls} text-[9.5px] font-bold leading-tight break-keep">✨ ${p2} · ${p4}</div>`;
+    }
+  }
+  return `<div class="mt-0.5 px-1.5 py-0.5 rounded bg-amber-100/85 border border-amber-400/75 text-[10px] font-extrabold text-amber-950 leading-tight break-keep">🏷️ ${sName}${cntTag}</div>${bonusHtml}`;
 }
 
 function renderDiabloModal() {
@@ -1479,6 +1514,7 @@ function renderShopModal(dialogueMsg = null) {
   if (uBtn) uBtn.className = shopOnlyUnowned ? 'px-2.5 py-1 rounded-lg fantasy-btn-gold text-[11px] font-black' : 'px-2.5 py-1 rounded-lg f-btn-wood text-[11px] font-black opacity-85';
   const aBtn = document.getElementById('shopToggleAfford');
   if (aBtn) aBtn.className = shopOnlyAfford ? 'px-2.5 py-1 rounded-lg fantasy-btn-gold text-[11px] font-black' : 'px-2.5 py-1 rounded-lg f-btn-wood text-[11px] font-black opacity-85';
+  updateShopSortUI();
 
   let list = classItems.slice();
   if (shopSlotFilter !== 'all') list = list.filter(c => c.slot === shopSlotFilter);
