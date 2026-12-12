@@ -527,7 +527,7 @@ function triggerHeroAction(anim, isUlt = false) {
       const _kW = gCanvas ? (gCanvas._logicalW || gCanvas.width || 530) : 530;
       const _kH = gCanvas ? (gCanvas._logicalH || gCanvas.height || 440) : 440;
       const _kDs = getHeroDrawSize('knight', _kH);
-      const targetX = Math.max(b.baseHeroX + 40, getTargetHitX(b, _kW, _kH) - Math.round(_kDs * 0.30));
+      const targetX = Math.max(b.baseHeroX + 40, getTargetHitX(b, _kW, _kH) - Math.round(_kDs * 0.44));
       b.heroAnim = 'run';
       b.heroFrame = 0;
       b.heroAccum = 0;
@@ -563,7 +563,7 @@ function triggerHeroAction(anim, isUlt = false) {
         hero: activeHc,
         type: vType,
         elapsed: 0,
-        delay: activeHc === 'mage' ? (isUlt ? 0.36 : 0.28) : (isUlt ? 0.20 : 0.24),
+        delay: activeHc === 'mage' ? (isUlt ? 0.24 : 0.26) : (isUlt ? 0.20 : 0.24),
         fps: activeHc === 'mage' ? (isUlt ? 12.5 : 14.3) : (isUlt ? 18 : 16),
         frames: vFrames,
         hitTriggered: false
@@ -774,11 +774,13 @@ function gameLoop(ts) {
     const animFps = getHeroAnimFps(hMeta, b.heroAnim);
     b.heroAccum += dt * animFps;
     if (b.heroAccum >= 1) {
-      const step = Math.floor(b.heroAccum);
-      b.heroAccum -= step;
       if (ONE_SHOT_ANIMS.has(b.heroAnim)) {
-        b.heroFrame = Math.min(maxF - 1, b.heroFrame + step);
+        // RC18: Never skip swing/slash frames on one-shot combat animations!
+        b.heroAccum = Math.min(b.heroAccum - 1, 0.5);
+        b.heroFrame = Math.min(maxF - 1, b.heroFrame + 1);
       } else {
+        const step = Math.floor(b.heroAccum);
+        b.heroAccum -= step;
         b.heroFrame = (b.heroFrame + step) % maxF;
       }
     }
@@ -827,7 +829,8 @@ function gameLoop(ts) {
         }
       } else if (md.stage === 'strike') {
         b.heroX = md.targetX;
-        if (!md.hitDone && md.t >= md.strikeDur * 0.42) {
+        const strikeMaxF = (hMeta.frames && hMeta.frames[md.strikeAnim]) || 12;
+        if (!md.hitDone && (b.heroFrame >= 5 || md.t >= md.strikeDur * 0.45)) {
           md.hitDone = true;
           b.enemyShake = md.isUlt ? 1.6 : 1.1;
           playTone(md.isUlt ? 840 : 600, 0.15, 'triangle');
@@ -836,7 +839,7 @@ function gameLoop(ts) {
             md.onImpact();
           }
         }
-        if (md.t >= md.strikeDur) {
+        if (b.heroFrame >= strikeMaxF - 1 && md.t >= md.strikeDur) {
           md.stage = 'dashBack';
           md.t = 0;
           b.heroAnim = 'run';
@@ -1336,35 +1339,68 @@ function gameLoop(ts) {
         const vImg = IMGS.vfx[vf.hero] && IMGS.vfx[vf.hero][vf.type];
         if (vImg && vImg.complete && vImg.naturalWidth) {
           const isMageUlt = (vf.hero === 'mage' && vf.type === 'ultimate');
-          const flyFrames = vf.hero === 'mage' ? (vf.type === 'ultimate' ? 4 : 3) : 7;
-          const isFlying = (flyFrames > 0 && vfIdx < flyFrames);
-          const vsz = vf.hero === 'mage'
-            ? (isFlying ? 230 : 285)
-            : (isFlying ? 175 : 255);
           const heroDs = getHeroDrawSize(vf.hero, H);
           const heroDrawY = groundY - heroDs + Math.round(heroDs * 0.055);
-          const startX = heroX + (vf.hero === 'mage' ? Math.round(heroDs * 0.35) : Math.round(heroDs * 0.33));
-          const startY = heroDrawY + (vf.hero === 'mage' ? Math.round(heroDs * 0.44) : Math.round(heroDs * 0.49));
+          const startX = heroX + (vf.hero === 'mage' ? Math.round(heroDs * 0.28) : Math.round(heroDs * 0.33));
+          const startY = heroDrawY + (vf.hero === 'mage' ? Math.round(heroDs * 0.42) : Math.round(heroDs * 0.49));
           const targetX = getTargetHitX(b, W, H);
-          const dxLine = targetX - startX;
-          let vx, vy;
-          if (isFlying) {
-            vx = startX + Math.min(1, (t * vf.fps) / flyFrames) * dxLine;
-            vy = startY;
-          } else {
-            if (!vf.hitTriggered) {
-              vf.hitTriggered = true;
-              b.enemyShake = 1.6;
-              playTone(880, 0.16, 'triangle');
-            }
-            vx = targetX;
-            vy = startY;
-          }
-          gCtx.save();
           const vCell = vImg.naturalHeight || 160;
           const vMaxF = Math.max(1, Math.floor(vImg.naturalWidth / vCell));
           const safeVf = Math.min(vfIdx, vMaxF - 1);
-          gCtx.drawImage(vImg, safeVf * vCell, 0, vCell, vCell, vx - vsz / 2, vy - vsz / 2, vsz, vsz);
+          gCtx.save();
+          if (isMageUlt) {
+            // RC18: Continuous connected Laser Beam from Mage staff crystal tip straight into monster (ZERO gap!)
+            if (vfIdx <= 4) {
+              const reach = Math.min(1, (t * vf.fps + 0.8) / 2.2);
+              const fullSpan = Math.max(140, (targetX - startX) + 52);
+              const beamW = Math.round(fullSpan * reach);
+              const beamH = Math.round(heroDs * 0.78);
+              if (reach >= 0.85 && !vf.hitTriggered) {
+                vf.hitTriggered = true;
+                b.enemyShake = 1.6;
+                playTone(880, 0.16, 'triangle');
+              }
+              gCtx.drawImage(vImg, safeVf * vCell, 0, vCell, vCell, startX - 4, startY - beamH / 2, beamW, beamH);
+              // Blazing staff-crystal origin flare so beam emerges seamlessly from crystal tip with zero hard edge
+              const flareR = Math.round(heroDs * 0.24);
+              const fg = gCtx.createRadialGradient(startX, startY, 2, startX, startY, flareR);
+              fg.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+              fg.addColorStop(0.32, 'rgba(254, 240, 138, 0.92)');
+              fg.addColorStop(0.68, 'rgba(125, 211, 252, 0.45)');
+              fg.addColorStop(1, 'rgba(125, 211, 252, 0)');
+              gCtx.fillStyle = fg;
+              gCtx.beginPath();
+              gCtx.arc(startX, startY, flareR, 0, Math.PI * 2);
+              gCtx.fill();
+            } else {
+              if (!vf.hitTriggered) {
+                vf.hitTriggered = true;
+                b.enemyShake = 1.6;
+                playTone(880, 0.16, 'triangle');
+              }
+              const expSz = 290;
+              gCtx.drawImage(vImg, safeVf * vCell, 0, vCell, vCell, targetX - expSz / 2, startY - expSz / 2, expSz, expSz);
+            }
+          } else {
+            const flyFrames = 7;
+            const isFlying = (vfIdx < flyFrames);
+            const vsz = isFlying ? 175 : 255;
+            const dxLine = targetX - startX;
+            let vx, vy;
+            if (isFlying) {
+              vx = startX + Math.min(1, (t * vf.fps) / flyFrames) * dxLine;
+              vy = startY;
+            } else {
+              if (!vf.hitTriggered) {
+                vf.hitTriggered = true;
+                b.enemyShake = 1.6;
+                playTone(880, 0.16, 'triangle');
+              }
+              vx = targetX;
+              vy = startY;
+            }
+            gCtx.drawImage(vImg, safeVf * vCell, 0, vCell, vCell, vx - vsz / 2, vy - vsz / 2, vsz, vsz);
+          }
           gCtx.restore();
         }
         return true;
