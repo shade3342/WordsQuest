@@ -563,8 +563,8 @@ function triggerHeroAction(anim, isUlt = false) {
         hero: activeHc,
         type: vType,
         elapsed: 0,
-        delay: activeHc === 'mage' ? (isUlt ? 0.18 : 0.22) : (isUlt ? 0.20 : 0.24),
-        fps: activeHc === 'mage' ? (isUlt ? 20 : 14) : (isUlt ? 18 : 16),
+        delay: activeHc === 'mage' ? (isUlt ? 0.36 : 0.28) : (isUlt ? 0.20 : 0.24),
+        fps: activeHc === 'mage' ? (isUlt ? 12.5 : 14.3) : (isUlt ? 18 : 16),
         frames: vFrames,
         hitTriggered: false
       };
@@ -1287,9 +1287,11 @@ function gameLoop(ts) {
         if (vImg && vImg.complete && vImg.naturalWidth && vfIdx < b.vfx.frames) {
           const isUltVfx = b.vfx.type === 'ultimate';
           const isMageUlt = (activeHc === 'mage' && isUltVfx);
-          const flyFrames = isMageUlt ? 9 : 7;
+          const flyFrames = activeHc === 'mage' ? (isUltVfx ? 4 : 3) : 7;
           const isFlying = (flyFrames > 0 && vfIdx < flyFrames);
-          const vsz = isUltVfx ? (isFlying ? 175 : 255) : 165;
+          const vsz = activeHc === 'mage'
+            ? (isUltVfx ? (isFlying ? 230 : 285) : (isFlying ? 175 : 225))
+            : (isUltVfx ? (isFlying ? 175 : 255) : 165);
           // RC9b: Strict horizontal straight flight (0deg, zero tilt/rotation) using original VFX sprite animation!
           const heroDs = getHeroDrawSize(activeHc, H);
           const heroDrawY = groundY - heroDs + Math.round(heroDs * 0.055);
@@ -1334,9 +1336,11 @@ function gameLoop(ts) {
         const vImg = IMGS.vfx[vf.hero] && IMGS.vfx[vf.hero][vf.type];
         if (vImg && vImg.complete && vImg.naturalWidth) {
           const isMageUlt = (vf.hero === 'mage' && vf.type === 'ultimate');
-          const flyFrames = isMageUlt ? 9 : 7;
+          const flyFrames = vf.hero === 'mage' ? (vf.type === 'ultimate' ? 4 : 3) : 7;
           const isFlying = (flyFrames > 0 && vfIdx < flyFrames);
-          const vsz = isFlying ? 175 : 255;
+          const vsz = vf.hero === 'mage'
+            ? (isFlying ? 230 : 285)
+            : (isFlying ? 175 : 255);
           const heroDs = getHeroDrawSize(vf.hero, H);
           const heroDrawY = groundY - heroDs + Math.round(heroDs * 0.055);
           const startX = heroX + (vf.hero === 'mage' ? Math.round(heroDs * 0.35) : Math.round(heroDs * 0.33));

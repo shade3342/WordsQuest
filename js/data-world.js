@@ -182,44 +182,44 @@ const HERO_STRIPS_SRC = {
     "victory": "./assets/heroes/knight/victory.webp?v=rc16"
   },
   "archer": {
-    "idle": "./assets/heroes/archer/idle.webp?v=rc16",
-    "walk": "./assets/heroes/archer/walk.webp?v=rc16",
-    "run": "./assets/heroes/archer/run.webp?v=rc16",
-    "attack1": "./assets/heroes/archer/attack1.webp?v=rc16",
-    "ultimate": "./assets/heroes/archer/ultimate.webp?v=rc16",
-    "hurt": "./assets/heroes/archer/hurt.webp?v=rc16",
-    "death": "./assets/heroes/archer/death.webp?v=rc16",
-    "victory": "./assets/heroes/archer/victory.webp?v=rc16"
+    "idle": "./assets/heroes/archer/idle.webp?v=rc17",
+    "walk": "./assets/heroes/archer/walk.webp?v=rc17",
+    "run": "./assets/heroes/archer/run.webp?v=rc17",
+    "attack1": "./assets/heroes/archer/attack1.webp?v=rc17",
+    "ultimate": "./assets/heroes/archer/ultimate.webp?v=rc17",
+    "hurt": "./assets/heroes/archer/hurt.webp?v=rc17",
+    "death": "./assets/heroes/archer/death.webp?v=rc17",
+    "victory": "./assets/heroes/archer/victory.webp?v=rc17"
   },
   "mage": {
-    "idle": "./assets/heroes/mage/idle.webp?v=rc10",
-    "walk": "./assets/heroes/mage/walk.webp?v=rc10",
-    "run": "./assets/heroes/mage/run.webp?v=rc10",
-    "attack1": "./assets/heroes/mage/attack1.webp?v=rc10",
-    "ultimate": "./assets/heroes/mage/ultimate.webp?v=rc10",
-    "hurt": "./assets/heroes/mage/hurt.webp?v=rc10",
-    "death": "./assets/heroes/mage/death.webp?v=rc10",
-    "victory": "./assets/heroes/mage/victory.webp?v=rc10"
+    "idle": "./assets/heroes/mage/idle.webp?v=rc17",
+    "walk": "./assets/heroes/mage/walk.webp?v=rc17",
+    "run": "./assets/heroes/mage/run.webp?v=rc17",
+    "attack1": "./assets/heroes/mage/attack1.webp?v=rc17",
+    "ultimate": "./assets/heroes/mage/ultimate.webp?v=rc17",
+    "hurt": "./assets/heroes/mage/hurt.webp?v=rc17",
+    "death": "./assets/heroes/mage/death.webp?v=rc17",
+    "victory": "./assets/heroes/mage/victory.webp?v=rc17"
   }
 };
 const HERO_PORTRAITS_SRC = {
   "knight": "./assets/heroes/knight/portrait.webp?v=rc10",
-  "archer": "./assets/heroes/archer/portrait.webp?v=rc10",
-  "mage": "./assets/heroes/mage/portrait.webp?v=rc10"
+  "archer": "./assets/heroes/archer/portrait.webp?v=rc17",
+  "mage": "./assets/heroes/mage/portrait.webp?v=rc17"
 };
 const HERO_FULL_SRC = {
   "knight": "./assets/heroes/knight/full.webp?v=rc10",
-  "archer": "./assets/heroes/archer/full.webp?v=rc10",
-  "mage": "./assets/heroes/mage/full.webp?v=rc10"
+  "archer": "./assets/heroes/archer/full.webp?v=rc17",
+  "mage": "./assets/heroes/mage/full.webp?v=rc17"
 };
 const HERO_VFX_SRC = {
   "archer": {
-    "normal": "./assets/heroes/archer/vfx_normal.webp?v=rc10",
-    "ultimate": "./assets/heroes/archer/vfx_ultimate.webp?v=rc10"
+    "normal": "./assets/heroes/archer/vfx_normal.webp?v=rc17",
+    "ultimate": "./assets/heroes/archer/vfx_ultimate.webp?v=rc17"
   },
   "mage": {
-    "normal": "./assets/heroes/mage/vfx_normal.webp?v=rc10",
-    "ultimate": "./assets/heroes/mage/vfx_ultimate.webp?v=rc10"
+    "normal": "./assets/heroes/mage/vfx_normal.webp?v=rc17",
+    "ultimate": "./assets/heroes/mage/vfx_ultimate.webp?v=rc17"
   }
 };
 const HERO_META = {
@@ -307,7 +307,7 @@ const HERO_META = {
   },
   "mage": {
     "name": "빛의 마법사",
-    "sub": "순백의 성광 마법사 · 천공 성광 마법",
+    "sub": "MageAction 신규 HD 빛의 마법사 · 원화 비율·발사체·음성 정본",
     "desc": "순백의 성광 마력을 다루는 고귀한 빛의 마법사입니다. 찬란한 성광 마법진을 전개해 눈부신 빛의 마법으로 몬스터를 제압합니다.",
     "ultName": "✨ 궁극기: 셀레스티얼 라이트 노바!",
     "role": "원거리 광역 · 성광 마법",
@@ -315,35 +315,37 @@ const HERO_META = {
     "themeFrom": "#1d4ed8",
     "themeGlow": "rgba(125, 211, 252, 0.42)",
     "accentText": "text-sky-200",
-    "fps": 18,
+    "cellSize": 512,
+    "grid": { "idle":[4,3], "walk":[4,3], "run":[4,3], "attack1":[4,3], "attack2":[4,3], "ultimate":[4,3], "hurt":[4,2], "death":[4,3], "victory":[4,3], "heal":[4,3] },
+    "fps": 12.5,
     "frames": {
-      "idle": 24,
+      "idle": 12,
       "walk": 12,
       "run": 12,
-      "attack1": 24,
-      "ultimate": 24,
-      "hurt": 24,
-      "death": 24,
+      "attack1": 12,
+      "ultimate": 12,
+      "hurt": 8,
+      "death": 12,
       "victory": 12,
-      "attack2": 24,
-      "heal": 24
+      "attack2": 12,
+      "heal": 12
     },
-    "vfxColor": "#7dd3fc",
+    "vfxColor": "#fbbf24",
     "animFps": {
-      "idle": 14,
-      "walk": 8,
-      "run": 11,
-      "attack1": 22,
-      "attack2": 22,
-      "ultimate": 20,
-      "hurt": 20,
-      "death": 16,
-      "victory": 8,
-      "heal": 16
+      "idle": 9.1,
+      "walk": 11.1,
+      "run": 12.5,
+      "attack1": 12.5,
+      "attack2": 12.5,
+      "ultimate": 11.1,
+      "hurt": 9.4,
+      "death": 6.5,
+      "victory": 7.8,
+      "heal": 7.8
     },
     "vfxFrames": {
-      "normal": 24,
-      "ultimate": 24
+      "normal": 12,
+      "ultimate": 12
     }
   }
 };

@@ -4697,7 +4697,6 @@ body.battle-mode > header.fantasy-header {
 #btn-ult-charge.is-ready .ult-aura-flare,
 #btn-ult-charge[data-charge="2"] .ult-aura-flare {
   opacity: 1 !important;
-  transform: scale(1) !important;
   background:
     conic-gradient(from 0deg,
       var(--ult-aura-a) 0deg, transparent 36deg,
@@ -5170,12 +5169,12 @@ body.battle-mode #thumbActionBar {
 }
 @keyframes ultAuraFlarePulse {
   0%, 100% {
-    opacity: 0.55;
-    transform: translate(-50%, -50%) scale(1.0);
+    opacity: 0.72;
+    transform: scale(0.96);
   }
   50% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1.18);
+    transform: scale(1.10);
   }
 }
 body.battle-mode #btn-ult-charge.is-ready,
@@ -5187,10 +5186,14 @@ body.battle-mode #btn-ult-charge[data-charge="2"],
 body.battle-mode #btn-ult-charge.is-ready .ult-aura-flare,
 body.battle-mode #btn-ult-charge[data-charge="2"] .ult-aura-flare {
   position: absolute !important;
-  top: 50% !important;
-  left: 50% !important;
-  width: 112% !important;
-  height: 112% !important;
+  inset: -4px !important;
+  top: -4px !important;
+  right: -4px !important;
+  bottom: -4px !important;
+  left: -4px !important;
+  width: auto !important;
+  height: auto !important;
+  transform-origin: center center !important;
   border-radius: 9999px !important;
   pointer-events: none !important;
   animation: ultAuraFlarePulse 1.15s infinite ease-in-out !important;
