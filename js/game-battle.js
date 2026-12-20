@@ -1,3 +1,36 @@
+
+// RC32: Preserve English proper noun capitalization (days, months, I, countries/languages, DB-capitalized entries)
+const PROPER_NOUN_MAP = {
+  monday:'Monday', tuesday:'Tuesday', wednesday:'Wednesday', thursday:'Thursday',
+  friday:'Friday', saturday:'Saturday', sunday:'Sunday',
+  january:'January', february:'February', march:'March', april:'April', may:'May',
+  june:'June', july:'July', august:'August', september:'September', october:'October',
+  november:'November', december:'December',
+  korea:'Korea', korean:'Korean', english:'English', america:'America', american:'American',
+  china:'China', chinese:'Chinese', japan:'Japan', japanese:'Japanese',
+  france:'France', french:'French', spain:'Spain', spanish:'Spanish',
+  germany:'Germany', german:'Germany', christmas:'Christmas', halloween:'Halloween'
+};
+function formatDisplayEnglish(str) {
+  if (!str) return '';
+  return String(str).replace(/\b([A-Za-z]+(?:'[A-Za-z]+)?)\b/g, (tok) => {
+    const low = tok.toLowerCase();
+    if (PROPER_NOUN_MAP[low]) return PROPER_NOUN_MAP[low];
+    if (low === 'i' || /^i'(m|ll|ve|d)$/.test(low)) return 'I' + tok.slice(1).toLowerCase();
+    return tok;
+  });
+}
+
+
+function uiIcon(name, cls = '') {
+  return `<img src="./assets/ui/ic_${name}.webp?v=rc32" alt="" class="ui-ic ${cls}" aria-hidden="true">`;
+}
+function normalizeEnDisplay(str) {
+  if (!str || typeof str !== 'string') return str;
+  const keepUpper = new Set(['I', 'TV', 'OK', 'PC', 'ID', 'AI', 'DNA', 'UFO', 'SNS', 'GPS', 'CEO', 'VIP', 'USA', 'UK', 'UN', 'EU', 'AM', 'PM', 'CD', 'DJ']);
+  return str.replace(/\b[A-Z]{2,}\b/g, (m) => keepUpper.has(m) ? m : m.toLowerCase());
+}
+
 // === RC13 Battle Helpers: Hero Lock, Dynamic Scale & Boss Top HP Bar ===
 const SMALL_MONSTERS = new Set(['slime', 'king_slime', 'mushroom_imp', 'hornet_wasp', 'crystal_bat', 'scarab_beetle', 'fire_imp', 'lava_salamander', 'void_stalker']);
 const MON_VIS_RATIO = {
@@ -60,7 +93,7 @@ function updateBossTopHpBar(b) {
   const valEl = document.getElementById('bossTopVal');
   const fillEl = document.getElementById('bossTopFill');
   const whiteEl = document.getElementById('bossTopWhite');
-  if (nameEl) nameEl.textContent = '👑 ' + (b.st.bossName || 'BOSS');
+  if (nameEl) nameEl.innerHTML = `${uiIcon('crown', 'ui-ic-sm')} ${b.st.bossName || 'BOSS'}`;
   if (valEl) valEl.textContent = `${cur.toLocaleString()} / ${max.toLocaleString()}`;
   if (fillEl) fillEl.style.width = `${Math.max(0, Math.min(100, (cur / max) * 100))}%`;
   if (whiteEl) whiteEl.style.width = `${Math.max(0, Math.min(100, (wHp / max) * 100))}%`;
@@ -94,42 +127,40 @@ function isStageInStrictNoRepeatPhase(lv) {
   const cur = (typeof getStageClearCount === 'function') ? getStageClearCount(currentUser, lv) : 0;
   return cur < req;
 }
-function buildPriorityVocabPool(lv) {
-  const uniqueRaw = getUniqueVocabForLevel(lv);
+function _buildMasteryPriorityPool(stageKey, uniqueRaw) {
   if (!currentUser) return shuffle(uniqueRaw);
-  if (!currentUser.seen_words_by_stage || typeof currentUser.seen_words_by_stage !== 'object') {
-    currentUser.seen_words_by_stage = {};
-  }
-  const lvKey = String(lv);
-  const seenArr = Array.isArray(currentUser.seen_words_by_stage[lvKey]) ? currentUser.seen_words_by_stage[lvKey] : [];
-  const seenSet = new Set(seenArr.map(_normWordKey));
-  const strictNoRepeat = isStageInStrictNoRepeatPhase(lv);
-
-  if (strictNoRepeat) {
-    // While minimum stage clear requirement is NOT yet met:
-    // NEVER repeat words already seen in previous attempts (unless entire stage vocab is exhausted).
-    const unseenBucket = uniqueRaw.filter(item => !seenSet.has(_normWordKey(item[0])));
-    if (unseenBucket.length > 0) {
-      return shuffle(unseenBucket);
-    }
-    // Entire stage vocab exhausted — reset seen list cleanly for a fresh cycle
-    currentUser.seen_words_by_stage[lvKey] = [];
-    return shuffle(uniqueRaw);
-  }
-
-  // Grinding phase (minimum clears met): previously seen words may reappear across retries,
-  // while b.runUsedWords still guarantees ZERO duplicate words within a single attempt.
+  const sk = String(stageKey);
+  const masteredArr = (currentUser.vocab_mastery && Array.isArray(currentUser.vocab_mastery[sk]))
+    ? currentUser.vocab_mastery[sk] : [];
+  const masteredSet = new Set(masteredArr);
   const wrongSet = new Set((currentUser.wrong_words || []).map(w => _normWordKey(w.word)));
+
+  // Priority order: (1) Wrong/unrecovered -> (2) Unmastered -> (3) Already mastered
   const wrongBucket = [];
-  const otherBucket = [];
-  uniqueRaw.forEach(item => {
-    if (wrongSet.has(_normWordKey(item[0]))) wrongBucket.push(item);
-    else otherBucket.push(item);
+  const unmasteredBucket = [];
+  const masteredBucket = [];
+  uniqueRaw.forEach((item, idx) => {
+    const k = _normWordKey(item[0]);
+    const isMastered = masteredSet.has(idx);
+    if (wrongSet.has(k) && !isMastered) wrongBucket.push(item);
+    else if (!isMastered) unmasteredBucket.push(item);
+    else masteredBucket.push(item);
   });
-  return [...shuffle(wrongBucket), ...shuffle(otherBucket)];
+  return [...shuffle(wrongBucket), ...shuffle(unmasteredBucket), ...shuffle(masteredBucket)];
+}
+
+function buildPriorityVocabPool(lv) {
+  const uniqueRaw = (typeof getStageVocabList === 'function') ? getStageVocabList(String(lv)) : getUniqueVocabForLevel(lv);
+  return _buildMasteryPriorityPool(String(lv), uniqueRaw);
+}
+
+function buildPriorityIdiomPool(idiomId) {
+  const uniqueRaw = (typeof getStageVocabList === 'function') ? getStageVocabList(String(idiomId)) : ((IDIOMS && IDIOMS[idiomId]) || []);
+  return _buildMasteryPriorityPool(String(idiomId), uniqueRaw);
 }
 
 function startStage(lv) {
+  if (typeof dismissToast === 'function') dismissToast();
   const st = STAGES.find(s => s.lv === lv);
   const pool = buildPriorityVocabPool(lv);
   const _lockedHc = getActiveHeroClass();
@@ -140,6 +171,7 @@ function startStage(lv) {
     pool,
     wordIdx: 0,
     runUsedWords: new Set(),
+    newlyMasteredSet: new Set(),
     wave: 1,
     maxWaves: 6, // waves 1-5 normal/double + potion, wave 6 boss
     playerStats: getCurrentHeroStats(lv),
@@ -186,6 +218,7 @@ function startStage(lv) {
   ensureMonLoaded(st.mon);
   ensureMonLoaded(st.boss);
   (st.monPool || []).forEach(mk => ensureMonLoaded(mk));
+  if (typeof closeAttendanceModal === 'function') closeAttendanceModal();
   showView('battle');
   startStageBGM(lv);
   setupWave();
@@ -233,15 +266,90 @@ function setupWave() {
   const bcm = document.getElementById('bossClearedMsg');
   if (bcm) bcm.classList.add('hidden');
   const _shortGrade = b.mode === 'idiom' ? (b.st.shortLabel || b.st.id) : b.mode === 'revenge' ? '복수전' : b.st.name.split('·')[0].trim().replace('초등 ', '초').replace('중학교 ', '중').replace('중등 ', '중').replace('고등 ', '고').replace('학년', '');
-  document.getElementById('battleLevelTag').textContent = b.mode === 'idiom' ? `${_shortGrade}` : b.mode === 'revenge' ? '⚔️복수전' : getShortGradeLabel(b.st.lv);
-  document.getElementById('battleWaveText').innerHTML = b.isBoss ? '👑 BOSS' : `W${b.wave}/${b.maxWaves - 1}`;
+  document.getElementById('battleLevelTag').innerHTML = b.mode === 'idiom' ? `${_shortGrade}` : b.mode === 'revenge' ? `${uiIcon('sword', 'ui-ic-xs')} 복수전` : getShortGradeLabel(b.st.lv);
+  const _bwt = document.getElementById('battleWaveText'); if (_bwt) _bwt.remove();
   const _bhw = document.getElementById('bossHpWrap'); if (_bhw) _bhw.classList.toggle('hidden', !b.isBoss);
+  // RC30: Sync maxTimer & timer badge IMMEDIATELY on wave entry (fixes Lv.12 65.0s timer!)
+  if (b.isBoss) {
+    b.maxTimer = b.st.bossTime || 60;
+    if (!b.bossTimerStarted) {
+      b.timer = b.maxTimer;
+      b.bossTimerStarted = true;
+    }
+  } else if (b.isDouble) {
+    b.maxTimer = b.st.doubleTime || (b.st.time + 5);
+    b.timer = b.maxTimer;
+  } else {
+    b.maxTimer = b.st.time || 20;
+    b.timer = b.maxTimer;
+  }
+  const _tbInit = document.getElementById('timerBarFill');
+  const _tsInit = document.getElementById('timerSecBadge');
+  if (_tbInit) { _tbInit.style.width = '100%'; _tbInit.style.backgroundColor = '#22c55e'; }
+  if (_tsInit) _tsInit.textContent = Math.max(0, b.timer).toFixed(1) + 's';
+  // RC30: Defer question reveal until entrance walk-in settles in fight phase
+  b._questionPending = true;
+  b.currentQ = null;
+  const _qpWait = document.getElementById('questionPrompt');
+  if (_qpWait) _qpWait.innerHTML = `<span class="text-amber-900/75 text-sm font-black">${b.isBoss ? '거대 보스 출현 중...' : '몬스터 출현 중...'}</span>`;
+  const _cgWait = document.getElementById('choicesGrid');
+  if (_cgWait) _cgWait.innerHTML = '';
   updateBattleHUD();
-  buildQuestion();
+}
+
+function nextQuestionDirection(b) {
+  if (!b.dirQueue || !b.dirQueue.length) {
+    b.dirQueue = shuffle(['en2kr', 'kr2en']);
+  }
+  const dir = b.dirQueue.pop();
+  if (!b.dirCounts) b.dirCounts = { en2kr: 0, kr2en: 0 };
+  b.dirCounts[dir] = (b.dirCounts[dir] || 0) + 1;
+  return dir;
+}
+
+function updateTtsHintButton() {
+  const btn = document.getElementById('btn-tts-inline');
+  if (!btn || !battle || !battle.currentQ) return;
+  const q = battle.currentQ;
+  btn.classList.remove('is-hint-mode', 'is-hint-empty', 'is-hint-unlocked', 'is-hint-unlimited');
+  if (q.direction === 'en2kr') {
+    btn.disabled = false;
+    btn.innerHTML = `${uiIcon('sound', 'ui-ic-sm')}<span>발음</span>`;
+    btn.setAttribute('aria-label', '영단어 발음 무료 듣기');
+    btn.title = '원어민 발음 무료 듣기';
+  } else if (q.hintUnlocked) {
+    btn.disabled = false;
+    btn.classList.add('is-hint-unlocked');
+    btn.innerHTML = `${uiIcon('sound', 'ui-ic-sm')}<span>다시 듣기</span>`;
+    btn.setAttribute('aria-label', '힌트 발음 무료 다시 듣기');
+    btn.title = '이미 열린 힌트 무료 다시 듣기';
+  } else if (typeof isAdFreePassActive === 'function' && isAdFreePassActive(currentUser)) {
+    btn.disabled = false;
+    btn.classList.add('is-hint-mode', 'is-hint-unlimited');
+    btn.innerHTML = `${uiIcon('hint', 'ui-ic-sm')}<span>힌트 ∞</span>`;
+    btn.setAttribute('aria-label', '발음 힌트 무제한 사용 (광고 제거 영구권)');
+    btn.title = '발음 힌트 무제한 (차감 없음)';
+  } else {
+    const total = (typeof getTotalHints === 'function') ? getTotalHints(currentUser) : 30;
+    btn.classList.add('is-hint-mode');
+    if (total > 0) {
+      btn.disabled = false;
+      btn.innerHTML = `${uiIcon('hint', 'ui-ic-sm')}<span>힌트 ${total}</span>`;
+      btn.setAttribute('aria-label', `발음 힌트 사용 (남은 힌트 ${total}회)`);
+      btn.title = `발음 힌트 1회 사용 (남은 힌트 ${total}회)`;
+    } else {
+      btn.disabled = true;
+      btn.classList.add('is-hint-empty');
+      btn.innerHTML = `${uiIcon('hint', 'ui-ic-sm')}<span>힌트 0</span>`;
+      btn.setAttribute('aria-label', '보유 힌트 없음 · 클리어 광고로 +20 충전');
+      btn.title = '클리어 광고로 +20 충전';
+    }
+  }
 }
 
 function buildQuestion() {
   const b = battle;
+  if (typeof cancelTts === 'function') cancelTts();
   if (!b.runUsedWords) b.runUsedWords = new Set();
 
   const fullStageVocab = (b.mode === 'normal')
@@ -308,6 +416,8 @@ function buildQuestion() {
     return w;
   };
 
+  const dir = nextQuestionDirection(b);
+
   if (b.isDouble) {
     const w1 = pick();
     const w1Key = _normWordKey(w1[0]);
@@ -315,30 +425,69 @@ function buildQuestion() {
     const w2Key = _normWordKey(w2[0]);
     const w1Mean = _normMeaningKey(w1[1]);
     const w2Mean = _normMeaningKey(w2[1]);
+    const k1 = w1[1].split('/')[0].trim();
+    const k2 = w2[1].split('/')[0].trim();
     const distractorBase = fullStageVocab.length >= 6 ? fullStageVocab : b.pool;
     const others = shuffle(distractorBase.filter(x => {
       const k = _normWordKey(x[0]);
       const m = _normMeaningKey(x[1]);
       return k && k !== w1Key && k !== w2Key && m !== w1Mean && m !== w2Mean;
     }));
-    const fallbacks = ['sun', 'cup', 'dog', 'pen', 'map', 'hat', 'box', 'key'].filter(f => f !== w1Key && f !== w2Key);
-    const pickD = (idx) => (others[idx] ? others[idx][0] : fallbacks[idx % fallbacks.length]);
-    const d0 = pickD(0), d1 = pickD(1), d2 = pickD(2), d3 = pickD(3);
-    const correctTxt = `${w1[0]} + ${w2[0]}`;
-    const candSet = new Set([_normWordKey(correctTxt)]);
-    const rawOpts = [{ text: correctTxt, ok: true }];
-    const candidates = [
-      `${w1[0]} + ${d0}`, `${d1} + ${w2[0]}`, `${d2} + ${d3}`,
-      `${d0} + ${d2}`, `${d1} + ${d3}`, `${d0} + ${d1}`, `${d2} + ${d0}`
-    ];
-    for (const c of candidates) {
-      if (rawOpts.length >= 4) break;
-      const ck = _normWordKey(c);
-      if (!candSet.has(ck)) { candSet.add(ck); rawOpts.push({ text: c, ok: false }); }
+    const enFallbacks = ['sun', 'cup', 'dog', 'pen', 'map', 'hat', 'box', 'key'].filter(f => f !== w1Key && f !== w2Key);
+    const krFallbacks = ['태양', '컵', '강아지', '펜', '지도', '모자', '상자', '열쇠'].filter(f => f !== k1 && f !== k2);
+
+    let opts, promptTxt, promptParts;
+    if (dir === 'en2kr') {
+      const pickDKr = (idx) => (others[idx] ? others[idx][1].split('/')[0].trim() : krFallbacks[idx % krFallbacks.length]);
+      const d0 = pickDKr(0), d1 = pickDKr(1), d2 = pickDKr(2), d3 = pickDKr(3);
+      const correctTxt = `${k1} / ${k2}`;
+      const candSet = new Set([_normMeaningKey(correctTxt)]);
+      const rawOpts = [{ text: correctTxt, ok: true }];
+      const candidates = [
+        `${k1} / ${d0}`, `${d1} / ${k2}`, `${d2} / ${d3}`,
+        `${d0} / ${d2}`, `${d1} / ${d3}`, `${d0} / ${d1}`, `${d2} / ${d0}`
+      ];
+      for (const c of candidates) {
+        if (rawOpts.length >= 4) break;
+        const ck = _normMeaningKey(c);
+        if (!candSet.has(ck)) { candSet.add(ck); rawOpts.push({ text: c, ok: false }); }
+      }
+      opts = shuffle(rawOpts);
+      promptTxt = `${w1[0]} / ${w2[0]}`;
+      promptParts = [w1[0], w2[0]];
+    } else {
+      const pickDEn = (idx) => (others[idx] ? others[idx][0] : enFallbacks[idx % enFallbacks.length]);
+      const d0 = pickDEn(0), d1 = pickDEn(1), d2 = pickDEn(2), d3 = pickDEn(3);
+      const correctTxt = `${w1[0]} / ${w2[0]}`;
+      const candSet = new Set([_normWordKey(correctTxt)]);
+      const rawOpts = [{ text: correctTxt, ok: true }];
+      const candidates = [
+        `${w1[0]} / ${d0}`, `${d1} / ${w2[0]}`, `${d2} / ${d3}`,
+        `${d0} / ${d2}`, `${d1} / ${d3}`, `${d0} / ${d1}`, `${d2} / ${d0}`
+      ];
+      for (const c of candidates) {
+        if (rawOpts.length >= 4) break;
+        const ck = _normWordKey(c);
+        if (!candSet.has(ck)) { candSet.add(ck); rawOpts.push({ text: c, ok: false }); }
+      }
+      opts = shuffle(rawOpts);
+      promptTxt = `${k1} / ${k2}`;
+      promptParts = [k1, k2];
     }
-    const opts = shuffle(rawOpts);
-    const k1 = w1[1].split('/')[0].trim(), k2 = w2[1].split('/')[0].trim();
-    b.currentQ = { prompt: `${k1} + ${k2}`, promptParts: [k1, k2], speak: `${w1[0]}, ${w2[0]}`, opts, word: w1[0], meaning: k1, word2: w2[0], meaning2: k2 };
+
+    b.currentQ = {
+      direction: dir,
+      hintUsed: false,
+      hintUnlocked: false,
+      prompt: promptTxt,
+      promptParts,
+      speak: `${w1[0]}, ${w2[0]}`,
+      opts,
+      word: w1[0],
+      meaning: k1,
+      word2: w2[0],
+      meaning2: k2
+    };
     b.maxTimer = b.st.doubleTime || (b.st.time + 5);
   } else {
     const w = pick();
@@ -348,7 +497,7 @@ function buildQuestion() {
     let dSource = (b.mode === 'normal') ? fullStageVocab : b.pool;
     if (b.mode === 'revenge') {
       if (isIdiomQ) {
-        dSource = [].concat(IDIOMS.I1 || [], IDIOMS.I2 || [], IDIOMS.I3 || [], IDIOMS.I4 || []);
+        dSource = [].concat(IDIOMS.ID4 || [], IDIOMS.ID5 || [], IDIOMS.ID6 || [], IDIOMS.ID7 || [], IDIOMS.ID8 || [], IDIOMS.ID9 || [], IDIOMS.ID10 || [], IDIOMS.ID11 || [], IDIOMS.ID12 || []);
       } else {
         const lvKey = String(Math.max(1, Math.min(12, b.st.lv || 1)));
         dSource = getUniqueVocabForLevel(lvKey).filter(x => !x[0].includes(' '));
@@ -385,11 +534,22 @@ function buildQuestion() {
     if (distractors.length < 3 && !isIdiomQ) {
       tryAdd(shuffle(getUniqueVocabForLevel(1)));
     }
-    const opts = shuffle([
-      { text: w[0], ok: true },
-      ...distractors.map(d => ({ text: d[0], ok: false }))
-    ]);
-    b.currentQ = { prompt: w[1], speak: w[0], opts, word: w[0], meaning: w[1], qType: isIdiomQ ? 'idiom' : 'word' };
+    const opts = shuffle(
+      dir === 'en2kr'
+        ? [{ text: w[1], ok: true }, ...distractors.map(d => ({ text: d[1], ok: false }))]
+        : [{ text: normalizeEnDisplay(w[0]), ok: true }, ...distractors.map(d => ({ text: normalizeEnDisplay(d[0]), ok: false }))]
+    );
+    b.currentQ = {
+      direction: dir,
+      hintUsed: false,
+      hintUnlocked: false,
+      prompt: dir === 'en2kr' ? normalizeEnDisplay(w[0]) : w[1],
+      speak: w[0],
+      opts,
+      word: w[0],
+      meaning: w[1],
+      qType: isIdiomQ ? 'idiom' : 'word'
+    };
     if (b.isBoss) {
       b.maxTimer = b.st.bossTime || 60;
       if (!b.bossTimerStarted) {
@@ -407,10 +567,19 @@ function buildQuestion() {
   document.getElementById('battleBanner').classList.add('hidden');
   /* v50: enemyTypeBadge removed */
   const qpEl = document.getElementById('questionPrompt');
+  qpEl.classList.remove('prompt-text-mid', 'prompt-text-long');
+  const pLen = (b.currentQ.prompt || '').length;
+  if (pLen >= 22) qpEl.classList.add('prompt-text-long');
+  else if (pLen >= 14) qpEl.classList.add('prompt-text-mid');
   if (b.currentQ.promptParts) {
-    qpEl.innerHTML = `<span class="wq-double-word">${b.currentQ.promptParts[0]}</span><span class="wq-double-plus">+</span><span class="wq-double-word">${b.currentQ.promptParts[1]}</span>`;
+    qpEl.innerHTML = `<span class="wq-double-word">${b.currentQ.promptParts[0]}</span><span class="wq-double-plus">/</span><span class="wq-double-word">${b.currentQ.promptParts[1]}</span>`;
   } else {
     qpEl.textContent = b.currentQ.prompt;
+  }
+  updateTtsHintButton();
+  // EN->KR: free auto-TTS 1x on question load when HUD sound is ON; KR->EN: never auto-play during solving
+  if (b.currentQ.direction === 'en2kr' && (typeof bgmEnabled === 'undefined' || bgmEnabled)) {
+    speakWord(b.currentQ.speak, { reason: 'en2kr_auto' });
   }
   clearWrongFeedbackBar();
   const cgEl = document.getElementById('choicesGrid');
@@ -420,7 +589,7 @@ function buildQuestion() {
   if (bcmEl) bcmEl.classList.add('hidden');
   cgEl.innerHTML = b.currentQ.opts.map((o, idx) => {
     const len = (o.text || '').length;
-    const lenCls = len >= 20 ? ' choice-text-long' : len >= 13 ? ' choice-text-mid' : '';
+    const lenCls = len >= 28 ? ' choice-text-xlong' : len >= 20 ? ' choice-text-long' : len >= 13 ? ' choice-text-mid' : '';
     return `<button data-idx="${idx}" class="choice-btn f-btn-sky font-black transition${lenCls}">${o.text}</button>`;
   }).join('');
 }
@@ -550,7 +719,7 @@ function triggerHeroAction(anim, isUlt = false) {
         }
         const bcm = document.getElementById('bossClearedMsg');
         if (bcm) bcm.classList.remove('hidden');
-        spawnEnemyDeath(true, '👑 BOSS SLAIN!');
+        spawnEnemyDeath(true, 'BOSS SLAIN!');
         setTimeout(() => { if (battle) stageClear(); }, 1050);
       } else {
       // hit recoil already triggered on actual impact frame
@@ -743,9 +912,20 @@ function triggerHeroAction(anim, isUlt = false) {
       : `-${_dmgInfo.actual.toLocaleString()} HP`;
     spawnFloatingText(_hitTxt, b.heroX, 232, '#fb7185');
     if (b.currentQ) {
+      const _mStageKey = b.mode === 'idiom' ? String(b.st.id) : (b.mode === 'normal' ? String(b.st.lv) : null);
+      if (_mStageKey && typeof unmarkWordMastered === 'function' && currentUser) {
+        unmarkWordMastered(currentUser, _mStageKey, b.currentQ.word);
+        if (b.newlyMasteredSet) b.newlyMasteredSet.delete(_normWordKey(b.currentQ.word));
+        if (b.currentQ.word2) {
+          unmarkWordMastered(currentUser, _mStageKey, b.currentQ.word2);
+          if (b.newlyMasteredSet) b.newlyMasteredSet.delete(_normWordKey(b.currentQ.word2));
+        }
+      }
       recordWrongWord(b.currentQ.word, b.currentQ.meaning || b.currentQ.prompt, b.st.lv);
       if (b.currentQ.word2) recordWrongWord(b.currentQ.word2, b.currentQ.meaning2 || '', b.st.lv);
-      showWrongReviewToast(b.currentQ.word2 ? `${b.currentQ.word} + ${b.currentQ.word2}` : b.currentQ.word, b.currentQ.prompt, b.currentQ.speak);
+      const _engPair = b.currentQ.word2 ? `${b.currentQ.word} / ${b.currentQ.word2}` : b.currentQ.word;
+      const _korPair = b.currentQ.meaning2 ? `${b.currentQ.meaning} / ${b.currentQ.meaning2}` : (b.currentQ.meaning || b.currentQ.prompt);
+      showWrongReviewToast(_engPair, _korPair, b.currentQ.speak);
     }
     updateBattleHUD();
     // [Item 7] If fatal hit (HP <= 0), immediately fade out & lock quiz choices so stale answer is NEVER left exposed!
@@ -878,7 +1058,7 @@ function gameLoop(ts) {
     b.doubleX2 = _d2X;
     // Normal mob X: 74~78% (76%); Boss X: 82% allowing natural right-edge wing/tail bleed while keeping face & torso inside!
     b.targetEnemyX = b.isBoss
-      ? Math.round(W * 0.82)
+      ? Math.round(W * ((b.st && b.st.boss === 'eternal_chronos') ? 0.69 : 0.74))
       : b.isDouble
         ? Math.round((_d1X + _d2X) / 2)
         : b.hasPotion
@@ -910,6 +1090,10 @@ function gameLoop(ts) {
         b.phase = 'fight';
         b.heroAnim = 'idle';
         b.heroFrame = 0;
+        if (b._questionPending || !b.currentQ) {
+          b._questionPending = false;
+          buildQuestion();
+        }
         updateBattleHUD();
       }
     } else if (b.phase === 'fight') {
@@ -992,13 +1176,15 @@ function gameLoop(ts) {
     const bg = ensureBgLoaded(b.st.bg);
     if (bg && bg.complete && bg.naturalWidth && bg.naturalHeight) {
       // True cover + bottom-center alignment: NEVER squish scaleY; only upper sky/foliage crops cleanly!
-      const bgScale = Math.max((W * 1.12) / bg.naturalWidth, H / bg.naturalHeight);
+      const bgScale = Math.max((W * 1.52) / bg.naturalWidth, H / bg.naturalHeight);
       const tileW = Math.max(W, Math.round(bg.naturalWidth * bgScale));
       const tileH = Math.max(H, Math.round(bg.naturalHeight * bgScale));
       const bgY = H - tileH; // Anchor bottom of background image to bottom of battle canvas
-      const period = tileW * 2;
+      const maxPan = Math.max(0, tileW - W);
       const rawScroll = Number.isFinite(b.scrollX) ? b.scrollX : 0;
-      const shift = (((rawScroll * 0.55) + Math.round((tileW - W) * 0.5)) % period + period) % period;
+      // RC30: Smooth bounded parallax inside single wide tile so mirror seam NEVER appears on screen!
+      const shift = maxPan > 4 ? Math.round(((Math.sin(rawScroll * 0.0022) + 1) * 0.5) * maxPan) : 0;
+      const period = tileW * 2;
       for (let k = 0; ; k++) {
         const tx = -shift + k * tileW;
         if (tx >= W) break;
@@ -1015,6 +1201,11 @@ function gameLoop(ts) {
       }
     }
 
+    // RC30: Subtle background dim on high-detail Lv.12 boss throne for crisp boss silhouette contrast
+    if (b.isBoss && b.st && (b.st.lv === 12 || b.st.boss === 'eternal_chronos')) {
+      gCtx.fillStyle = 'rgba(10, 6, 22, 0.34)';
+      gCtx.fillRect(0, 0, W, H);
+    }
     // Ground dark vignette strip
     gCtx.fillStyle = 'rgba(0,0,0,0.32)';
     gCtx.fillRect(0, groundY, W, H - groundY);
@@ -1264,8 +1455,8 @@ function gameLoop(ts) {
         const _visD = Math.round(_dynDoubleSz * (MON_VIS_RATIO[monKey] || 0.88));
         const _hp1Y = Math.max(54, groundY - _visD - 14);
         const _hp2Y = Math.max(36, _hp1Y - 22);
-        if (b.enemies[0]) drawUnitHpBar(_ex1, _hp1Y, 64, 7, b.enemies[0], false);
-        if (b.enemies[1]) drawUnitHpBar(_ex2, _hp2Y, 64, 7, b.enemies[1], false);
+        if (b.enemies[0]) drawUnitHpBar(_ex1 + enemyAttackOffsetX, _hp1Y, 64, 7, b.enemies[0], false);
+        if (b.enemies[1]) drawUnitHpBar(_ex2 + enemyAttackOffsetX, _hp2Y, 64, 7, b.enemies[1], false);
       }
     } else {
       updateBossTopHpBar(null);
@@ -1273,7 +1464,7 @@ function gameLoop(ts) {
       if (!b.enemyDeath && b.enemies && b.enemies[0]) {
         const _visM = Math.round(_dynMobSz * (MON_VIS_RATIO[monKey] || 0.88));
         const _mobHpY = Math.max(46, groundY - _visM - 16); // Clamp strictly below top timer badge!
-        drawUnitHpBar(b.enemyX, _mobHpY, 84, 8, b.enemies[0], !!b.hasPotion);
+        drawUnitHpBar(b.enemyX + enemyAttackOffsetX, _mobHpY, 84, 8, b.enemies[0], !!b.hasPotion);
       }
     }
 
@@ -1835,9 +2026,25 @@ document.getElementById('choicesGrid').addEventListener('click', (e) => {
   if (opt.ok) {
     b.classList.add('choice-correct');
     const elapsedSec = (Date.now() - (battle.qStartTime || Date.now())) / 1000;
-    const isCritical = elapsedSec <= 5.00;
+    const usedHint = !!(battle.currentQ && battle.currentQ.hintUsed);
+    const isCritical = !usedHint && (elapsedSec <= 5.00);
     battle.lastWasCritical = isCritical;
+    // KR->EN: free 1x post-judgment auto-TTS (even when hints == 0) if HUD sound is ON
+    if (battle.currentQ && battle.currentQ.direction === 'kr2en' && (typeof bgmEnabled === 'undefined' || bgmEnabled)) {
+      speakWord(battle.currentQ.speak, { reason: 'kr2en_post_correct' });
+    }
     battle.correctCnt = (battle.correctCnt || 0) + 1;
+    if (currentUser && battle.currentQ) {
+      const _mStageKey = battle.mode === 'idiom' ? String(battle.st.id) : (battle.mode === 'normal' ? String(battle.st.lv) : null);
+      if (_mStageKey && typeof markWordMastered === 'function') {
+        if (markWordMastered(currentUser, _mStageKey, battle.currentQ.word) && battle.newlyMasteredSet) {
+          battle.newlyMasteredSet.add(_normWordKey(battle.currentQ.word));
+        }
+        if (battle.currentQ.word2 && markWordMastered(currentUser, _mStageKey, battle.currentQ.word2) && battle.newlyMasteredSet) {
+          battle.newlyMasteredSet.add(_normWordKey(battle.currentQ.word2));
+        }
+      }
+    }
     if (battle.mode === 'revenge' && currentUser && Array.isArray(currentUser.wrong_words) && battle.currentQ) {
       currentUser.wrong_words = currentUser.wrong_words.filter(x => x.word !== battle.currentQ.word);
     }
@@ -1909,16 +2116,32 @@ document.getElementById('bgmToggleBtn').addEventListener('click', () => {
 const _inlineTtsBtn = document.getElementById('btn-tts-inline');
 if (_inlineTtsBtn) {
   _inlineTtsBtn.addEventListener('click', () => {
-    if (battle && battle.currentQ) {
-      speakWord(battle.currentQ.speak);
-      _inlineTtsBtn.classList.remove('tts-rippling');
-      void _inlineTtsBtn.offsetWidth;
-      _inlineTtsBtn.classList.add('tts-rippling');
+    if (!battle || !battle.currentQ || battle.phase !== 'fight') return;
+    const q = battle.currentQ;
+    if (q.direction === 'en2kr') {
+      speakWord(q.speak, { reason: 'en2kr_manual' });
+    } else if (q.hintUnlocked) {
+      // Already unlocked on this question: free replay without additional deduction
+      speakWord(q.speak, { reason: 'kr2en_replay_free' });
+    } else {
+      const res = (typeof consumeHint === 'function') ? consumeHint(currentUser) : { ok: false };
+      if (!res.ok) {
+        updateTtsHintButton();
+        return;
+      }
+      q.hintUsed = true;
+      q.hintUnlocked = true;
+      updateTtsHintButton();
+      speakWord(q.speak, { reason: 'kr2en_hint' });
     }
+    _inlineTtsBtn.classList.remove('tts-rippling');
+    void _inlineTtsBtn.offsetWidth;
+    _inlineTtsBtn.classList.add('tts-rippling');
   });
 }
 
 document.getElementById('exitBattleBtn').addEventListener('click', () => {
+  if (typeof cancelTts === 'function') cancelTts();
   stopStageBGM();
   battle = null;
   updateBossTopHpBar(null);
@@ -2407,6 +2630,7 @@ if (_stierTabs) {
 
 // ==================== RC1: IDIOM DUNGEON & REVENGE BOSS LAUNCHERS ====================
 function startIdiomDungeon(tierId) {
+  if (typeof dismissToast === 'function') dismissToast();
   const st = IDIOM_STAGES.find(s => s.id === tierId) || IDIOM_STAGES[0];
   if (typeof window.getIdiomUnlockState === 'function') {
     const uState = window.getIdiomUnlockState(st);
@@ -2415,7 +2639,7 @@ function startIdiomDungeon(tierId) {
       return;
     }
   }
-  const pool = shuffle((IDIOMS && IDIOMS[st.id]) || []);
+  const pool = buildPriorityIdiomPool(st.id);
   if (!pool.length) return;
   const _lockedHc = getActiveHeroClass();
   battle = {
@@ -2425,6 +2649,7 @@ function startIdiomDungeon(tierId) {
     pool,
     wordIdx: 0,
     runUsedWords: new Set(),
+    newlyMasteredSet: new Set(),
     wave: 1,
     maxWaves: 5,
     playerStats: getCurrentHeroStats(st.lv),
@@ -2471,6 +2696,7 @@ function startIdiomDungeon(tierId) {
   ensureMonLoaded(st.mon);
   ensureMonLoaded(st.boss);
   updateHUD();
+  if (typeof closeAttendanceModal === 'function') closeAttendanceModal();
   showView('battle');
   setupWave();
   if (bgmEnabled) startStageBGM(st.lv);
@@ -2538,6 +2764,7 @@ function startRevengeBossBattle() {
   ensureBgLoaded(revSt.bg);
   ensureMonLoaded(revSt.boss);
   updateHUD();
+  if (typeof closeAttendanceModal === 'function') closeAttendanceModal();
   showView('battle');
   setupWave();
   if (bgmEnabled) startStageBGM(lv);
@@ -2545,26 +2772,21 @@ function startRevengeBossBattle() {
 }
 
 function renderIdiomModal() {
-  const rem = getIdiomTicketsRemaining();
-  const st = getIdiomTicketState();
-  const tTxt = document.getElementById('idiomModalTicketTxt');
-  if (tTxt) tTxt.textContent = `오늘 남은 도전권: ${rem}/3`;
-  const adBtn = document.getElementById('idiomAdRefillBtn');
-  if (adBtn) {
-    adBtn.classList.toggle('hidden', rem > 0 || st.adRefills >= 3);
-    adBtn.textContent = `🎬 광고 보고 +1회 (${3 - st.adRefills}/3)`;
-  }
   const listEl = document.getElementById('idiomTierList');
   if (listEl) {
-    listEl.innerHTML = IDIOM_STAGES.map(it => `
-      <div class="f-subbox p-2.5 flex items-center justify-between gap-2">
+    listEl.innerHTML = IDIOM_STAGES.map(it => {
+      const uState = (typeof window.getIdiomUnlockState === 'function')
+        ? window.getIdiomUnlockState(it)
+        : { unlocked: true, isCleared: false, lockMsg: '' };
+      return `
+      <div class="f-subbox p-2.5 flex items-center justify-between gap-2 ${uState.unlocked ? '' : 'opacity-70'}">
         <div class="min-w-0">
           <div class="text-xs font-black text-amber-950">${it.name}</div>
-          <div class="text-[10px] font-bold text-amber-900/85">${it.desc} · 보상 ${Math.round(it.reward * 1.5).toLocaleString()}G</div>
+          <div class="text-[10px] font-bold text-amber-900/85">${it.shortLabel || it.id} · 보상 ${Math.round(it.reward * 1.5).toLocaleString()}G${uState.unlocked ? ' · 무제한 자유 입장' : ' · ' + uState.lockMsg}</div>
         </div>
-        <button data-idiom-id="${it.id}" ${rem <= 0 ? 'disabled' : ''} class="idiom-start-btn px-3 py-1.5 ${rem > 0 ? 'fantasy-btn-gold' : 'f-btn-wood opacity-50'} text-[11px] font-black whitespace-nowrap shrink-0">입장</button>
-      </div>
-    `).join('');
+        <button data-idiom-id="${it.id}" ${uState.unlocked ? '' : 'disabled'} class="idiom-start-btn px-3 py-1.5 ${uState.unlocked ? 'fantasy-btn-gold' : 'f-btn-wood opacity-60 cursor-not-allowed'} text-[11px] font-black whitespace-nowrap shrink-0">${uState.unlocked ? '입장' : `${uiIcon('lock', 'ui-ic-xs')} 잠김`}</button>
+      </div>`;
+    }).join('');
   }
 }
 
@@ -2576,18 +2798,21 @@ const _idiomList = document.getElementById('idiomTierList');
 if (_idiomList) _idiomList.addEventListener('click', (e) => {
   const b = e.target.closest('.idiom-start-btn');
   if (!b || b.disabled) return;
-  if (!consumeIdiomTicket()) return;
   document.getElementById('idiomModal').classList.add('hidden');
   updateSpecialDungeonBar();
   startIdiomDungeon(b.dataset.idiomId);
 });
-const _idiomAdBtn = document.getElementById('idiomAdRefillBtn');
-if (_idiomAdBtn) _idiomAdBtn.addEventListener('click', () => {
-  if (window.WordChronicleAds) {
-    window.WordChronicleAds.showRewardedAd({
-      onReward: () => { grantIdiomAdTicket(); renderIdiomModal(); updateSpecialDungeonBar(); }
-    });
-  }
-});
 const _openRevBtn = document.getElementById('openRevengeBossBtn');
 if (_openRevBtn) _openRevBtn.addEventListener('click', () => { startRevengeBossBattle(); });
+
+// ==================== RC28: ATTENDANCE MODAL BINDINGS ====================
+const _openAttBtn = document.getElementById('openAttendanceBtn');
+if (_openAttBtn) _openAttBtn.addEventListener('click', () => { if (typeof openAttendanceModal === 'function') openAttendanceModal(); });
+const _closeAttBtn = document.getElementById('closeAttendanceModalBtn');
+if (_closeAttBtn) _closeAttBtn.addEventListener('click', () => { if (typeof closeAttendanceModal === 'function') closeAttendanceModal(); });
+const _attModal = document.getElementById('attendanceModal');
+if (_attModal) _attModal.addEventListener('click', (e) => { if (e.target === _attModal && typeof closeAttendanceModal === 'function') closeAttendanceModal(); });
+const _claimAttBtn = document.getElementById('btnClaimAttendance');
+if (_claimAttBtn) _claimAttBtn.addEventListener('click', () => { if (typeof claimDailyAttendance === 'function') claimDailyAttendance(currentUser); });
+const _graceAttBtn = document.getElementById('btnUseGracePass');
+if (_graceAttBtn) _graceAttBtn.addEventListener('click', () => { if (typeof useWeeklyGracePass === 'function') useWeeklyGracePass(currentUser); });

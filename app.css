@@ -1,13 +1,13 @@
 /* ==================== RC20 BUNDLED TAILWIND UTILITIES (ZERO CDN DEPENDENCY, NOTE 20 COMPATIBLE) ==================== */
 *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e5e7eb; }
-html { line-height: 1.5; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; color-scheme: light only; }
+html { line-height: 1.5; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; color-scheme: only light; forced-color-adjust: none; }
 body { margin: 0; line-height: inherit; background-color: #f6ecd6; color: #3a2310; }
 h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; margin: 0; }
 p, figure, blockquote, dl, dd { margin: 0; }
 ol, ul, menu { list-style: none; margin: 0; padding: 0; }
 button, input, optgroup, select, textarea { font-family: inherit; font-size: 100%; font-weight: inherit; line-height: inherit; color: inherit; margin: 0; padding: 0; }
 button, select { text-transform: none; }
-button, [type='button'], [type='reset'], [type='submit'] { -webkit-appearance: button; background-color: transparent; background-image: none; }
+button, [type='button'], [type='reset'], [type='submit'] { -webkit-appearance: none; appearance: none; background-color: transparent; background-image: none; -webkit-tap-highlight-color: transparent; }
 button, [role="button"] { cursor: pointer; }
 :disabled { cursor: default; }
 img, svg, video, canvas { display: block; max-width: 100%; }
@@ -373,7 +373,8 @@ body {
       border: none !important;
       box-shadow: 0 12px 28px rgba(59, 35, 20, 0.28) !important;
       color: #3b2314 !important;
-      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
     }
     .fantasy-card {
       transition: transform 0.16s ease, filter 0.16s ease;
@@ -2324,6 +2325,7 @@ body.battle-mode #battleHudBar::before {
 #wqMockAdOverlay {
   position: fixed;
   top: 0; right: 0; bottom: 0; left: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   inset: 0;
   z-index: 9999;
   background: rgba(12, 10, 9, 0.94);
@@ -3575,6 +3577,7 @@ body.battle-mode #battleHudBar {
 .ult-circle-btn .ult-ring-svg {
   position: absolute !important;
   top: -2px !important; right: -2px !important; bottom: -2px !important; left: -2px !important;
+  top: -2px !important; right: -2px !important; bottom: -2px !important; left: -2px !important;
   inset: -2px !important;
   width: calc(100% + 4px) !important;
   height: calc(100% + 4px) !important;
@@ -3852,6 +3855,7 @@ body.battle-mode #battleHudBar {
 .ult-emblem-fill {
   position: absolute !important;
   top: 2px !important; right: 2px !important; bottom: 2px !important; left: 2px !important;
+  top: 2px !important; right: 2px !important; bottom: 2px !important; left: 2px !important;
   inset: 2px !important;
   width: calc(100% - 4px) !important;
   height: calc(100% - 4px) !important;
@@ -3888,6 +3892,7 @@ body.battle-mode #battleHudBar {
 }
 .ult-bezel-img {
   position: absolute !important;
+  top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
   top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
   inset: 0 !important;
   width: 100% !important;
@@ -3928,6 +3933,7 @@ body.battle-mode #battleHudBar {
 }
 .ult-emblem-dim,
 .ult-emblem-fill {
+  top: 2px !important; right: 2px !important; bottom: 2px !important; left: 2px !important;
   top: 2px !important; right: 2px !important; bottom: 2px !important; left: 2px !important;
   inset: 2px !important;
   width: calc(100% - 4px) !important;
@@ -4773,6 +4779,7 @@ button.fantasy-btn-gold,
   content: "" !important;
   position: absolute !important;
   top: 2px !important; right: 2px !important; bottom: 2px !important; left: 2px !important;
+  top: 2px !important; right: 2px !important; bottom: 2px !important; left: 2px !important;
   inset: 2px !important;
   border-radius: 50% !important;
   pointer-events: none !important;
@@ -4787,6 +4794,7 @@ button.fantasy-btn-gold,
 .ult-genshin-btn::after {
   content: "" !important;
   position: absolute !important;
+  top: 6px !important; right: 6px !important; bottom: 6px !important; left: 6px !important;
   top: 6px !important; right: 6px !important; bottom: 6px !important; left: 6px !important;
   inset: 6px !important;
   border-radius: 50% !important;
@@ -4921,6 +4929,7 @@ body.battle-mode > header.fantasy-header {
   content: '' !important;
   position: absolute !important;
   top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
+  top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
   inset: 0 !important;
   width: auto !important;
   height: auto !important;
@@ -4955,6 +4964,7 @@ body.battle-mode > header.fantasy-header {
 /* Deep translucent crystalline inner well */
 #btn-ult-charge .ult-liquid-well {
   position: absolute !important;
+  top: 2.8px !important; right: 2.8px !important; bottom: 2.8px !important; left: 2.8px !important;
   top: 2.8px !important; right: 2.8px !important; bottom: 2.8px !important; left: 2.8px !important;
   inset: 2.8px !important;
   border-radius: 9999px !important;
@@ -5033,6 +5043,7 @@ body.battle-mode > header.fantasy-header {
 /* Wispy multi-layered Skirk-style flaring ethereal energy aura at 100% ready */
 #btn-ult-charge .ult-aura-flare {
   position: absolute !important;
+  top: -4px !important; right: -4px !important; bottom: -4px !important; left: -4px !important;
   top: -4px !important; right: -4px !important; bottom: -4px !important; left: -4px !important;
   inset: -4px !important;
   border-radius: 9999px !important;
@@ -5549,6 +5560,7 @@ body.battle-mode #btn-ult-charge.is-ready .ult-aura-flare,
 body.battle-mode #btn-ult-charge[data-charge="2"] .ult-aura-flare {
   position: absolute !important;
   top: -7px !important; right: -7px !important; bottom: -7px !important; left: -7px !important;
+  top: -7px !important; right: -7px !important; bottom: -7px !important; left: -7px !important;
   inset: -7px !important;
   top: -7px !important;
   right: -7px !important;
@@ -5613,4 +5625,1442 @@ body.battle-mode #btn-ult-charge.is-ready .ult-skill-icon {
 }
 #resNavRow.res-nav-locked #resPrimaryBtn {
   grid-column: 1 / -1;
+}
+
+
+/* ============================================================================
+   RC26: UNIVERSAL CROSS-BROWSER & ANTI-FORCE-DARK SHIELD
+   Fixes: Samsung Internet Force Dark, Chrome Auto Dark, Safari/Firefox border-image,
+          native OS button/input chrome, autofill color override, forced-colors mode
+   ============================================================================ */
+:root, html, body {
+  color-scheme: only light !important;
+  forced-color-adjust: none !important;
+  -webkit-forced-color-adjust: none !important;
+  -webkit-text-size-adjust: 100% !important;
+  text-size-adjust: 100% !important;
+}
+
+img, canvas, svg, video,
+button, input, select, textarea,
+.fantasy-card, .wq-parchment-box, .hero-card-parch,
+.fantasy-btn-gold, .fantasy-btn-royal, .f-btn-sky, .f-btn-crimson, .f-btn-wood,
+.choice-btn, .wq-wallet-pill, .shop-sort-btn, .shop-sort-modal-card {
+  color-scheme: only light !important;
+  forced-color-adjust: none !important;
+}
+
+/* Guarantee border-style: solid on all border-image components (Safari/Firefox/Samsung Internet) */
+.fantasy-btn-gold,
+.fantasy-btn-royal,
+.f-btn-sky,
+.f-btn-crimson,
+.f-btn-wood,
+.choice-btn,
+.wq-wallet-pill,
+#accountMenuPopover button,
+#playerHpWrap.player-hp-bar,
+#shopSortBtn,
+#btn-reward-ad-claim.reward-ad-btn {
+  border-style: solid !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* Suppress native OS input/autofill dark tinting across Chrome, Samsung Internet & Safari */
+input, textarea, select {
+  -webkit-appearance: none;
+  appearance: none;
+  color-scheme: only light !important;
+}
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #fffdf7 inset !important;
+  -webkit-text-fill-color: #2b180a !important;
+  caret-color: #2b180a !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Explicit prefers-color-scheme: dark lock so Adaptive Force Dark engines
+   (Samsung Internet v25+, Chrome Auto Dark, Edge, Safari, WebView)
+   recognize explicit theme ownership and do NOT invert light fantasy colors */
+@media (prefers-color-scheme: dark) {
+  :root, html, body {
+    color-scheme: only light !important;
+    forced-color-adjust: none !important;
+    background-color: #f6ecd6 !important;
+    color: #3a2310 !important;
+  }
+  .fantasy-card,
+  .wq-parchment-box,
+  .hero-card-parch,
+  .shop-sort-modal-card {
+    background-color: #fbf4e4 !important;
+    color: #2b180a !important;
+  }
+  input[type="text"],
+  input[type="password"],
+  input[type="email"] {
+    background-color: #fffdf7 !important;
+    color: #2b180a !important;
+    -webkit-text-fill-color: #2b180a !important;
+  }
+  .fantasy-btn-gold,
+  .f-btn-wood,
+  #fullSelectTabs .fs-tab,
+  #tabLogin,
+  #tabRegister {
+    color: #2b180a !important;
+  }
+  .f-btn-crimson {
+    color: #ffffff !important;
+  }
+}
+
+/* Windows High Contrast / Android Forced Colors shield */
+@media (forced-colors: active) {
+  :root, html, body, * {
+    forced-color-adjust: none !important;
+  }
+}
+
+#samsungDarkNoticeClose {
+  background-color: #d9972e !important;
+  background-image: none !important;
+  color: #2b180a !important;
+  border: 1px solid #fef3c7 !important;
+  border-radius: 8px !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  flex-shrink: 0 !important;
+}
+
+/* ==================== RC27: 50:50 MIXED QUIZ + PRONUNCIATION HINT PILL ==================== */
+.wq-prompt-box {
+  padding: 6px 104px 6px 18px !important;
+}
+.wq-prompt-box #questionPrompt.prompt-text-mid {
+  font-size: clamp(12px, 3.3vw, 15.5px) !important;
+}
+.wq-prompt-box #questionPrompt.prompt-text-long {
+  font-size: clamp(11px, 2.9vw, 13.5px) !important;
+  white-space: normal !important;
+  line-height: 1.15 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+}
+.tts-pill-btn {
+  right: 16px !important;
+  width: auto !important;
+  min-width: 62px !important;
+  max-width: 86px !important;
+  padding: 0 8px !important;
+  white-space: nowrap !important;
+  font-size: 10px !important;
+}
+.tts-pill-btn.is-hint-mode {
+  background-image: none !important;
+  background-color: #FEF3C7 !important;
+  border: 1.5px solid #D97706 !important;
+  border-radius: 999px !important;
+  color: #78350F !important;
+  box-shadow: 0 1px 3px rgba(120, 53, 15, 0.28) !important;
+}
+.tts-pill-btn.is-hint-empty,
+.tts-pill-btn.is-hint-mode:disabled {
+  background-image: none !important;
+  background-color: #E7E5E4 !important;
+  border: 1.5px solid #A8A29E !important;
+  border-radius: 999px !important;
+  color: #57534E !important;
+  opacity: 0.72 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+.tts-pill-btn.is-hint-unlocked {
+  background-image: none !important;
+  background-color: #DBEAFE !important;
+  border: 1.5px solid #2563EB !important;
+  border-radius: 999px !important;
+  color: #1E3A8A !important;
+  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.25) !important;
+}
+body.battle-mode #choicesGrid .choice-btn.choice-text-xlong {
+  font-size: clamp(10.5px, 2.8vw, 12.2px) !important;
+  line-height: 1.12 !important;
+  padding: 2px 8px !important;
+}
+
+/* ==================== RC28 PHASE 2: MASTERY BARS & ATTENDANCE MODAL ==================== */
+.global-mastery-mini {
+  background: rgba(255, 250, 235, 0.88) !important;
+  border: 1.5px solid rgba(180, 130, 50, 0.45) !important;
+  border-radius: 10px !important;
+  padding: 5px 9px !important;
+}
+.stage-mastery-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(120, 74, 24, 0.18);
+  overflow: hidden;
+  border: 1px solid rgba(120, 74, 24, 0.25);
+}
+.stage-mastery-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b 0%, #eab308 60%, #10b981 100%);
+  transition: width 0.35s ease;
+}
+.stage-mastery-fill.is-complete {
+  background: linear-gradient(90deg, #10b981 0%, #34d399 50%, #fbbf24 100%);
+}
+.att-red-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #ef4444;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 4px rgba(239, 68, 68, 0.8);
+}
+.att-day-card {
+  background: rgba(255, 251, 235, 0.94);
+  border: 1.5px solid rgba(180, 130, 50, 0.45);
+  border-radius: 10px;
+  padding: 6px 5px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.att-day-card.is-next {
+  border-color: #d97706;
+  background: #fef3c7;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+}
+.att-day-card.is-claimed {
+  background: #ecfdf5;
+  border-color: #10b981;
+}
+.att-day-card.is-grand {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 2px solid #d97706;
+}
+.att-day-hdr {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #451a03;
+}
+.att-day-reward {
+  font-size: 10px;
+  font-weight: 800;
+  color: #78350f;
+}
+.att-day-state {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #059669;
+}
+.att-ms-pill {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid rgba(180, 130, 50, 0.4);
+  border-radius: 8px;
+  padding: 4px 2px;
+  text-align: center;
+  color: #451a03;
+}
+.att-ms-pill.is-done {
+  background: #d1fae5;
+  border-color: #10b981;
+  color: #065f46;
+}
+
+/* =========================================================================
+   PHASE 3: AD-FREE LAYOUT REDISTRIBUTION, UNLIMITED HINT & IAP STORE MODAL
+   (100% Game Image-Asset Buttons & Badges — Zero Plain CSS Gradient Buttons)
+   ========================================================================= */
+body.ad-free-active #ad-banner-top {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.battle-mode.ad-free-active #battleCanvasWrap {
+  flex: 0 0 clamp(285px, 43vh, 405px) !important;
+  flex: 0 0 clamp(285px, 43dvh, 405px) !important;
+  height: clamp(285px, 43vh, 405px) !important;
+  height: clamp(285px, 43dvh, 405px) !important;
+  max-height: 45vh !important;
+  max-height: 45dvh !important;
+}
+
+/* Unlimited hint button uses authentic game gold button image */
+#btn-tts-inline.is-hint-unlimited {
+  background-color: transparent !important;
+  background-image: var(--ui-btn-gold) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  color: #3a1d06 !important;
+  text-shadow: 0 1px 0 rgba(255, 245, 200, 0.9) !important;
+  box-shadow: none !important;
+  padding: 4px 12px !important;
+}
+
+/* Ad-free 1-tap skip preserves the original ornate reward-ad game button image */
+#btn-reward-ad-claim.ad-free-instant {
+  filter: brightness(1.06) saturate(1.12);
+}
+
+/* Package Store Cards: warm parchment matching attendance & inventory panels */
+.iap-card {
+  background: linear-gradient(180deg, #fffdf6 0%, #f7e8c8 100%);
+  border: 2px solid #c9913b;
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 2px 6px rgba(120, 53, 15, 0.14);
+}
+.iap-card-starter {
+  background: linear-gradient(180deg, #fffdf6 0%, #f5e6c4 100%);
+  border-color: #b87c20;
+}
+
+/* Tags & status pills use authentic game button image assets */
+.iap-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.2;
+  background-color: transparent !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+}
+.iap-tag-gold {
+  background-image: var(--ui-btn-crimson) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(90, 12, 18, 0.85);
+}
+.iap-tag-sky {
+  background-image: var(--ui-btn-sky) !important;
+  color: #0b2c4d !important;
+  text-shadow: 0 1px 0 rgba(230, 249, 255, 0.9);
+}
+
+.iap-price-orig {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #78716c;
+  text-decoration: line-through;
+  line-height: 1.1;
+}
+.iap-price-sale {
+  display: block;
+  font-size: 15px;
+  font-weight: 900;
+  color: #7c2d12;
+  line-height: 1.2;
+}
+.iap-benefit-list {
+  margin: 8px 0 10px 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #451a03;
+}
+.iap-ad-notice {
+  margin-top: 7px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(185, 28, 28, 0.08);
+  border: 1.2px solid rgba(185, 28, 28, 0.35);
+  font-size: 10px;
+  font-weight: 800;
+  color: #991b1b;
+}
+
+/* Owned purchase buttons keep the authentic wood game button image */
+#btnBuyAdFree.is-owned,
+#btnBuyStarter.is-owned {
+  background-color: transparent !important;
+  background-image: var(--ui-btn-wood) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: #5c4028 !important;
+  box-shadow: none !important;
+  opacity: 0.78 !important;
+  filter: grayscale(0.45) !important;
+  cursor: default !important;
+}
+
+.iap-milestone-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: rgba(255, 252, 240, 0.85);
+  border: 1.5px solid #d4a65a;
+}
+.iap-milestone-row.state-claimable {
+  background: #fef9c3;
+  border-color: #c98a1c;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.iap-milestone-row.state-claimed {
+  background: rgba(240, 253, 244, 0.9);
+  border-color: #65a30d;
+}
+
+/* Milestone pills & claim buttons use authentic game image buttons */
+.iap-ms-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 11px;
+  font-size: 10px;
+  font-weight: 900;
+  white-space: nowrap;
+  background-color: transparent !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+}
+.iap-ms-pill.is-locked {
+  background-image: var(--ui-btn-wood) !important;
+  color: #5c4028 !important;
+  opacity: 0.65;
+  filter: grayscale(0.6);
+}
+.iap-ms-pill.is-claimed {
+  background-image: var(--ui-btn-sky) !important;
+  color: #0b2c4d !important;
+  text-shadow: 0 1px 0 rgba(230, 249, 255, 0.9);
+}
+.iap-ms-claim-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  font-size: 10.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  background-color: transparent !important;
+  background-image: var(--ui-btn-gold) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: #3a1d06 !important;
+  text-shadow: 0 1px 0 rgba(255, 245, 200, 0.85);
+  cursor: pointer;
+}
+.iap-ms-claim-btn:active { transform: translateY(1px); }
+
+/* Safe inner padding for tall ornate diablo-panel modals so header & scrolled content NEVER touch top/bottom wood-gold frame */
+.iap-frame-modal {
+  padding: 58px 28px 46px 28px !important;
+  overflow: hidden !important;
+}
+#attendanceModal .iap-frame-modal {
+  overflow-y: auto !important;
+}
+.iap-modal-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 2px;
+}
+.iap-modal-scroll::-webkit-scrollbar { width: 4px; }
+.iap-modal-scroll::-webkit-scrollbar-thumb { background: #c58d38; border-radius: 999px; }
+
+#btnBuyAdFree.is-owned,
+#btnBuyStarter.is-owned {
+  min-height: 40px !important;
+  padding: 9px 14px !important;
+  background-color: transparent !important;
+  background-image: var(--ui-btn-wood) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: #4a250b !important;
+  text-shadow: 0 1px 0 rgba(255, 250, 232, 0.9) !important;
+  box-shadow: none !important;
+  opacity: 0.85 !important;
+  filter: saturate(0.55) !important;
+  cursor: default !important;
+}
+
+
+/* ============================================================================
+   RC30: FULL HAND-PAINTED 2D CLASSIC FANTASY RPG UI OVERHAUL
+   - Zero flat CSS boxes, zero improper sky-blue/exit reuse, zero OS emojis
+   ============================================================================ */
+
+/* Inline Hand-Painted RPG Icons */
+.ui-ic {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  vertical-align: -3px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.ui-ic-xs { width: 13px; height: 13px; vertical-align: -2px; }
+.ui-ic-sm { width: 15px; height: 15px; vertical-align: -2.5px; }
+.ui-ic-md { width: 18px; height: 18px; vertical-align: -3.5px; }
+
+/* Dark modal backdrop so background lobby NEVER bleeds through */
+.modal-dark-backdrop,
+#battleResultModal {
+  background: rgba(8, 6, 4, 0.82) !important;
+  backdrop-filter: blur(2px);
+}
+
+/* Global Toast: positioned safely at bottom so it NEVER covers modal headers or close buttons */
+#globalToast {
+  top: auto !important;
+  bottom: 18px !important;
+  max-width: min(92vw, 360px) !important;
+  z-index: 90 !important;
+  pointer-events: none !important;
+}
+
+/* 1. Battle Choice Feedback: 100% identical gold filigree, emerald/ruby jewel gel! */
+.choice-btn.choice-correct,
+.choice-btn.is-correct,
+.choice-btn.correct {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_choice_correct.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(6, 58, 28, 0.95) !important;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.55) !important;
+  filter: none !important;
+}
+.choice-btn.choice-wrong,
+.choice-btn.is-wrong,
+.choice-btn.wrong {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_choice_wrong.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(95, 10, 22, 0.95) !important;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.55) !important;
+  filter: none !important;
+}
+
+/* 2. Dedicated Hand-Painted Buttons (Zero improper sky-blue or exit-button reuse) */
+.f-btn-blue-premium {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_blue_premium.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: #f8fbff !important;
+  text-shadow: 0 1px 2px rgba(10, 28, 68, 0.95) !important;
+  box-shadow: none !important;
+}
+.f-btn-blue-premium:active { transform: translateY(1px); }
+
+.fantasy-btn-gold {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_gold_wide.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: #3a1a04 !important;
+  text-shadow: 0 1px 0 rgba(255, 245, 200, 0.85) !important;
+}
+
+.f-btn-small-claim,
+.iap-ms-claim-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 4px 12px !important;
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_small_claim.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: #fff9e6 !important;
+  text-shadow: 0 1px 2px rgba(45, 22, 4, 0.9) !important;
+  box-shadow: none !important;
+}
+
+.f-btn-status-done,
+#btnBuyAdFree.is-owned,
+#btnBuyStarter.is-owned,
+.iap-ms-pill.is-claimed,
+.iap-ms-pill.is-locked {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_status_done.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: #523b24 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.85) !important;
+  box-shadow: none !important;
+  opacity: 0.92 !important;
+  filter: none !important;
+}
+.iap-ms-pill.is-locked {
+  color: #6b5744 !important;
+  filter: saturate(0.55) brightness(0.95) !important;
+}
+
+/* Dedicated Round Ruby-Gold Modal Close Button (stops reusing red ×나가기) */
+.btn-close-round {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_close_round.webp?v=rc32') !important;
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+.btn-close-round:active { transform: scale(0.93); }
+
+/* Dedicated Promo & Status Ribbons */
+.iap-tag {
+  min-height: 22px;
+  padding: 3px 14px !important;
+  font-size: 9.5px !important;
+  font-weight: 900 !important;
+}
+.iap-tag-gold {
+  background-image: url('./assets/ui/badge_promo_red.webp?v=rc32') !important;
+  color: #fff7e0 !important;
+  text-shadow: 0 1px 2px rgba(80, 10, 14, 0.95) !important;
+}
+.iap-tag-sky,
+.f-badge-cleared {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/badge_promo_gold.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: #3a1a04 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 215, 0.9) !important;
+  padding: 3px 13px !important;
+}
+
+/* 3. Lobby Uniform 2x2 Hero Action Grid + Crisp Round Corner Ruby Dot */
+.lobby-action-grid .lobby-grid-btn {
+  height: 38px;
+  min-height: 38px;
+  padding: 0 8px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  line-height: 1;
+}
+.att-red-dot {
+  position: absolute !important;
+  top: -3px !important;
+  right: -3px !important;
+  width: 11px !important;
+  height: 11px !important;
+  border-radius: 9999px !important;
+  background: radial-gradient(circle at 35% 30%, #ff8a8a, #dc2626 65%, #7f1d1d 100%) !important;
+  border: 1.5px solid #fde68a !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55) !important;
+  z-index: 5;
+}
+
+/* 4. Lobby Locked Revenge Panel (98%+ opaque hand-painted dark iron/wood plaque) */
+#openRevengeBossBtn:disabled {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/panel_revenge_locked.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  opacity: 0.98 !important;
+  filter: none !important;
+  padding: 10px 14px !important;
+}
+#openRevengeBossBtn:disabled .text-amber-950 { color: #f3e4c8 !important; text-shadow: 0 1px 2px rgba(0,0,0,0.85); }
+#openRevengeBossBtn:disabled .text-rose-900 { color: #d6c3a5 !important; }
+#openRevengeBossBtn:not(:disabled) .revenge-lock-ic { display: none; }
+
+/* 5. Lobby Filter Tabs (전체/초등/중등/고등/숙어) */
+#stageTierTabs .wq-small-tab {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/tab_filter_off.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: #5a3c22 !important;
+  min-height: 32px;
+}
+#stageTierTabs .wq-small-tab.is-active {
+  background-image: url('./assets/ui/tab_filter_on.webp?v=rc32') !important;
+  color: #3a1804 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 220, 0.9);
+}
+
+/* 6. Mastery & Monthly Progress Bar Frame */
+.stage-mastery-track {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/bar_mastery_frame.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  padding: 2.5px 4px !important;
+  height: 12px !important;
+  border-radius: 0 !important;
+}
+.stage-mastery-fill {
+  height: 100% !important;
+  border-radius: 4px !important;
+}
+
+/* 7. Battle UI: Hint Pill, Boss HP Frame, Ult 0% Socket, Tighter Prompt Spacing */
+#quizCard {
+  padding-top: 6px !important;
+}
+#questionPromptBox.wq-prompt-box {
+  margin-top: 0 !important;
+}
+.tts-pill-btn {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_pill_hint.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: #fff6dc !important;
+  text-shadow: 0 1px 2px rgba(42, 18, 4, 0.95) !important;
+  padding: 5px 12px !important;
+  min-height: 30px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  box-shadow: none !important;
+}
+.tts-pill-btn.is-hint-unlimited {
+  color: #fde68a !important;
+}
+
+#bossTopHpBar {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/hud_boss_hp_frame.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  padding: 8px 16px 10px 16px !important;
+  box-shadow: none !important;
+}
+#bossTopHpBar .boss-hp-head {
+  margin-bottom: 3px !important;
+}
+#bossTopHpBar .boss-hp-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #fde68a !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+/* RC30: #btn-ult-charge restored to original circular ultimate button style */
+
+/* 8. Clear Result Unified Ad Banner (Single Ornate Banner, Zero Black Box / Double Frame) */
+.reward-ad-slot {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+#btn-reward-ad-claim.reward-ad-btn {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_ad_unified_banner.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 13px 16px !important;
+  min-height: 62px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+}
+#btn-reward-ad-claim .reward-ad-main-txt {
+  color: #3a1a04 !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 0 rgba(255, 250, 232, 0.95) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+#btn-reward-ad-claim .reward-ad-sub-txt {
+  color: #6b3b12 !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+}
+#btn-reward-ad-claim.claimed {
+  filter: saturate(0.45) brightness(0.96);
+  opacity: 0.85;
+}
+
+/* 9. Attendance & IAP Modals: Safe Frame Padding + Clipped Scroll + Bottom Fade Hint */
+.iap-frame-modal {
+  padding: 52px 26px 42px 26px !important;
+  overflow: hidden !important;
+}
+.iap-scroll-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.iap-scroll-wrap::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 4px;
+  bottom: 0;
+  height: 22px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(246, 234, 206, 0) 0%, rgba(244, 229, 196, 0.92) 100%);
+}
+
+/* Attendance Cards (1-6일, 7일차 개근, 월간 마일스톤) */
+.att-hint-summary-bar,
+.att-grace-box {
+  background: rgba(248, 236, 208, 0.92) !important;
+  border: 1.5px solid #b88339 !important;
+  border-radius: 10px !important;
+  padding: 7px 10px !important;
+}
+.att-day-card {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/card_attend_day.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  padding: 8px 6px !important;
+  text-align: center;
+}
+.att-day-card.is-grand {
+  background-image: url('./assets/ui/card_attend_7th.webp?v=rc32') !important;
+  padding: 10px 10px !important;
+}
+.att-day-card.is-next {
+  filter: drop-shadow(0 0 6px rgba(217, 119, 6, 0.65));
+}
+.att-day-card.is-claimed {
+  filter: saturate(0.75) brightness(0.95);
+}
+.att-ms-pill {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/card_attend_day.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  padding: 7px 4px !important;
+  text-align: center;
+  color: #451a03 !important;
+}
+.att-ms-pill.is-locked {
+  filter: grayscale(0.55) brightness(0.92);
+  opacity: 0.78;
+}
+.att-ms-pill.is-done {
+  filter: drop-shadow(0 0 4px rgba(180, 120, 20, 0.55));
+}
+
+/* IAP Cards & Benefit Lists unified warm parchment + bronze */
+.iap-card,
+.iap-card-adfree,
+.iap-card-starter {
+  background: linear-gradient(180deg, #fcf4e1 0%, #f1dfb9 100%) !important;
+  border: 1.5px solid #b57e32 !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 240, 0.9), 0 2px 6px rgba(68, 36, 8, 0.14) !important;
+}
+.iap-benefit-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  line-height: 1.35;
+}
+.iap-ad-notice {
+  background: rgba(154, 52, 18, 0.09) !important;
+  border: 1px solid rgba(154, 52, 18, 0.35) !important;
+  color: #7c2d12 !important;
+}
+.iap-milestone-row {
+  background: rgba(252, 244, 224, 0.92) !important;
+  border: 1.5px solid #c39044 !important;
+}
+.iap-milestone-row.state-claimable {
+  background: rgba(254, 246, 204, 0.96) !important;
+  border-color: #b47412 !important;
+}
+.iap-milestone-row.state-claimed {
+  background: rgba(243, 236, 214, 0.9) !important;
+  border-color: #a17a3c !important;
+}
+
+
+/* RC30 Final Polish: lowercase English prompts + unified bronze pill on all hint states */
+#questionPrompt,
+#questionPrompt .wq-double-word {
+  text-transform: none !important;
+}
+.tts-pill-btn,
+.tts-pill-btn.is-hint-mode,
+.tts-pill-btn.is-hint-unlocked,
+.tts-pill-btn.is-hint-empty,
+.tts-pill-btn.is-hint-unlimited {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_pill_hint.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: #fff6dc !important;
+  text-shadow: 0 1px 2px rgba(42, 18, 4, 0.95) !important;
+  box-shadow: none !important;
+}
+.tts-pill-btn.is-hint-unlocked { color: #bbf7d0 !important; }
+.tts-pill-btn.is-hint-unlimited { color: #fde68a !important; }
+.tts-pill-btn.is-hint-empty { filter: grayscale(0.6); opacity: 0.78; }
+
+
+/* ==================== RC31 FINAL QA POLISH (DO NOT TOUCH #btn-ult-charge OR #stageTierTabs!) ==================== */
+
+/* 1. 1:1 Identical Premium Gold & Blue Buttons (height 46px, zero squashing!) */
+.f-btn-blue-premium,
+.fantasy-btn-gold {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  background-color: transparent !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  box-shadow: none !important;
+  line-height: 1.1 !important;
+  box-sizing: border-box !important;
+}
+.f-btn-blue-premium {
+  background-image: url('./assets/ui/btn_blue_premium.webp?v=rc32') !important;
+  color: #f8fbff !important;
+  text-shadow: 0 1px 2px rgba(8, 24, 62, 0.95) !important;
+}
+.fantasy-btn-gold {
+  background-image: url('./assets/ui/btn_gold_wide.webp?v=rc32') !important;
+  color: #341603 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 212, 0.9) !important;
+}
+/* Enforce uniform 46px normal height on primary gold/blue CTAs across Store, Lobby, Idiom, Attendance, Result */
+#btnBuyAdFree,
+#btnBuyStarter,
+#btnClaimAttendance,
+.start-lv-btn.fantasy-btn-gold,
+.start-idiom-btn.fantasy-btn-gold,
+.idiom-start-btn.fantasy-btn-gold,
+#resNextBtn {
+  height: 46px !important;
+  min-height: 46px !important;
+  padding: 0 22px !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+}
+#resLobbyBtn {
+  height: 46px !important;
+  min-height: 46px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* 2. Lobby Hero Card 2x2 Action Grid: exact uniform width/height + corner-straddling circular ruby dot */
+.lobby-action-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+.lobby-action-grid .lobby-grid-btn {
+  width: 100% !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  position: relative !important;
+  overflow: visible !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  font-size: 11.5px !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+.att-red-dot {
+  position: absolute !important;
+  top: -5px !important;
+  right: -5px !important;
+  width: 12px !important;
+  height: 12px !important;
+  border-radius: 9999px !important;
+  background: radial-gradient(circle at 35% 30%, #ff9b9b, #dc2626 62%, #7f1d1d 100%) !important;
+  border: 1.5px solid #fef08a !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55) !important;
+  z-index: 20 !important;
+  pointer-events: none !important;
+}
+
+/* 3. Clear Result Unified Ad / 1-Tap Skip Banner: generous horizontal safe padding so text NEVER hits scrolls */
+#btn-reward-ad-claim.reward-ad-btn {
+  padding: 13px 32px !important;
+  min-height: 70px !important;
+  gap: 3px !important;
+}
+#btn-reward-ad-claim .reward-ad-main-txt {
+  font-size: 11.5px !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+}
+#btn-reward-ad-claim .reward-ad-sub-txt {
+  font-size: 9.5px !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+}
+
+/* 4. Global Toast NEVER covers Battle Choice #4 */
+body.battle-mode #globalToast {
+  top: 56px !important;
+  bottom: auto !important;
+}
+
+/* 5. Modal Header Safe Padding (zero gold vine overlap) + Strict Scroll Isolation + Bottom Fade */
+.iap-frame-modal {
+  padding: 58px 32px 46px 32px !important;
+  overflow: hidden !important;
+}
+.iap-scroll-wrap {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  margin-top: 2px !important;
+}
+.iap-modal-scroll {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 2px !important;
+  padding-bottom: 22px !important;
+}
+.iap-scroll-wrap::after {
+  content: '' !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 2px !important;
+  bottom: 0 !important;
+  height: 28px !important;
+  pointer-events: none !important;
+  background: linear-gradient(180deg, rgba(246, 234, 206, 0) 0%, rgba(244, 229, 196, 0.96) 100%) !important;
+}
+
+/* 6. Boss Top HP Frame: Put ornate frame DIRECTLY on .boss-hp-track so red bar sits dead-center inside groove! */
+#bossTopHpBar {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  padding: 0 6px !important;
+  box-shadow: none !important;
+}
+#bossTopHpBar .boss-hp-head {
+  padding: 0 18px 2px 18px !important;
+  margin-bottom: 1px !important;
+}
+#bossTopHpBar .boss-hp-name,
+#bossTopHpBar .boss-hp-val {
+  color: #fef3c7 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.98), 0 0 6px rgba(0, 0, 0, 0.85) !important;
+}
+#bossTopHpBar .boss-hp-track {
+  position: relative !important;
+  height: 26px !important;
+  background-color: transparent !important;
+  background-image: url('./assets/ui/hud_boss_hp_frame.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 8px 26px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+#bossTopHpBar .boss-hp-white,
+#bossTopHpBar .boss-hp-fill {
+  position: relative !important;
+  height: 100% !important;
+  border-radius: 3px !important;
+}
+#bossTopHpBar .boss-hp-white {
+  position: absolute !important;
+  top: 8px !important;
+  bottom: 8px !important;
+  left: 26px !important;
+  height: auto !important;
+  max-width: calc(100% - 52px) !important;
+}
+#bossTopHpBar .boss-hp-fill {
+  position: absolute !important;
+  top: 8px !important;
+  bottom: 8px !important;
+  left: 26px !important;
+  height: auto !important;
+  max-width: calc(100% - 52px) !important;
+  background: linear-gradient(180deg, #ff5e5e 0%, #dc2626 52%, #991b1b 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 220, 220, 0.45) !important;
+}
+
+/* 7. Thicker Mastery & Monthly Progress Bars (14~16px readable inner fill!) */
+.stage-mastery-track {
+  height: 22px !important;
+  padding: 6px 22px !important;
+  background-color: transparent !important;
+  background-image: url('./assets/ui/bar_mastery_frame.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+}
+.stage-mastery-fill {
+  height: 100% !important;
+  border-radius: 4px !important;
+  background: linear-gradient(90deg, #059669 0%, #10b981 45%, #34d399 78%, #facc15 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 6px rgba(16, 185, 129, 0.45) !important;
+}
+
+/* 8. Promo Ribbon Contrast & Warm Parchment/Bronze Inner Boxes */
+.iap-tag {
+  min-height: 28px !important;
+  padding: 5px 18px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+}
+.iap-tag-sky {
+  color: #2b1102 !important;
+  text-shadow: 0 1px 1px rgba(255, 253, 236, 0.98), 0 0 5px rgba(255, 246, 200, 0.9) !important;
+}
+.iap-ad-notice,
+.att-hint-summary-bar,
+.att-grace-box,
+#resMasteryWrap {
+  background: linear-gradient(180deg, #fdf6e3 0%, #f1dfb8 100%) !important;
+  border: 2px solid #9e6c2d !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 240, 0.92), inset 0 0 0 1px rgba(186, 136, 62, 0.35), 0 2px 5px rgba(68, 36, 8, 0.14) !important;
+}
+.iap-ad-notice {
+  background: linear-gradient(180deg, #fbeee0 0%, #f1d8be 100%) !important;
+  border-color: #a8552a !important;
+  color: #6b240c !important;
+}
+
+/* 9. Wrong Feedback Bar Icon Alignment */
+#wrongFeedbackBar {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+}
+
+/* 10. Battle Scene ~ Prompt Gap Tightening & True Lowercase English Prompt (No Cinzel ALL-CAPS!) */
+body.battle-mode #battleCanvasWrap {
+  flex: 0 0 clamp(275px, 42dvh, 395px) !important;
+  height: clamp(275px, 42dvh, 395px) !important;
+  max-height: 44dvh !important;
+}
+body.battle-mode #viewBattle #quizCard {
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding-top: 8px !important;
+}
+#questionPrompt,
+#questionPrompt .wq-double-word {
+  font-family: 'Noto Sans KR', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  text-transform: none !important;
+  font-variant: normal !important;
+  letter-spacing: 0.01em !important;
+}
+
+#bossTopHpBar .boss-hp-inner {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  border-radius: 3px !important;
+}
+#bossTopHpBar .boss-hp-white,
+#bossTopHpBar .boss-hp-fill {
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  max-width: 100% !important;
+  height: 100% !important;
+}
+
+/* RC31.2: Extra safe padding on Result Ad Banner + Hand-painted disabled Next Stage button */
+#btn-reward-ad-claim.reward-ad-btn {
+  padding: 13px 38px !important;
+  min-height: 70px !important;
+}
+#btn-reward-ad-claim .reward-ad-main-txt {
+  font-size: 11px !important;
+}
+#btn-reward-ad-claim .reward-ad-sub-txt {
+  font-size: 9px !important;
+}
+#resNextBtn:disabled,
+#resNextLockedBtn {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_status_done.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: #4b3621 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.85) !important;
+  height: 44px !important;
+  min-height: 44px !important;
+}
+
+#resPrimaryBtn,
+#resRetryBtn {
+  height: 46px !important;
+  min-height: 46px !important;
+  padding: 0 18px !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+}
+#resPrimaryBtn:disabled {
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_status_done.webp?v=rc32') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: #4b3621 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.85) !important;
+}
+
+/* RC31.3: Final micro-polish (modal header vine clearance, corner red dot, balanced result footer) */
+.iap-frame-modal {
+  padding: 62px 38px 46px 38px !important;
+}
+.lobby-action-grid {
+  overflow: visible !important;
+}
+.lobby-grid-btn .att-red-dot {
+  top: -6px !important;
+  right: -6px !important;
+}
+
+
+/* ============================================================================
+   RC32 FINAL RELEASE POLISH (6-ITEM CHECKLIST)
+   ============================================================================ */
+
+/* 1. Battle HUD Wave Badge completely removed */
+#battleWaveText {
+  display: none !important;
+}
+
+/* 2. Clear Result Modal: Locked Next Stage (100% top row) + Retry & Lobby (50%:50% equal height bottom row) */
+#resNavRow {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+  align-items: stretch !important;
+}
+#resNavRow.res-nav-locked #resPrimaryBtn {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
+#resNavRow #resRetryBtn,
+#resNavRow #resLobbyBtn {
+  grid-column: auto !important;
+  width: 100% !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  padding: 0 10px !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+}
+#resNavRow #resRetryBtn.hidden {
+  display: none !important;
+}
+
+/* 2b. Result Ad / 1-Tap Skip Banner: extra horizontal safe padding so '힌트 ∞' never touches gold scrolls */
+#btn-reward-ad-claim.reward-ad-btn {
+  padding: 13px 44px !important;
+  min-height: 70px !important;
+}
+#btn-reward-ad-claim .reward-ad-main-txt {
+  font-size: 10.8px !important;
+  white-space: nowrap !important;
+}
+#btn-reward-ad-claim .reward-ad-sub-txt {
+  font-size: 8.6px !important;
+  white-space: nowrap !important;
+}
+
+/* 3. Attendance Modal: strictly honor .hidden on Grace Pass btn + compact vertical rhythm so 4 monthly cards fit 100% unclipped + nowrap reward pairs */
+#btnUseGracePass.hidden {
+  display: none !important;
+}
+#attendanceModal .iap-frame-modal {
+  padding: 56px 34px 44px 36px !important;
+}
+#attendanceModal .att-day-card {
+  padding: 5px 4px !important;
+}
+#attendanceModal .att-day-reward {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px 5px !important;
+  line-height: 1.25 !important;
+}
+#attendanceModal .att-rew-part {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  white-space: nowrap !important;
+}
+#attendanceModal .att-grace-box {
+  padding: 7px 10px !important;
+}
+#attendanceModal .att-monthly-box {
+  padding: 8px 10px 10px 10px !important;
+}
+#attendanceModal .att-ms-pill {
+  padding: 5px 2px !important;
+}
+
+/* 6.1 Lobby Hero Card 4-Button 2x2 Exact Uniformity */
+.lobby-action-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+  align-items: stretch !important;
+  overflow: visible !important;
+}
+.lobby-action-grid > .lobby-grid-btn,
+#continueStageBtn.lobby-grid-btn {
+  width: 100% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+}
+
+/* 6.2 Idiom Dungeon Locked Bar Bottom Margin */
+.stage-card-idiom .f-btn-status-done,
+.stage-card-idiom .start-idiom-btn:disabled,
+.stage-card-idiom .idiom-start-btn:disabled,
+.stage-card-idiom button:disabled {
+  margin-bottom: 6px !important;
+}
+
+/* 6.3 High-3 Boss HP Text Readability over bright golden wings */
+#bossTopHpBar .boss-hp-head {
+  background: linear-gradient(90deg, rgba(16, 8, 4, 0.72) 0%, rgba(16, 8, 4, 0.84) 50%, rgba(16, 8, 4, 0.72) 100%) !important;
+  border-radius: 999px !important;
+  padding: 2px 14px !important;
+  margin: 0 10px 3px 10px !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55) !important;
+}
+#bossTopHpBar .boss-hp-name,
+#bossTopHpBar .boss-hp-val {
+  color: #fffbeb !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 1), 0 0 6px rgba(0, 0, 0, 0.95) !important;
+}
+
+/* 6.4 Modal Left Header Safe Padding (Attendance & Package Store) */
+#attendanceModal .modal-head,
+#attendanceModal .iap-modal-head,
+#iapStoreModal .iap-modal-head,
+.iap-frame-modal > .flex.items-start.justify-between {
+  padding-left: 8px !important;
+}
+
+/* 4b. Ribbon Badge High-Contrast Text Readability */
+.iap-tag-sky {
+  color: #240d01 !important;
+  text-shadow: 0 1px 0 rgba(255, 253, 232, 0.98), 0 0 6px rgba(255, 245, 195, 0.95) !important;
+}
+.iap-tag-hot {
+  color: #fffdf5 !important;
+  text-shadow: 0 1px 2px rgba(45, 5, 5, 0.95), 0 0 4px rgba(0, 0, 0, 0.7) !important;
 }

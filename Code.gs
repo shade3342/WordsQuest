@@ -27,13 +27,13 @@
  * =========================================================================
  */
 
-const BACKEND_VERSION = 'Code.gs v5.2 (RC14 5-Slot BTS + StageClearCounts)';
+const BACKEND_VERSION = 'Code.gs v5.5 (RC29 Phase 3: IAP Ad-Free + Starter Pack Milestones)';
 const SHEET_USERS = 'users';
 const SHEET_LOGS = 'play_logs';
 const DEFAULT_HERO = 'knight';
 const MAX_ACTIVE_TOKENS = 10;
 const BALANCE_SPREADSHEET_ID = '1WGxEvonbhDbZBqbd8Bm3MCinilq2QtcNIvmHJnmuzB0';
-const BALANCE_CACHE_KEY = 'wc_balance_v51';
+const BALANCE_CACHE_KEY = 'wc_balance_v54';
 const BALANCE_CACHE_TTL_SEC = 600; // 10분 스크립트 캐시
 
 const USER_HEADERS = [
@@ -41,8 +41,34 @@ const USER_HEADERS = [
   'hero_class', 'needs_hero_select', 'gold', 'unlocked_level',
   'cleared_levels_json', 'owned_items_json', 'equipped_json',
   'equipped_by_class_json', 'wrong_words_json', 'created_at', 'updated_at',
-  'session_token', 'stage_clear_counts_json', 'cleared_idioms_json'
+  'session_token', 'stage_clear_counts_json', 'cleared_idioms_json',
+  'daily_hint_count', 'daily_hint_date', 'bonus_hint_count',
+  'vocab_mastery_json', 'attendance_json',
+  'ad_free_pass', 'starter_pack', 'starter_milestones_json'
 ];
+
+const STAGE_BALANCE_V2 = {
+  1:  { bossHp: 470,   bossTime: 45, reward: 390,  estGoldPerRun: 650   },
+  2:  { bossHp: 690,   bossTime: 45, reward: 570,  estGoldPerRun: 950   },
+  3:  { bossHp: 1070,  bossTime: 45, reward: 810,  estGoldPerRun: 1350  },
+  4:  { bossHp: 2010,  bossTime: 48, reward: 1110, estGoldPerRun: 1850  },
+  5:  { bossHp: 2640,  bossTime: 50, reward: 1470, estGoldPerRun: 2450  },
+  6:  { bossHp: 3585,  bossTime: 52, reward: 1920, estGoldPerRun: 3200  },
+  7:  { bossHp: 6030,  bossTime: 55, reward: 2460, estGoldPerRun: 4100  },
+  8:  { bossHp: 7190,  bossTime: 58, reward: 3090, estGoldPerRun: 5150  },
+  9:  { bossHp: 10755, bossTime: 60, reward: 3840, estGoldPerRun: 6400  },
+  10: { bossHp: 14395, bossTime: 62, reward: 4680, estGoldPerRun: 7800  },
+  11: { bossHp: 17190, bossTime: 65, reward: 5640, estGoldPerRun: 9400  },
+  12: { bossHp: 21330, bossTime: 65, reward: 6720, estGoldPerRun: 11200 }
+};
+
+function getLocalTodayKey_() {
+  try {
+    return Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Seoul', 'yyyy-MM-dd');
+  } catch (e) {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
 const LOG_HEADERS = ['timestamp', 'user_id', 'display_name', 'event', 'hero_class', 'unlocked_level', 'cleared_levels', 'gold'];
 
 // Simple Trigger: Auto-stamp updated_at (col 16) whenever Admin edits users sheet cols 6~14!
@@ -178,7 +204,16 @@ function rowToUser_(r, issuedToken) {
     created_at: String(r[14] || ''),
     updated_at: String(r[15] || ''),
     stageClearCounts: safeParse_(r[17], {}),
-    cleared_idioms: safeParse_(r[18], [])
+    cleared_idioms: safeParse_(r[18], []),
+    daily_hint_count: sanitizeGold_(r[19], 30),
+    daily_hint_date: String(r[20] || getLocalTodayKey_()),
+    bonus_hint_count: sanitizeGold_(r[21], 0),
+    vocab_mastery: safeParse_(r[22], {}),
+    attendance: safeParse_(r[23], {}),
+    ad_free_pass: String(r[24] || '').toLowerCase() === 'true' || r[24] === true,
+    starter_pack: String(r[25] || '').toLowerCase() === 'true' || r[25] === true,
+    starter_milestones: safeParse_(r[26], []),
+    starter_milestones_json: safeParse_(r[26], [])
   };
   if (issuedToken) u.session_token = String(issuedToken);
   return u;
@@ -243,7 +278,15 @@ function handleUserAuthAndSync_(ss, payload) {
       now,
       token,
       JSON.stringify(payload.stageClearCounts || {}),
-      JSON.stringify(payload.cleared_idioms || [])
+      JSON.stringify(payload.cleared_idioms || []),
+      sanitizeGold_(payload.daily_hint_count, 30),
+      String(payload.daily_hint_date || getLocalTodayKey_()),
+      sanitizeGold_(payload.bonus_hint_count, 0),
+      JSON.stringify(payload.vocab_mastery || {}),
+      JSON.stringify(payload.attendance || {}),
+      String(!!payload.ad_free_pass),
+      String(!!payload.starter_pack),
+      JSON.stringify(Array.isArray(payload.starter_milestones) ? payload.starter_milestones : [])
     ];
     sh.appendRow(newRow);
     appendLog_(ss, uid, newRow[2], 'register', hc, 1, [], newRow[7]);
@@ -307,6 +350,14 @@ function handleUserAuthAndSync_(ss, payload) {
         now,
         token,
         '{}',
+        '[]',
+        30,
+        getLocalTodayKey_(),
+        0,
+        '{}',
+        '{}',
+        'false',
+        'false',
         '[]'
       ];
       sh.appendRow(newRow);
@@ -386,7 +437,38 @@ function handleUserAuthAndSync_(ss, payload) {
     const cIdioms = Array.isArray(payload.cleared_idioms)
       ? payload.cleared_idioms
       : safeParse_(existingRow[18], []);
-    sh.getRange(foundRow, 18, 1, 2).setValues([[JSON.stringify(sccObj), JSON.stringify(cIdioms)]]);
+    const dailyHintCnt = sanitizeGold_(payload.daily_hint_count, sanitizeGold_(existingRow[19], 30));
+    const dailyHintDate = String(payload.daily_hint_date || existingRow[20] || getLocalTodayKey_());
+    const bonusHintCnt = sanitizeGold_(payload.bonus_hint_count, sanitizeGold_(existingRow[21], 0));
+    const masteryObj = (payload.vocab_mastery && typeof payload.vocab_mastery === 'object')
+      ? payload.vocab_mastery
+      : safeParse_(existingRow[22], {});
+    const attObj = (payload.attendance && typeof payload.attendance === 'object')
+      ? payload.attendance
+      : safeParse_(existingRow[23], {});
+    const prevAdFree = String(existingRow[24] || '').toLowerCase() === 'true' || existingRow[24] === true;
+    const prevStarter = String(existingRow[25] || '').toLowerCase() === 'true' || existingRow[25] === true;
+    const prevMs = safeParse_(existingRow[26], []);
+    const adFreeVal = (payload.ad_free_pass !== undefined) ? !!payload.ad_free_pass : prevAdFree;
+    const starterVal = (payload.starter_pack !== undefined) ? !!payload.starter_pack : prevStarter;
+    const rawMs = Array.isArray(payload.starter_milestones_json)
+      ? payload.starter_milestones_json
+      : (Array.isArray(payload.starter_milestones)
+        ? payload.starter_milestones
+        : (typeof payload.starter_milestones_json === 'string' ? safeParse_(payload.starter_milestones_json, prevMs) : prevMs));
+    const msDedup = Array.from(new Set((Array.isArray(rawMs) ? rawMs : []).map(x => String(x))));
+    sh.getRange(foundRow, 18, 1, 10).setValues([[
+      JSON.stringify(sccObj),
+      JSON.stringify(cIdioms),
+      dailyHintCnt,
+      dailyHintDate,
+      bonusHintCnt,
+      JSON.stringify(masteryObj),
+      JSON.stringify(attObj),
+      String(adFreeVal),
+      String(starterVal),
+      JSON.stringify(msDedup)
+    ]]);
 
     const ev = String(payload.event || 'state_update');
     if (ev.indexOf('hero_selected') === 0 || ev.indexOf('stage_clear') === 0 || ev.indexOf('shop_buy') === 0) {
@@ -499,10 +581,12 @@ function readBalanceConfig_() {
           recTotalAtk: parseNum_(r[5], 50),
           normalMobHp: parseNum_(r[6], 50),
           doubleMobEachHp: parseNum_(r[7], 45),
-          bossHp: parseNum_(r[8], 250),
+          bossHp: (STAGE_BALANCE_V2[lv] && STAGE_BALANCE_V2[lv].bossHp) || parseNum_(r[8], 470),
+          bossTime: (STAGE_BALANCE_V2[lv] && STAGE_BALANCE_V2[lv].bossTime) || 45,
+          reward: (STAGE_BALANCE_V2[lv] && STAGE_BALANCE_V2[lv].reward) || 390,
           mobRawAtk: parseNum_(r[13], 35),
           bossRawAtk: parseNum_(r[14], 45),
-          estGoldPerRun: parseNum_(r[21], 620)
+          estGoldPerRun: (STAGE_BALANCE_V2[lv] && STAGE_BALANCE_V2[lv].estGoldPerRun) || parseNum_(r[21], 650)
         });
       });
     }
@@ -548,6 +632,23 @@ function clearBalanceCache_() {
   } catch (e) {
     return false;
   }
+}
+
+// Admin utility: Run once in Apps Script editor to write RC28 Phase 2 Boss HP & Gold directly to stage_balance sheet
+function syncStageBalanceSheetV2() {
+  const bss = SpreadsheetApp.openById(BALANCE_SPREADSHEET_ID);
+  const sSh = bss.getSheetByName('stage_balance');
+  if (!sSh || sSh.getLastRow() < 2) return false;
+  const rows = sSh.getRange(2, 1, sSh.getLastRow() - 1, 23).getValues();
+  rows.forEach((r, idx) => {
+    const lv = parseNum_(r[0], 0);
+    const v2 = STAGE_BALANCE_V2[lv];
+    if (!v2) return;
+    sSh.getRange(idx + 2, 9).setValue(v2.bossHp);
+    sSh.getRange(idx + 2, 22).setValue(v2.estGoldPerRun);
+  });
+  clearBalanceCache_();
+  return true;
 }
 
 function doGet(e) {

@@ -29,7 +29,7 @@ function getCleanStageTitle(name) {
 
 // === js/rpg-balance.js ===
 // 워드 크로니클 v24 RPG 캐릭터 성장·전투 밸런스 엔진 및 실시간 스프레드시트 동기화 로더
-const BALANCE_CACHE_KEY = 'wq_v33_balance_master';
+const BALANCE_CACHE_KEY = 'wq_v34_balance_rc28';
 
 const DEFAULT_COMBAT_FORMULAS = {
   BASE_ATK: 20,
@@ -52,11 +52,12 @@ const DEFAULT_COMBAT_FORMULAS = {
   FULL_HP_POTION_BONUS_G: 50,
   BOSS_HIT_BONUS_SEC: 2,
   REWARD_AD_MULT: 3,
-  REWARD_AD_DAILY_CAP: 5
+  REWARD_AD_HINT_BONUS: 20,
+  DAILY_HINT_DEFAULT: 30
 };
 
-// RC14 Progressive Minimum Stage Clear Requirements (clears of lv needed to unlock lv+1; total 51 clears for Lv.12)
-const STAGE_UNLOCK_REQ = { 1:1, 2:2, 3:2, 4:3, 5:3, 6:4, 7:5, 8:6, 9:7, 10:8, 11:10 };
+// RC28 Phase 2 Progressive Minimum Stage Clear Requirements (clears of lv needed to unlock lv+1; total 68 clears for Lv.12)
+const STAGE_UNLOCK_REQ = { 1:1, 2:2, 3:2, 4:3, 5:4, 6:5, 7:6, 8:8, 9:10, 10:12, 11:15 };
 
 // RC20 Fix 1: Hydrate MONS_SRC from packed window.MONSTER_DATA_MAP so Codex & Battle never 404
 function resolveMonsterSrc(key) {
@@ -192,6 +193,22 @@ function migrateUserProfile(u) {
     const k = String(lv);
     if (!u.stageClearCounts[k] || u.stageClearCounts[k] < 1) u.stageClearCounts[k] = 1;
   });
+  if (typeof ensureDailyHints === 'function') ensureDailyHints(u);
+  if (typeof normalizeVocabMastery === 'function') u.vocab_mastery = normalizeVocabMastery(u.vocab_mastery);
+  else if (!u.vocab_mastery || typeof u.vocab_mastery !== 'object') u.vocab_mastery = {};
+  if (typeof ensureAttendanceState === 'function') ensureAttendanceState(u);
+  else if (!u.attendance || typeof u.attendance !== 'object') u.attendance = {};
+  u.ad_free_pass = (u.ad_free_pass === true || u.ad_free_pass === 'TRUE' || u.ad_free_pass === 'true' || u.ad_free_pass === 1);
+  u.starter_pack = (u.starter_pack === true || u.starter_pack === 'TRUE' || u.starter_pack === 'true' || u.starter_pack === 1);
+  const rawMsField = (u.starter_milestones_json !== undefined) ? u.starter_milestones_json : u.starter_milestones;
+  if (typeof normalizeStarterMilestones === 'function') {
+    u.starter_milestones_json = normalizeStarterMilestones(rawMsField);
+  } else if (!Array.isArray(u.starter_milestones_json)) {
+    try {
+      const parsed = typeof u.starter_milestones_json === 'string' ? JSON.parse(u.starter_milestones_json) : [];
+      u.starter_milestones_json = Array.isArray(parsed) ? parsed : [];
+    } catch { u.starter_milestones_json = []; }
+  }
   return u;
 }
 
@@ -231,18 +248,18 @@ const DEFAULT_TIER_ATK_BONUS = {
 };
 
 const DEFAULT_STAGE_STATS = {
-  1:  { recTier:2,  recTotalAtk:50,  mobDef:10,  bossDef:15,  normalMobHp:46,  doubleMobEachHp:41,  bossHp:220,  mobRawAtk:40,    bossRawAtk:55,    estGoldPerRun:650 },
-  2:  { recTier:3,  recTotalAtk:65,  mobDef:15,  bossDef:20,  normalMobHp:59,  doubleMobEachHp:53,  bossHp:285,  mobRawAtk:140,   bossRawAtk:185,   estGoldPerRun:1000 },
-  3:  { recTier:5,  recTotalAtk:100, mobDef:15,  bossDef:20,  normalMobHp:91,  doubleMobEachHp:82,  bossHp:445,  mobRawAtk:330,   bossRawAtk:430,   estGoldPerRun:1450 },
-  4:  { recTier:7,  recTotalAtk:145, mobDef:25,  bossDef:40,  normalMobHp:127, doubleMobEachHp:114, bossHp:595,  mobRawAtk:730,   bossRawAtk:945,   estGoldPerRun:2000 },
-  5:  { recTier:8,  recTotalAtk:175, mobDef:30,  bossDef:45,  normalMobHp:152, doubleMobEachHp:137, bossHp:715,  mobRawAtk:1065,  bossRawAtk:1385,  estGoldPerRun:2650 },
-  6:  { recTier:10, recTotalAtk:245, mobDef:40,  bossDef:60,  normalMobHp:207, doubleMobEachHp:186, bossHp:960,  mobRawAtk:2235,  bossRawAtk:2905,  estGoldPerRun:3400 },
-  7:  { recTier:12, recTotalAtk:335, mobDef:55,  bossDef:80,  normalMobHp:273, doubleMobEachHp:246, bossHp:1255, mobRawAtk:4505,  bossRawAtk:5850,  estGoldPerRun:4300 },
-  8:  { recTier:13, recTotalAtk:390, mobDef:70,  bossDef:105, normalMobHp:307, doubleMobEachHp:276, bossHp:1390, mobRawAtk:6605,  bossRawAtk:8580,  estGoldPerRun:5300 },
-  9:  { recTier:15, recTotalAtk:520, mobDef:90,  bossDef:135, normalMobHp:394, doubleMobEachHp:355, bossHp:1755, mobRawAtk:12865, bossRawAtk:16710, estGoldPerRun:6500 },
-  10: { recTier:17, recTotalAtk:675, mobDef:120, bossDef:180, normalMobHp:482, doubleMobEachHp:434, bossHp:2110, mobRawAtk:24955, bossRawAtk:32410, estGoldPerRun:7800 },
-  11: { recTier:18, recTotalAtk:760, mobDef:160, bossDef:240, normalMobHp:507, doubleMobEachHp:456, bossHp:2170, mobRawAtk:36110, bossRawAtk:46895, estGoldPerRun:9200 },
-  12: { recTier:20, recTotalAtk:980, mobDef:210, bossDef:315, normalMobHp:606, doubleMobEachHp:545, bossHp:2545, mobRawAtk:74025, bossRawAtk:96135, estGoldPerRun:11000 }
+  1:  { recTier:2,  recTotalAtk:50,  mobDef:10,  bossDef:15,  normalMobHp:46,  doubleMobEachHp:41,  bossHp:470,   bossTime:45, reward:390,  mobRawAtk:40,    bossRawAtk:55,    estGoldPerRun:650   },
+  2:  { recTier:3,  recTotalAtk:65,  mobDef:15,  bossDef:20,  normalMobHp:59,  doubleMobEachHp:53,  bossHp:690,   bossTime:45, reward:570,  mobRawAtk:140,   bossRawAtk:185,   estGoldPerRun:950   },
+  3:  { recTier:5,  recTotalAtk:100, mobDef:15,  bossDef:20,  normalMobHp:91,  doubleMobEachHp:82,  bossHp:1070,  bossTime:45, reward:810,  mobRawAtk:330,   bossRawAtk:430,   estGoldPerRun:1350  },
+  4:  { recTier:7,  recTotalAtk:145, mobDef:25,  bossDef:40,  normalMobHp:127, doubleMobEachHp:114, bossHp:2010,  bossTime:48, reward:1110, mobRawAtk:730,   bossRawAtk:945,   estGoldPerRun:1850  },
+  5:  { recTier:8,  recTotalAtk:175, mobDef:30,  bossDef:45,  normalMobHp:152, doubleMobEachHp:137, bossHp:2640,  bossTime:50, reward:1470, mobRawAtk:1065,  bossRawAtk:1385,  estGoldPerRun:2450  },
+  6:  { recTier:10, recTotalAtk:245, mobDef:40,  bossDef:60,  normalMobHp:207, doubleMobEachHp:186, bossHp:3585,  bossTime:52, reward:1920, mobRawAtk:2235,  bossRawAtk:2905,  estGoldPerRun:3200  },
+  7:  { recTier:12, recTotalAtk:335, mobDef:55,  bossDef:80,  normalMobHp:273, doubleMobEachHp:246, bossHp:6030,  bossTime:55, reward:2460, mobRawAtk:4505,  bossRawAtk:5850,  estGoldPerRun:4100  },
+  8:  { recTier:13, recTotalAtk:390, mobDef:70,  bossDef:105, normalMobHp:307, doubleMobEachHp:276, bossHp:7190,  bossTime:58, reward:3090, mobRawAtk:6605,  bossRawAtk:8580,  estGoldPerRun:5150  },
+  9:  { recTier:15, recTotalAtk:520, mobDef:90,  bossDef:135, normalMobHp:394, doubleMobEachHp:355, bossHp:10755, bossTime:60, reward:3840, mobRawAtk:12865, bossRawAtk:16710, estGoldPerRun:6400  },
+  10: { recTier:17, recTotalAtk:675, mobDef:120, bossDef:180, normalMobHp:482, doubleMobEachHp:434, bossHp:14395, bossTime:62, reward:4680, mobRawAtk:24955, bossRawAtk:32410, estGoldPerRun:7800  },
+  11: { recTier:18, recTotalAtk:760, mobDef:160, bossDef:240, normalMobHp:507, doubleMobEachHp:456, bossHp:17190, bossTime:65, reward:5640, mobRawAtk:36110, bossRawAtk:46895, estGoldPerRun:9400  },
+  12: { recTier:20, recTotalAtk:980, mobDef:210, bossDef:315, normalMobHp:606, doubleMobEachHp:545, bossHp:21330, bossTime:65, reward:6720, mobRawAtk:74025, bossRawAtk:96135, estGoldPerRun:11200 }
 };
 
 let COMBAT_FORMULAS = { ...DEFAULT_COMBAT_FORMULAS };
@@ -312,7 +329,10 @@ function applyLiveBalanceConfig(bal, sourceLabel = 'live_sheet') {
       if (sb.recTotalAtk) st.recTotalAtk = Number(sb.recTotalAtk);
       if (sb.normalMobHp) st.normalMobHp = Number(sb.normalMobHp);
       if (sb.doubleMobEachHp) st.doubleMobEachHp = Number(sb.doubleMobEachHp);
-      if (sb.bossHp) st.bossHp = Number(sb.bossHp);
+      const defSt = DEFAULT_STAGE_STATS[st.lv] || {};
+      if (sb.bossHp && Number(sb.bossHp) >= (defSt.bossHp || 0)) st.bossHp = Number(sb.bossHp);
+      if (sb.bossTime) st.bossTime = Number(sb.bossTime);
+      if (sb.reward) st.reward = Number(sb.reward);
       if (sb.mobRawAtk) st.mobRawAtk = Number(sb.mobRawAtk);
       if (sb.bossRawAtk) st.bossRawAtk = Number(sb.bossRawAtk);
       if (sb.estGoldPerRun) st.estGoldPerRun = Number(sb.estGoldPerRun);
@@ -698,12 +718,17 @@ function createDefaultProfile(uid, provider, displayName, pwHash = '', email = '
       archer: { weapon: 'ARC_S01_WPN', armor: null, helm: null, cape: null, boots: null },
       mage:   { weapon: 'MAG_S01_WPN', armor: null, helm: null, cape: null, boots: null }
     },
-    wrong_words: []
+    wrong_words: [],
+    daily_hint_count: 30,
+    daily_hint_date: (typeof getTodayDateKey === 'function') ? getTodayDateKey() : '',
+    bonus_hint_count: 0,
+    vocab_mastery: {},
+    attendance: {}
   };
 }
 
 // Google Apps Script Web App URL (설정 모달에서 입력하거나 여기에 직접 기입하면 즉시 클라우드 동기화)
-const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbym6-80uBUbbVFj4QcObDs1cb4uH7aX4yP8CWIExUsVQ4HsOTg6sQqq9O4glZYW2pZL/exec';
+const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxyQbX85-kwA1d9wutH0OUZ5Kw6MeINxnH46A8mJ-ywQdHD7eIenEtW5_FnxQav20uj/exec';
 
 let lastCloudSyncInfo = { ok: null, msg: '아직 동기화 전', at: '' };
 
@@ -766,9 +791,14 @@ function applyCloudUserToLocal(cloudUser, opts = {}) {
   const preservedHc = (currentUser && currentUser.user_id === cloudUser.user_id && currentUser.hero_class && HERO_META[currentUser.hero_class])
     ? currentUser.hero_class
     : (_localHeroLockedClass || prev.hero_class || cloudUser.hero_class || 'knight');
+  const prevMs = (typeof normalizeStarterMilestones === 'function') ? normalizeStarterMilestones(prev.starter_milestones_json) : [];
+  const cloudMs = (typeof normalizeStarterMilestones === 'function') ? normalizeStarterMilestones(cloudUser.starter_milestones_json) : [];
   const merged = migrateUserProfile({
     ...prev,
     ...cloudUser,
+    ad_free_pass: !!(cloudUser.ad_free_pass || prev.ad_free_pass),
+    starter_pack: !!(cloudUser.starter_pack || prev.starter_pack),
+    starter_milestones_json: Array.from(new Set([...prevMs, ...cloudMs])),
     password_hash: prev.password_hash || cloudUser.password_hash || '',
     hero_class: keepLocalHero ? preservedHc : (cloudUser.hero_class || prev.hero_class || 'knight'),
     needs_hero_select: keepLocalHero ? false : !!cloudUser.needs_hero_select
@@ -838,6 +868,15 @@ async function _saveCurrentUserImpl(eventName = 'state_update', isRetry = false)
     equipped: currentUser.equipped || {},
     equipped_by_class: currentUser.equipped_by_class || {},
     wrong_words: currentUser.wrong_words || [],
+    daily_hint_count: ensureDailyHints(currentUser).daily,
+    daily_hint_date: ensureDailyHints(currentUser).date,
+    bonus_hint_count: ensureDailyHints(currentUser).bonus,
+    vocab_mastery: normalizeVocabMastery(currentUser.vocab_mastery),
+    attendance: ensureAttendanceState(currentUser).att,
+    ad_free_pass: !!currentUser.ad_free_pass,
+    starter_pack: !!currentUser.starter_pack,
+    starter_milestones_json: (typeof normalizeStarterMilestones === 'function') ? normalizeStarterMilestones(currentUser.starter_milestones_json) : (Array.isArray(currentUser.starter_milestones_json) ? currentUser.starter_milestones_json : []),
+    starter_milestones: (typeof normalizeStarterMilestones === 'function') ? normalizeStarterMilestones(currentUser.starter_milestones_json) : (Array.isArray(currentUser.starter_milestones_json) ? currentUser.starter_milestones_json : []),
     event: eventName
   });
   if (res && res.auth_error) {
@@ -1050,6 +1089,8 @@ function updateHUD() {
   // v64: Full-body hero artwork in Inventory!
   const dhp = document.getElementById('diabloHeroPortrait');
   if (dhp) dhp.src = (typeof HERO_FULL_SRC !== 'undefined' && HERO_FULL_SRC[hc]) ? HERO_FULL_SRC[hc] : HERO_PORTRAITS_SRC[hc];
+  if (typeof applyAdFreeLayout === 'function') applyAdFreeLayout();
+  if (typeof updateIapBadge === 'function') updateIapBadge();
 }
 
 function setActiveNavTab(activeKey) {
@@ -1070,7 +1111,10 @@ function showView(v) {
   document.body.classList.toggle('battle-mode', v === 'battle');
   const metaNav = document.getElementById('headerMetaNav');
   if (metaNav) metaNav.classList.toggle('hidden', v === 'battle');
-  if (v === 'map') setActiveNavTab('map');
+  if (v === 'map') {
+    setActiveNavTab('map');
+    if (typeof maybeAutoOpenAttendance === 'function') setTimeout(maybeAutoOpenAttendance, 220);
+  }
   else if (v === 'heroSelect') setActiveNavTab('hero');
   else if (v === 'inv') setActiveNavTab('inv');
   else if (v === 'shop') setActiveNavTab('shop');
@@ -1100,39 +1144,494 @@ function getTodayDateKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
-function getIdiomTicketState() {
-  const key = 'word_chronicle_idiom_tickets_' + getTodayDateKey();
+// ==================== RC27: PRONUNCIATION HINT ECONOMY (DAILY 30 + UNLIMITED BONUS) ====================
+function ensureDailyHints(user) {
+  const u = user || (typeof currentUser !== 'undefined' ? currentUser : null);
+  const today = getTodayDateKey();
+  const dailyDef = Number((typeof COMBAT_FORMULAS !== 'undefined' && COMBAT_FORMULAS.DAILY_HINT_DEFAULT) || 30);
+  if (!u || typeof u !== 'object') {
+    return { daily: dailyDef, bonus: 0, total: dailyDef, date: today };
+  }
+  const rawBonus = Number(u.bonus_hint_count);
+  u.bonus_hint_count = (u.bonus_hint_count === undefined || u.bonus_hint_count === null || isNaN(rawBonus))
+    ? 0
+    : Math.max(0, Math.floor(rawBonus));
+  if (!u.daily_hint_date || String(u.daily_hint_date) !== today) {
+    // Midnight (00:00 local) refill to 30; no rollover of unused daily hints
+    u.daily_hint_count = dailyDef;
+    u.daily_hint_date = today;
+  } else {
+    const rawDaily = Number(u.daily_hint_count);
+    u.daily_hint_count = (u.daily_hint_count === undefined || u.daily_hint_count === null || isNaN(rawDaily))
+      ? dailyDef
+      : Math.max(0, Math.floor(rawDaily));
+  }
+  return {
+    daily: u.daily_hint_count,
+    bonus: u.bonus_hint_count,
+    total: u.daily_hint_count + u.bonus_hint_count,
+    date: u.daily_hint_date
+  };
+}
+function getTotalHints(user) {
+  return ensureDailyHints(user).total;
+}
+function consumeHint(user) {
+  const u = user || (typeof currentUser !== 'undefined' ? currentUser : null);
+  const st = ensureDailyHints(u);
+  if (u && typeof isAdFreePassActive === 'function' && isAdFreePassActive(u)) {
+    return { ok: true, unlimited: true, daily: st.daily, bonus: st.bonus, total: st.total, date: st.date };
+  }
+  if (!u || st.total <= 0) {
+    return { ok: false, daily: st.daily, bonus: st.bonus, total: st.total, date: st.date };
+  }
+  // Priority: deduct daily_hint_count first, then bonus_hint_count only when daily is 0
+  if (u.daily_hint_count > 0) {
+    u.daily_hint_count -= 1;
+  } else if (u.bonus_hint_count > 0) {
+    u.bonus_hint_count -= 1;
+  } else {
+    return { ok: false, daily: 0, bonus: 0, total: 0, date: st.date };
+  }
   try {
-    const raw = JSON.parse(localStorage.getItem(key) || '{}');
-    return { freeUsed: Number(raw.freeUsed || 0), adRefills: Number(raw.adRefills || 0), bonusAvail: Number(raw.bonusAvail || 0), key };
-  } catch {
-    return { freeUsed: 0, adRefills: 0, bonusAvail: 0, key };
+    const db = getUsersDB();
+    db[u.user_id] = u;
+    saveUsersDB(db);
+  } catch {}
+  if (typeof saveCurrentUser === 'function') saveCurrentUser('hint_used');
+  return {
+    ok: true,
+    daily: u.daily_hint_count,
+    bonus: u.bonus_hint_count,
+    total: u.daily_hint_count + u.bonus_hint_count,
+    date: u.daily_hint_date
+  };
+}
+function addBonusHints(user, amount = 20) {
+  const u = user || (typeof currentUser !== 'undefined' ? currentUser : null);
+  const st = ensureDailyHints(u);
+  const add = Math.max(0, Math.floor(Number(amount) || 0));
+  if (u && add > 0) {
+    u.bonus_hint_count = (u.bonus_hint_count || 0) + add;
+    try {
+      const db = getUsersDB();
+      db[u.user_id] = u;
+      saveUsersDB(db);
+    } catch {}
+  }
+  return ensureDailyHints(u);
+}
+
+
+// ==================== RC28 PHASE 2: VOCABULARY MASTERY ENGINE ====================
+const _stageVocabCache = {};
+const _stageWordIdxMap = {};
+
+function _normMasteryKey(w) {
+  return String(w || '').trim().toLowerCase();
+}
+
+function getStageVocabList(stageKey) {
+  const sk = String(stageKey || '1');
+  if (_stageVocabCache[sk]) return _stageVocabCache[sk];
+  const raw = sk.startsWith('ID')
+    ? ((typeof IDIOMS !== 'undefined' && IDIOMS[sk]) || [])
+    : ((typeof VOCAB !== 'undefined' && (VOCAB[sk] || VOCAB['1'])) || []);
+  const seen = new Set();
+  const out = [];
+  const idxMap = {};
+  for (let i = 0; i < raw.length; i++) {
+    const item = raw[i];
+    if (!item || !item[0]) continue;
+    const k = _normMasteryKey(item[0]);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    idxMap[k] = out.length;
+    out.push(item);
+  }
+  _stageVocabCache[sk] = out;
+  _stageWordIdxMap[sk] = idxMap;
+  return out;
+}
+
+function getWordIndexInStage(stageKey, word) {
+  const sk = String(stageKey || '1');
+  getStageVocabList(sk);
+  const k = _normMasteryKey(word);
+  if (!k) return -1;
+  const map = _stageWordIdxMap[sk];
+  return (map && typeof map[k] === 'number') ? map[k] : -1;
+}
+
+function normalizeVocabMastery(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  Object.keys(raw).forEach(sk => {
+    const arr = raw[sk];
+    if (!Array.isArray(arr)) return;
+    const maxLen = getStageVocabList(sk).length;
+    const set = new Set();
+    arr.forEach(idx => {
+      const n = Number(idx);
+      if (Number.isInteger(n) && n >= 0 && (maxLen === 0 || n < maxLen)) set.add(n);
+    });
+    if (set.size > 0) out[sk] = Array.from(set).sort((a, b) => a - b);
+  });
+  return out;
+}
+
+function markWordMastered(user, stageKey, word) {
+  if (!user || !stageKey || !word) return false;
+  const sk = String(stageKey);
+  const idx = getWordIndexInStage(sk, word);
+  if (idx < 0) return false;
+  if (!user.vocab_mastery || typeof user.vocab_mastery !== 'object') user.vocab_mastery = {};
+  if (!Array.isArray(user.vocab_mastery[sk])) user.vocab_mastery[sk] = [];
+  if (user.vocab_mastery[sk].includes(idx)) return false;
+  user.vocab_mastery[sk].push(idx);
+  user.vocab_mastery[sk].sort((a, b) => a - b);
+  try {
+    const db = getUsersDB();
+    db[user.user_id] = user;
+    saveUsersDB(db);
+  } catch {}
+  return true;
+}
+
+function unmarkWordMastered(user, stageKey, word) {
+  if (!user || !stageKey || !word) return false;
+  const sk = String(stageKey);
+  const idx = getWordIndexInStage(sk, word);
+  if (idx < 0) return false;
+  if (!user.vocab_mastery || !Array.isArray(user.vocab_mastery[sk])) return false;
+  const pos = user.vocab_mastery[sk].indexOf(idx);
+  if (pos < 0) return false;
+  user.vocab_mastery[sk].splice(pos, 1);
+  try {
+    const db = getUsersDB();
+    db[user.user_id] = user;
+    saveUsersDB(db);
+  } catch {}
+  return true;
+}
+
+function getStageMasteryStats(user, stageKey) {
+  const sk = String(stageKey || '1');
+  const list = getStageVocabList(sk);
+  const total = list.length;
+  const arr = (user && user.vocab_mastery && Array.isArray(user.vocab_mastery[sk])) ? user.vocab_mastery[sk] : [];
+  const validSet = new Set(arr.filter(i => Number.isInteger(i) && i >= 0 && i < total));
+  const mastered = validSet.size;
+  const pct = total > 0 ? Math.min(100, Math.round((mastered / total) * 100)) : 0;
+  return { mastered, total, pct, isMaster: total > 0 && mastered >= total };
+}
+
+function getTotalVocabMasteryStats(user) {
+  let mastered = 0;
+  let total = 0;
+  if (typeof STAGES !== 'undefined' && Array.isArray(STAGES)) {
+    STAGES.forEach(st => {
+      const s = getStageMasteryStats(user, String(st.lv));
+      mastered += s.mastered;
+      total += s.total;
+    });
+  }
+  if (typeof IDIOM_STAGES !== 'undefined' && Array.isArray(IDIOM_STAGES)) {
+    IDIOM_STAGES.forEach(it => {
+      const s = getStageMasteryStats(user, String(it.id));
+      mastered += s.mastered;
+      total += s.total;
+    });
+  }
+  const pct = total > 0 ? Math.min(100, Math.round((mastered / total) * 100)) : 0;
+  return { mastered, total, pct };
+}
+
+// ==================== RC28 PHASE 2: WEEKLY (7D) + MONTHLY (28D) ATTENDANCE & REVIEW PASS ====================
+const WEEKLY_ATTENDANCE_REWARDS = [
+  { day: 1, hints: 10, gold: 150  },
+  { day: 2, hints: 10, gold: 150  },
+  { day: 3, hints: 15, gold: 300  },
+  { day: 4, hints: 15, gold: 300  },
+  { day: 5, hints: 15, gold: 500  },
+  { day: 6, hints: 15, gold: 500  },
+  { day: 7, hints: 30, gold: 1000 }
+];
+const MONTHLY_ATTENDANCE_MILESTONES = [
+  { day: 7,  hints: 20, gold: 1500 },
+  { day: 14, hints: 30, gold: 2500 },
+  { day: 21, hints: 40, gold: 3500 },
+  { day: 28, hints: 50, gold: 5000 }
+];
+
+function formatLocalDateKey(d) {
+  const dt = d instanceof Date ? d : new Date();
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
+function getLocalIsoWeekInfo(dateObj) {
+  const now = dateObj instanceof Date ? dateObj : new Date();
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const jsDay = d.getDay(); // 0=Sun..6=Sat
+  const weekdayIndex = jsDay === 0 ? 7 : jsDay; // 1=Mon..7=Sun
+  // ISO week number using local calendar date
+  const thursday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (4 - weekdayIndex));
+  const isoYear = thursday.getFullYear();
+  const jan1 = new Date(isoYear, 0, 1);
+  const diffDays = Math.floor((thursday - jan1) / 86400000);
+  const weekNo = Math.floor(diffDays / 7) + 1;
+  return {
+    today: formatLocalDateKey(d),
+    weekKey: `${isoYear}-W${String(weekNo).padStart(2, '0')}`,
+    weekdayIndex
+  };
+}
+
+function ensureAttendanceState(user, dateObj) {
+  const u = user || (typeof currentUser !== 'undefined' ? currentUser : null);
+  const info = getLocalIsoWeekInfo(dateObj);
+  const def = {
+    lastClaimDate: '',
+    weekKey: info.weekKey,
+    weeklyDaysClaimed: 0,
+    weeklyGraceUsed: false,
+    monthlyCount: 0,
+    monthlyMilestonesClaimed: []
+  };
+  if (!u || typeof u !== 'object') {
+    return { att: def, ...info, canClaimToday: true, canUseGracePass: false, missedDays: 0 };
+  }
+  const raw = (u.attendance && typeof u.attendance === 'object') ? u.attendance : {};
+  let defaultCreated = info.today;
+  if (u.created_at) {
+    const cd = new Date(u.created_at);
+    if (!Number.isNaN(cd.getTime())) {
+      defaultCreated = `${cd.getFullYear()}-${String(cd.getMonth()+1).padStart(2,'0')}-${String(cd.getDate()).padStart(2,'0')}`;
+    }
+  } else if (raw.lastClaimDate) {
+    defaultCreated = String(raw.lastClaimDate);
+  }
+  const att = {
+    firstSeenDate: String(raw.firstSeenDate || defaultCreated || info.today),
+    lastClaimDate: String(raw.lastClaimDate || ''),
+    weekKey: String(raw.weekKey || info.weekKey),
+    weeklyDaysClaimed: Math.max(0, Math.min(7, Math.floor(Number(raw.weeklyDaysClaimed) || 0))),
+    weeklyGraceUsed: !!raw.weeklyGraceUsed,
+    monthlyCount: Math.max(0, Math.min(28, Math.floor(Number(raw.monthlyCount) || 0))),
+    monthlyMilestonesClaimed: Array.isArray(raw.monthlyMilestonesClaimed)
+      ? Array.from(new Set(raw.monthlyMilestonesClaimed.map(Number).filter(n => [7, 14, 21, 28].includes(n)))).sort((a, b) => a - b)
+      : []
+  };
+  // Weekly reset every Monday 00:00 local time (chronological forward check)
+  if (info.weekKey > att.weekKey) {
+    att.weekKey = info.weekKey;
+    att.weeklyDaysClaimed = 0;
+    att.weeklyGraceUsed = false;
+  }
+  u.attendance = att;
+  const canClaimToday = (att.lastClaimDate !== info.today) && (att.weeklyDaysClaimed < 7);
+  // RC30 Fix: Never count days BEFORE account creation / firstSeenDate as missed!
+  let startWeekday = 1;
+  if (att.firstSeenDate) {
+    const fsDate = new Date(att.firstSeenDate + 'T00:00:00');
+    if (!Number.isNaN(fsDate.getTime())) {
+      const fsInfo = getLocalIsoWeekInfo(fsDate);
+      if (fsInfo.weekKey === info.weekKey) {
+        startWeekday = fsInfo.weekdayIndex;
+      } else if (fsInfo.weekKey > info.weekKey) {
+        startWeekday = info.weekdayIndex;
+      }
+    }
+  }
+  const eligibleDaysSoFar = Math.max(1, info.weekdayIndex - startWeekday + 1);
+  const missedDays = eligibleDaysSoFar > 1
+    ? Math.max(0, eligibleDaysSoFar - att.weeklyDaysClaimed - (canClaimToday ? 1 : 0))
+    : 0;
+  const canUseGracePass = (missedDays > 0) && !att.weeklyGraceUsed && (att.weeklyDaysClaimed < 7);
+  return { att, ...info, canClaimToday, canUseGracePass, missedDays };
+}
+
+function _grantAttendanceStep(u, st, isGracePass, dateObj) {
+  const att = st.att;
+  // If previous 28-day cycle was already completed on an earlier day, start a new cycle from Day 1
+  if (att.monthlyCount >= 28) {
+    att.monthlyCount = 0;
+    att.monthlyMilestonesClaimed = [];
+  }
+  const nextWeeklyDay = Math.min(7, att.weeklyDaysClaimed + 1);
+  const wReward = WEEKLY_ATTENDANCE_REWARDS[nextWeeklyDay - 1] || WEEKLY_ATTENDANCE_REWARDS[0];
+  att.weeklyDaysClaimed = nextWeeklyDay;
+  if (isGracePass) {
+    att.weeklyGraceUsed = true;
+  } else {
+    att.lastClaimDate = st.today;
+  }
+  att.monthlyCount = Math.min(28, att.monthlyCount + 1);
+
+  let totalHints = wReward.hints;
+  let totalGold = wReward.gold;
+  const hitMilestones = [];
+  MONTHLY_ATTENDANCE_MILESTONES.forEach(ms => {
+    if (att.monthlyCount >= ms.day && !att.monthlyMilestonesClaimed.includes(ms.day)) {
+      att.monthlyMilestonesClaimed.push(ms.day);
+      totalHints += ms.hints;
+      totalGold += ms.gold;
+      hitMilestones.push(ms);
+    }
+  });
+  att.monthlyMilestonesClaimed.sort((a, b) => a - b);
+
+  u.gold = (u.gold || 0) + totalGold;
+  addBonusHints(u, totalHints);
+  try {
+    const db = getUsersDB();
+    db[u.user_id] = u;
+    saveUsersDB(db);
+  } catch {}
+  if (typeof updateHUD === 'function') updateHUD();
+  if (typeof updateAttendanceBadge === 'function') updateAttendanceBadge(dateObj);
+  if (typeof saveCurrentUser === 'function') saveCurrentUser(isGracePass ? 'attendance_grace_pass' : 'attendance_claim');
+  return {
+    ok: true,
+    isGracePass,
+    weeklyDay: nextWeeklyDay,
+    monthlyCount: att.monthlyCount,
+    hintsAdded: totalHints,
+    goldAdded: totalGold,
+    hitMilestones
+  };
+}
+
+function claimDailyAttendance(user, dateObj) {
+  const u = user || (typeof currentUser !== 'undefined' ? currentUser : null);
+  if (!u) return { ok: false, reason: 'NO_USER' };
+  const st = ensureAttendanceState(u, dateObj);
+  if (!st.canClaimToday) return { ok: false, reason: 'ALREADY_CLAIMED_TODAY' };
+  const res = _grantAttendanceStep(u, st, false, dateObj);
+  if (typeof showToast === 'function') {
+    const msTxt = res.hitMilestones.length ? ` (월간 ${res.hitMilestones.map(m => m.day + '일').join(', ')} 보너스 포함!)` : '';
+    showToast(`출석 ${res.weeklyDay}일차 보상! 힌트 +${res.hintsAdded} · +${res.goldAdded.toLocaleString()}G${msTxt}`, 2800);
+  }
+  if (typeof renderAttendanceModal === 'function') renderAttendanceModal(dateObj);
+  return res;
+}
+
+function useWeeklyGracePass(user, dateObj) {
+  const u = user || (typeof currentUser !== 'undefined' ? currentUser : null);
+  if (!u) return { ok: false, reason: 'NO_USER' };
+  const st = ensureAttendanceState(u, dateObj);
+  if (!st.canUseGracePass) return { ok: false, reason: st.att.weeklyGraceUsed ? 'GRACE_ALREADY_USED' : 'NOT_ELIGIBLE' };
+  const res = _grantAttendanceStep(u, st, true, dateObj);
+  if (typeof showToast === 'function') {
+    const msTxt = res.hitMilestones.length ? ` (월간 ${res.hitMilestones.map(m => m.day + '일').join(', ')} 보너스 포함!)` : '';
+    showToast(`복습 패스 사용! ${res.weeklyDay}일차 보완 · 힌트 +${res.hintsAdded} · +${res.goldAdded.toLocaleString()}G${msTxt}`, 2800);
+  }
+  if (typeof renderAttendanceModal === 'function') renderAttendanceModal(dateObj);
+  return res;
+}
+
+function updateAttendanceBadge(dateObj) {
+  const dot = document.getElementById('attendanceRedDot');
+  if (!dot || !currentUser) return;
+  const st = ensureAttendanceState(currentUser, dateObj);
+  dot.classList.toggle('hidden', !(st.canClaimToday || st.canUseGracePass));
+}
+
+function renderAttendanceModal(dateObj) {
+  if (!currentUser) return;
+  const st = ensureAttendanceState(currentUser, dateObj);
+  const att = st.att;
+  const gridEl = document.getElementById('attWeeklyGrid');
+  if (gridEl) {
+    gridEl.innerHTML = WEEKLY_ATTENDANCE_REWARDS.map(r => {
+      const claimed = r.day <= att.weeklyDaysClaimed;
+      const isNext = (r.day === att.weeklyDaysClaimed + 1) && (st.canClaimToday || st.canUseGracePass);
+      const isGrand = r.day === 7;
+      return `
+        <div class="att-day-card ${claimed ? 'is-claimed' : ''} ${isNext ? 'is-next' : ''} ${isGrand ? 'is-grand col-span-3' : ''}">
+          <div class="att-day-hdr">${isGrand ? `${uiIcon('crown', 'ui-ic-sm')} 7일차 주간 개근 대보상` : `${r.day}일차`}</div>
+          <div class="att-day-reward"><span class="att-rew-part">${uiIcon('hint', 'ui-ic-xs')}+${r.hints}</span>${isGrand ? ' · ' : ''}<span class="att-rew-part">${uiIcon('coin', 'ui-ic-xs')}${r.gold.toLocaleString()}G</span></div>
+          <div class="att-day-state">${claimed ? `${uiIcon('check', 'ui-ic-xs')} 수령 완료` : isNext ? '오늘 수령 가능' : '예정'}</div>
+        </div>`;
+    }).join('');
+  }
+  const claimBtn = document.getElementById('btnClaimAttendance');
+  if (claimBtn) {
+    if (st.canClaimToday) {
+      const nextR = WEEKLY_ATTENDANCE_REWARDS[Math.min(6, att.weeklyDaysClaimed)];
+      claimBtn.disabled = false;
+      claimBtn.innerHTML = `${uiIcon('gift', 'ui-ic-sm')} 오늘 출석 받기 (힌트 +${nextR.hints} · +${nextR.gold.toLocaleString()}G)`;
+      claimBtn.className = 'w-full py-2.5 fantasy-btn-gold text-xs font-black flex items-center justify-center gap-1.5';
+    } else {
+      claimBtn.disabled = true;
+      claimBtn.innerHTML = att.weeklyDaysClaimed >= 7 ? `${uiIcon('crown', 'ui-ic-sm')} 이번 주 7일 출석 개근 완료!` : `${uiIcon('check', 'ui-ic-sm')} 오늘 출석 보상 수령 완료`;
+      claimBtn.className = 'w-full py-2.5 f-btn-status-done text-xs font-black cursor-not-allowed flex items-center justify-center gap-1.5';
+    }
+  }
+  const graceBtn = document.getElementById('btnUseGracePass');
+  const graceNote = document.getElementById('attGraceStatusTxt');
+  if (graceBtn && graceNote) {
+    if (st.canUseGracePass) {
+      graceBtn.disabled = false;
+      graceBtn.classList.remove('hidden');
+      graceBtn.innerHTML = `${uiIcon('sparkle', 'ui-ic-sm')} 무료 복습 패스 사용 (놓친 1일 보완)`;
+      graceNote.textContent = `이번 주 놓친 출석 ${st.missedDays}일 · 주 1회 무료 복구 가능`;
+    } else if (att.weeklyGraceUsed) {
+      graceBtn.disabled = true;
+      graceBtn.classList.add('hidden');
+      graceNote.innerHTML = `${uiIcon('check', 'ui-ic-xs')} 이번 주 복습 패스 사용 완료 (다음 월요일 00:00 충전)`;
+    } else {
+      graceBtn.disabled = true;
+      graceBtn.classList.add('hidden');
+      graceNote.textContent = '주 1회 무료 복습 패스 보유 중 (출석을 놓친 날 발생 시 활성화)';
+    }
+  }
+  const mTxt = document.getElementById('attMonthlyCountTxt');
+  const mFill = document.getElementById('attMonthlyFill');
+  if (mTxt) mTxt.textContent = `${att.monthlyCount} / 28일 누적`;
+  if (mFill) mFill.style.width = `${Math.min(100, Math.round((att.monthlyCount / 28) * 100))}%`;
+  const msEl = document.getElementById('attMilestoneRow');
+  if (msEl) {
+    msEl.innerHTML = MONTHLY_ATTENDANCE_MILESTONES.map(ms => {
+      const done = att.monthlyMilestonesClaimed.includes(ms.day);
+      return `
+        <div class="att-ms-pill ${done ? 'is-done' : 'is-locked'}">
+          <div class="font-black text-[10.5px] flex items-center justify-center gap-0.5">${done ? uiIcon('check', 'ui-ic-xs') : uiIcon('lock', 'ui-ic-xs')}${ms.day}일</div>
+          <div class="text-[9.5px] font-bold flex items-center justify-center gap-0.5">${uiIcon('hint', 'ui-ic-xs')}+${ms.hints}</div>
+          <div class="text-[9.5px] font-bold">${ms.gold.toLocaleString()}G</div>
+        </div>`;
+    }).join('');
+  }
+  const hintTotEl = document.getElementById('attTotalHintTxt');
+  if (hintTotEl) hintTotEl.textContent = `현재 보유 발음 힌트: ${getTotalHints(currentUser)}회 (일일 ${ensureDailyHints(currentUser).daily} + 보너스 ${ensureDailyHints(currentUser).bonus})`;
+  updateAttendanceBadge(dateObj);
+}
+
+function openAttendanceModal(dateObj) {
+  const modal = document.getElementById('attendanceModal');
+  if (!modal || !currentUser) return;
+  renderAttendanceModal(dateObj);
+  modal.classList.remove('hidden');
+}
+
+function closeAttendanceModal() {
+  const modal = document.getElementById('attendanceModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function maybeAutoOpenAttendance() {
+  if (!currentUser || currentUser.needs_hero_select) return;
+  const vMap = document.getElementById('viewMap');
+  if (!vMap || vMap.classList.contains('hidden')) return;
+  const st = ensureAttendanceState(currentUser);
+  updateAttendanceBadge();
+  if (st.canClaimToday && window._attendanceAutoOpenedDate !== st.today) {
+    window._attendanceAutoOpenedDate = st.today;
+    openAttendanceModal();
   }
 }
-function getIdiomTicketsRemaining() {
-  const st = getIdiomTicketState();
-  return Math.max(0, (3 - st.freeUsed) + st.bonusAvail);
-}
-function consumeIdiomTicket() {
-  const st = getIdiomTicketState();
-  if (st.freeUsed < 3) st.freeUsed += 1;
-  else if (st.bonusAvail > 0) st.bonusAvail -= 1;
-  else return false;
-  try { localStorage.setItem(st.key, JSON.stringify({ freeUsed: st.freeUsed, adRefills: st.adRefills, bonusAvail: st.bonusAvail })); } catch {}
-  return true;
-}
-function grantIdiomAdTicket() {
-  const st = getIdiomTicketState();
-  if (st.adRefills >= 3) return false;
-  st.adRefills += 1;
-  st.bonusAvail += 1;
-  try { localStorage.setItem(st.key, JSON.stringify({ freeUsed: st.freeUsed, adRefills: st.adRefills, bonusAvail: st.bonusAvail })); } catch {}
-  return true;
-}
+
 function updateSpecialDungeonBar() {
-  const tBadge = document.getElementById('idiomTicketBadge');
-  const rem = getIdiomTicketsRemaining();
-  if (tBadge) tBadge.textContent = `${rem}/3`;
   const rBtn = document.getElementById('openRevengeBossBtn');
   const rBadge = document.getElementById('revengeCountBadge');
   const wrongs = (currentUser && Array.isArray(currentUser.wrong_words)) ? currentUser.wrong_words : [];
@@ -1153,11 +1652,19 @@ function renderStageMap() {
   if (!activeStageTier) activeStageTier = 'all';
 
   document.getElementById('progressSummary').textContent = `${cleared.size}/12 정복`;
+  if (typeof updateAttendanceBadge === 'function') updateAttendanceBadge();
+  const gmWrap = document.getElementById('globalMasterySummaryTxt');
+  const gmFill = document.getElementById('globalMasteryFill');
+  if (gmWrap && typeof getTotalVocabMasteryStats === 'function') {
+    const gm = getTotalVocabMasteryStats(currentUser);
+    gmWrap.textContent = `전체 어휘 마스터리 ${gm.mastered.toLocaleString()} / ${gm.total.toLocaleString()} · ${gm.pct}%`;
+    if (gmFill) gmFill.style.width = `${gm.pct}%`;
+  }
   const cxBadge = document.getElementById('codexCountBadge');
   if (cxBadge) { const ic = new Set(currentUser.cleared_idioms || []); const idiomDone = IDIOM_STAGES.filter(s => ic.has(s.id)).length; cxBadge.textContent = `${cleared.size + idiomDone}/${STAGES.length + IDIOM_STAGES.length}`; }
   const contBtn = document.getElementById('continueStageBtn');
   if (contBtn) {
-    contBtn.innerHTML = `▶ ${getShortGradeLabel(curLv)} 이어서 도전`;
+    contBtn.textContent = `${getShortGradeLabel(curLv)} 이어서 도전`;
     contBtn.dataset.startlv = String(curLv);
   }
 
@@ -1176,15 +1683,16 @@ function renderStageMap() {
     const prevReq = st.lv > 1 ? getRequiredClearsForNextStage(st.lv - 1) : 1;
     const myCnt = getStageClearCount(currentUser, st.lv);
     const myReqNext = st.lv < 12 ? getRequiredClearsForNextStage(st.lv) : 0;
-    const wc = (VOCAB[String(st.lv)] || []).length;
-    const badgeCls = isCleared ? 'f-badge-cleared' : unlocked ? 'f-badge-gold' : 'bg-stone-200 border border-stone-400 text-stone-700';
-    const badgeTxt = isCleared ? '✦ 정복 완료' : isCurrent ? '★ 진행 중' : unlocked ? '입장 가능' : '🔒 잠김';
+    const mStat = (typeof getStageMasteryStats === 'function') ? getStageMasteryStats(currentUser, String(st.lv)) : { mastered: 0, total: (VOCAB[String(st.lv)] || []).length, pct: 0, isMaster: false };
+    const wc = mStat.total || (VOCAB[String(st.lv)] || []).length;
+    const badgeCls = mStat.isMaster ? 'bg-amber-600 text-amber-50 border border-amber-300' : isCleared ? 'f-badge-cleared' : unlocked ? 'f-badge-gold' : 'bg-stone-200 border border-stone-400 text-stone-700';
+    const badgeTxt = mStat.isMaster ? `${uiIcon('crown', 'ui-ic-xs')} MASTER` : isCleared ? '정복 완료' : isCurrent ? '진행 중' : unlocked ? '입장 가능' : `${uiIcon('lock', 'ui-ic-xs')} 잠김`;
     return `
       <div class="fantasy-card parchment-safe rounded-2xl flex flex-col justify-between ${unlocked ? '' : 'locked-card'} ${isCurrent ? 'ring-2 ring-amber-500' : ''}">
         <div>
           <div class="flex items-center justify-between text-xs mb-2 gap-2">
             <span class="px-2.5 py-0.5 rounded-full font-black text-[11px] ${badgeCls}">${badgeTxt}</span>
-            <span class="px-2 py-0.5 rounded-full f-badge-parch text-[11px] font-black">+${st.reward}G</span>
+            <span class="px-2 py-0.5 rounded-full f-badge-parch text-[11px] font-black">+${(st.reward||0).toLocaleString()}G</span>
           </div>
           <div class="flex items-center gap-2">
             <span class="wq-lv-pill f-badge-gold flex items-center justify-center text-[11px] font-black shrink-0">${getShortGradeLabel(st.lv)}</span>
@@ -1193,10 +1701,18 @@ function renderStageMap() {
           <p class="text-[10.5px] text-amber-900/85 font-bold mt-1.5 whitespace-nowrap overflow-hidden text-ellipsis">단어 ${wc} · ${st.time}초 · 보스 HP ${(st.bossHp||220).toLocaleString()} / DEF ${st.bossDef||15}</p>
           <div class="wq-stage-power-row mt-2 text-[10px] font-black">
             <span class="wq-atk-badge whitespace-nowrap">권장 공격력 ${st.recTotalAtk || 50}</span>
+            ${mStat.isMaster ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-500 text-amber-950 text-[9.5px] font-black whitespace-nowrap inline-flex items-center gap-0.5">${uiIcon('crown', 'ui-ic-xs')} MASTER</span>` : ''}
+          </div>
+          <div class="stage-mastery-box mt-2">
+            <div class="flex items-center justify-between text-[10px] font-black text-amber-950/90 mb-0.5">
+              <span>어휘 마스터리 ${mStat.mastered} / ${mStat.total}</span>
+              <span class="${mStat.isMaster ? 'text-emerald-700' : 'text-amber-800'}">${mStat.pct}%</span>
+            </div>
+            <div class="stage-mastery-track"><div class="stage-mastery-fill ${mStat.isMaster ? 'is-complete' : ''}" style="width:${mStat.pct}%"></div></div>
           </div>
         </div>
-        <button data-startlv="${st.lv}" ${unlocked ? '' : 'disabled'} class="start-lv-btn mt-3.5 mb-1.5 w-full py-2.5 rounded-xl text-xs font-black transition ${unlocked ? 'fantasy-btn-gold shadow-lg' : 'bg-stone-300 border-2 border-stone-400 text-stone-700 cursor-not-allowed'}">
-          ${unlocked ? (myReqNext > 0 && myCnt < myReqNext && isCleared ? `출전 (다음 해금 ${myCnt}/${myReqNext}회)` : '출전') : `🔒 ${getShortGradeLabel(st.lv - 1)} 클리어 ${Math.min(prevCnt, prevReq)} / ${prevReq}회 달성 시 해금`}
+        <button data-startlv="${st.lv}" ${unlocked ? '' : 'disabled'} class="start-lv-btn mt-3.5 mb-1.5 w-full py-2.5 text-xs font-black transition flex items-center justify-center gap-1 ${unlocked ? 'fantasy-btn-gold' : 'f-btn-status-done cursor-not-allowed'}">
+          ${unlocked ? (myReqNext > 0 && myCnt < myReqNext && isCleared ? `출전 (다음 해금 ${myCnt}/${myReqNext}회)` : '출전') : `${uiIcon('lock', 'ui-ic-xs')} ${getShortGradeLabel(st.lv - 1)} 클리어 ${Math.min(prevCnt, prevReq)} / ${prevReq}회 달성 시 해금`}
         </button>
       </div>
     `;
@@ -1210,12 +1726,13 @@ function renderStageMap() {
     return {
       unlocked,
       isCleared,
-      lockMsg: unlocked ? '' : `🔒 ${gradeLabel} 일반 스테이지 1회 클리어 시 해금`
+      lockMsg: unlocked ? '' : `${uiIcon('lock', 'ui-ic-xs')} ${gradeLabel} 일반 스테이지 1회 클리어 시 해금`
     };
   };
 
   const renderIdiomCard = (it) => {
-    const ic = ((IDIOMS && IDIOMS[it.id]) || []).length;
+    const mStat = (typeof getStageMasteryStats === 'function') ? getStageMasteryStats(currentUser, String(it.id)) : { mastered: 0, total: ((IDIOMS && IDIOMS[it.id]) || []).length, pct: 0, isMaster: false };
+    const ic = mStat.total || ((IDIOMS && IDIOMS[it.id]) || []).length;
     const goldBonus = Math.round((it.reward || 850) * 1.5);
     const gateNum = parseInt(String(it.id || '').replace(/[^0-9]/g, ''), 10) || 4;
     const gateTier = gateNum <= 6 ? 'elem' : (gateNum <= 9 ? 'mid' : 'high');
@@ -1223,11 +1740,11 @@ function renderStageMap() {
     const uState = window.getIdiomUnlockState(it);
     const cardExtra = uState.unlocked ? '' : ' opacity-70 grayscale-[35%]';
     const badgeRight = uState.isCleared
-      ? `<span class="px-2 py-0.5 rounded-full bg-emerald-700 text-amber-50 text-[11px] font-black">✓ 클리어</span>`
+      ? `<span class="px-2 py-0.5 rounded-full f-badge-cleared text-[11px] font-black inline-flex items-center gap-0.5">${uiIcon('check', 'ui-ic-xs')} 클리어</span>`
       : `<span class="px-2 py-0.5 rounded-full f-badge-parch text-[11px] font-black">+${goldBonus.toLocaleString()}G (1.5배)</span>`;
     const btnHtml = uState.unlocked
-      ? `<button data-idiom-id="${it.id}" type="button" class="start-idiom-btn mt-3 mb-1 w-full py-2 rounded-xl text-xs font-black fantasy-btn-gold flex items-center justify-center gap-1.5">${uState.isCleared ? '⚔️ 다시 도전 (골드 1.5배)' : '⚔️ 숙어 던전 입장'}</button>`
-      : `<button data-idiom-id="${it.id}" type="button" disabled class="start-idiom-btn mt-3 mb-1 w-full py-2 px-2 rounded-xl text-[10.5px] font-black f-btn-wood opacity-80 cursor-not-allowed flex items-center justify-center gap-1 leading-tight">${uState.lockMsg}</button>`;
+      ? `<button data-idiom-id="${it.id}" type="button" class="start-idiom-btn mt-3 mb-1 w-full py-2 rounded-xl text-xs font-black fantasy-btn-gold flex items-center justify-center gap-1.5">${uiIcon('sword', 'ui-ic-sm')}${uState.isCleared ? '다시 도전 (골드 1.5배)' : '숙어 던전 입장'}</button>`
+      : `<button data-idiom-id="${it.id}" type="button" disabled class="start-idiom-btn mt-3 mb-1 w-full py-2 px-2 text-[10.5px] font-black f-btn-status-done cursor-not-allowed flex items-center justify-center gap-1 leading-tight">${uState.lockMsg}</button>`;
     return `
       <div class="fantasy-card idiom-dungeon-card parchment-safe rounded-2xl flex flex-col justify-between${cardExtra}">
         <div>
@@ -1239,8 +1756,16 @@ function renderStageMap() {
             <img src="${gateSrc}" alt="${it.shortLabel} 던전 입구" class="idiom-gate-thumb shrink-0" />
             <div class="min-w-0 flex-1">
               <h3 class="fantasy-title text-sm sm:text-base font-black text-amber-950 leading-snug truncate">${it.name}</h3>
-              <p class="text-[9.5px] text-amber-900/90 font-bold mt-1 whitespace-nowrap">숙어 ${ic}개 · 골드 1.5배 · 권장 공격력 ${it.recTotalAtk || 75}</p>
+              <p class="text-[10px] text-amber-900/90 font-bold mt-1 whitespace-nowrap">숙어 ${ic}개 · 골드 1.5배 · 보스 HP ${(it.bossHp||1910).toLocaleString()}</p>
+              <div class="wq-stage-power-row mt-1.5 text-[10px] font-black"><span class="wq-atk-badge whitespace-nowrap">권장 공격력 ${it.recTotalAtk || 145}</span></div>
             </div>
+          </div>
+          <div class="stage-mastery-box mt-2">
+            <div class="flex items-center justify-between text-[10px] font-black text-amber-950/90 mb-0.5">
+              <span class="inline-flex items-center gap-0.5">${mStat.isMaster ? uiIcon('crown', 'ui-ic-xs') + ' MASTER · ' : ''}어휘 마스터리 ${mStat.mastered} / ${mStat.total}</span>
+              <span class="${mStat.isMaster ? 'text-emerald-700' : 'text-amber-800'}">${mStat.pct}%</span>
+            </div>
+            <div class="stage-mastery-track"><div class="stage-mastery-fill ${mStat.isMaster ? 'is-complete' : ''}" style="width:${mStat.pct}%"></div></div>
           </div>
         </div>
         ${btnHtml}
@@ -1774,12 +2299,29 @@ function startStageBGM(lv) {
   bgmTimer = setInterval(playStep, stepMs);
 }
 
-function speakWord(w) {
+function cancelTts() {
   try {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+  } catch {}
+}
+function speakWord(w, opts = {}) {
+  try {
+    const raw = String(w || '').trim();
+    if (!raw) return;
+    if (typeof window !== 'undefined') {
+      if (!Array.isArray(window._ttsLog)) window._ttsLog = [];
+      window._ttsLog.push({ text: raw, reason: opts.reason || 'manual', ts: Date.now() });
+      if (window._ttsLog.length > 30) window._ttsLog.shift();
+    }
+    if (!('speechSynthesis' in window)) return;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(w);
-    u.lang = 'en-US'; u.rate = 0.92;
-    speechSynthesis.speak(u);
+    const parts = raw.split(/\s*(?:,|\/)\s*/).map(s => s.trim()).filter(Boolean);
+    const list = parts.length ? parts : [raw];
+    list.forEach(token => {
+      const u = new SpeechSynthesisUtterance(token);
+      u.lang = 'en-US'; u.rate = 0.92;
+      speechSynthesis.speak(u);
+    });
   } catch {}
 }
 
@@ -1821,6 +2363,15 @@ function showToast(msg, ms = 2200) {
   _toastQueue.push({ msg: String(msg), ms });
   _drainToastQueue();
 }
+function dismissToast() {
+  _toastQueue.length = 0;
+  _toastActive = false;
+  const el = document.getElementById('globalToast');
+  if (el) {
+    clearTimeout(el._t);
+    el.classList.add('hidden');
+  }
+}
 
 const ACHIEVEMENTS = [
   { id: 'no_damage', title: '무결점 용사 (노대미지 클리어)', bonus: 150 },
@@ -1838,7 +2389,7 @@ function unlockAchievement(achId) {
   currentUser.achievements.push(achId);
   currentUser.gold += ach.bonus;
   updateHUD();
-  showToast(`🏆 업적 달성: ${ach.title} (+${ach.bonus}G)!`, 2600);
+  showToast(`업적 달성: ${ach.title} (+${ach.bonus}G)!`, 2600);
   return true;
 }
 
@@ -1899,10 +2450,12 @@ function showWrongReviewToast(word, meaning, speakTxt) {
   if (uWrap) uWrap.classList.add('hidden');
   if (uBtn) uBtn.classList.add('hidden');
   if (uDbl) uDbl.classList.add('hidden');
-  bar.textContent = `❌ 오답: ${word} — ${meaning} 🔊`;
+  bar.innerHTML = `${uiIcon('cross', 'ui-ic-sm')} <span>오답: ${String(word || '').replace(/</g,'&lt;')} — ${String(meaning || '').replace(/</g,'&lt;')}</span> ${uiIcon('sound', 'ui-ic-sm')}`;
   bar.classList.remove('hidden');
-  // Auto-play native pronunciation once (zero extra button press needed!)
-  try { speakWord(speakTxt || word); } catch {}
+  // Auto-play native pronunciation once if HUD sound is ON (works even at 0 hints!)
+  if (typeof bgmEnabled === 'undefined' || bgmEnabled) {
+    try { speakWord(speakTxt || word, { reason: 'wrong_review_auto' }); } catch {}
+  }
   clearTimeout(bar._t);
   bar._t = setTimeout(() => {
     bar.classList.add('hidden');
@@ -1935,64 +2488,20 @@ window.WordChronicleAds = window.WordsQuestAds = (() => {
     return 'PLACEHOLDER';
   };
 
-  const getLocalDateKey = () => {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  };
-
-  const getCap = () => {
-    const c = Number((typeof COMBAT_FORMULAS !== 'undefined' && COMBAT_FORMULAS.REWARD_AD_DAILY_CAP) || 5);
-    return isFinite(c) && c > 0 ? Math.round(c) : 5;
-  };
-
   const getMult = () => {
     const m = Number((typeof COMBAT_FORMULAS !== 'undefined' && COMBAT_FORMULAS.REWARD_AD_MULT) || 3);
     return isFinite(m) && m >= 2 ? m : 3;
   };
 
-  const storageKey = (userId) => `wq_reward_ad_daily_${userId || 'guest'}`;
-  const _memDaily = {};
-
-  const getDailyStatus = (userId) => {
-    const today = getLocalDateKey();
-    const cap = getCap();
-    const k = storageKey(userId);
-    let used = 0;
-    try {
-      const raw = localStorage.getItem(k);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.date === today) {
-          used = Math.max(0, Math.min(cap, Number(parsed.used) || 0));
-        }
-      }
-    } catch {
-      const m = _memDaily[k];
-      if (m && m.date === today) used = Math.max(0, Math.min(cap, Number(m.used) || 0));
-    }
-    return { date: today, used, remaining: Math.max(0, cap - used), cap };
-  };
-
-  const recordDailyUse = (userId) => {
-    const st = getDailyStatus(userId);
-    const nextUsed = Math.min(st.cap, st.used + 1);
-    const k = storageKey(userId);
-    _memDaily[k] = { date: st.date, used: nextUsed };
-    try {
-      localStorage.setItem(k, JSON.stringify({ date: st.date, used: nextUsed }));
-    } catch {}
-    return { date: st.date, used: nextUsed, remaining: Math.max(0, st.cap - nextUsed), cap: st.cap };
+  const getHintBonus = () => {
+    const h = Number((typeof COMBAT_FORMULAS !== 'undefined' && COMBAT_FORMULAS.REWARD_AD_HINT_BONUS) || 20);
+    return isFinite(h) && h > 0 ? Math.round(h) : 20;
   };
 
   const api = {
     mode: getInitialMode(),
     getMult,
-    getCap,
-    getDailyStatus,
-    recordDailyUse,
+    getHintBonus,
     showRewardedAd({ stageLv, baseGold, onReward, onDismiss, onError } = {}) {
       const mode = api.mode || 'PLACEHOLDER';
       if (mode === 'PLACEHOLDER') {
@@ -2057,6 +2566,19 @@ window.WordChronicleAds = window.WordsQuestAds = (() => {
   return api;
 })();
 
+// Single abstracted clear-reward ad helper (ready for Phase 3 ad_free_pass integration)
+window.showClearRewardAd = function showClearRewardAd({ stageLv, baseGold, onReward, onDismiss, onError } = {}) {
+  if (typeof currentUser !== 'undefined' && currentUser && currentUser.ad_free_pass) {
+    if (typeof onReward === 'function') onReward();
+    return;
+  }
+  if (window.WordsQuestAds && typeof window.WordsQuestAds.showRewardedAd === 'function') {
+    window.WordsQuestAds.showRewardedAd({ stageLv, baseGold, onReward, onDismiss, onError });
+  } else if (typeof onError === 'function') {
+    onError(new Error('AD_MODULE_UNAVAILABLE'));
+  }
+};
+
 function showBattleResultModal(isVictory) {
   const b = battle;
   const modal = document.getElementById('battleResultModal');
@@ -2071,6 +2593,29 @@ function showBattleResultModal(isVictory) {
   document.getElementById('resAcc').textContent = `${acc}%`;
   document.getElementById('resCombo').textContent = `${b.maxCombo || 0}콤보`;
 
+  const resMWrap = document.getElementById('resMasteryWrap');
+  const resMTxt = document.getElementById('resMasteryTxt');
+  const resMFill = document.getElementById('resMasteryFill');
+  if (resMWrap && resMTxt && resMFill && (b.mode === 'normal' || b.mode === 'idiom') && typeof getStageMasteryStats === 'function') {
+    const sk = b.mode === 'idiom' ? String(b.st.id) : String(b.st.lv);
+    const mNow = getStageMasteryStats(currentUser, sk);
+    const newCnt = (b.newlyMasteredSet instanceof Set) ? b.newlyMasteredSet.size : 0;
+    const prevMastered = Math.max(0, mNow.mastered - newCnt);
+    const prevPct = mNow.total > 0 ? Math.min(100, Math.round((prevMastered / mNow.total) * 100)) : 0;
+    resMWrap.classList.remove('hidden');
+    resMTxt.innerHTML = `이번 판 신규 숙달 +${newCnt}단어 · 스테이지 마스터리 ${mNow.pct}% (${mNow.mastered}/${mNow.total})${mNow.isMaster ? ' ' + uiIcon('crown', 'ui-ic-xs') : ''}`;
+    resMFill.style.transition = 'none';
+    resMFill.style.width = `${prevPct}%`;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        resMFill.style.transition = 'width 0.75s cubic-bezier(0.22, 1, 0.36, 1)';
+        resMFill.style.width = `${mNow.pct}%`;
+      });
+    });
+  } else if (resMWrap) {
+    resMWrap.classList.add('hidden');
+  }
+
   const wWrap = document.getElementById('resWrongWrap');
   const wList = document.getElementById('resWrongList');
   const wrongs = b.sessionWrongWords || [];
@@ -2079,7 +2624,7 @@ function showBattleResultModal(isVictory) {
     wList.innerHTML = wrongs.map(w => `
       <div class="flex items-center justify-between gap-2 bg-white/80 rounded-lg px-2.5 py-1.5 border border-rose-200">
         <span class="text-xs font-black text-amber-950">${w.word} <span class="text-amber-800 font-bold">(${w.meaning})</span></span>
-        <button type="button" data-speak="${w.word}" class="res-speak-btn px-2.5 py-1 rounded-lg f-btn-sky text-[11px] font-black">🔊 발음 듣기</button>
+        <button type="button" data-speak="${w.word}" class="res-speak-btn f-btn-small-claim text-[11px] font-black inline-flex items-center gap-1">${uiIcon('sound', 'ui-ic-xs')} 발음 듣기</button>
       </div>`).join('');
   } else {
     wWrap.classList.add('hidden');
@@ -2093,55 +2638,58 @@ function showBattleResultModal(isVictory) {
   const adSub = document.getElementById('rewardAdSubTxt');
   const adPrep = document.getElementById('rewardAdPrepBadge');
   if (adSlot && adBtn && window.WordsQuestAds) {
-    const uid = (currentUser && (currentUser.id || currentUser.user_id || currentUser.email)) || 'guest';
     const baseGold = Math.max(isVictory ? (b.st.reward || 250) : 0, Math.round(b.earnedGold || 0));
     if (isVictory && (!b.earnedGold || b.earnedGold < baseGold)) { b.earnedGold = baseGold; document.getElementById('resGold').textContent = `+${baseGold.toLocaleString()}G`; }
     if (isVictory && baseGold > 0) {
       adSlot.classList.remove('hidden');
       const mult = window.WordsQuestAds.getMult();
+      const hintBonus = window.WordsQuestAds.getHintBonus();
       const totalGold = Math.round(baseGold * mult);
       const extraGold = Math.round(baseGold * Math.max(0, mult - 1));
       const renderAdBtnState = () => {
-        const st = window.WordsQuestAds.getDailyStatus(uid);
-        adBtn.classList.remove('claimed', 'exhausted');
-        if (adPrep) adPrep.classList.toggle('hidden', window.WordsQuestAds.mode !== 'PLACEHOLDER' || !!b.rewardAdClaimed || st.remaining <= 0);
+        const adFree = (typeof isAdFreePassActive === 'function') && isAdFreePassActive(currentUser);
+        adBtn.classList.remove('claimed', 'exhausted', 'ad-free-instant');
+        if (adPrep) adPrep.classList.add('hidden');
         if (b.rewardAdClaimed) {
           adBtn.disabled = true;
           adBtn.classList.add('claimed');
-          if (adMain) adMain.innerHTML = `✓ ${mult}배 보상 수령 완료 (+${totalGold.toLocaleString()}G)`;
-          if (adSub) adSub.textContent = `오늘 ${st.remaining}/${st.cap} 남음`;
-        } else if (st.remaining <= 0) {
-          adBtn.disabled = true;
-          adBtn.classList.add('exhausted');
-          if (adMain) adMain.textContent = `오늘의 광고 보상 완료 (0/${st.cap})`;
-          if (adSub) adSub.textContent = '내일 자정(00:00) 초기화';
+          if (adFree) {
+            if (adMain) adMain.innerHTML = `${uiIcon('check', 'ui-ic-sm')} 3배 보상 즉시 수령 완료 (총 ${totalGold.toLocaleString()}G)`;
+            if (adSub) adSub.textContent = `광고 제거 영구권 혜택 · 발음 힌트 무제한 (∞)`;
+          } else {
+            if (adMain) adMain.innerHTML = `${uiIcon('check', 'ui-ic-sm')} 보상 수령 완료 (총 ${totalGold.toLocaleString()}G · 힌트 +${hintBonus})`;
+            if (adSub) adSub.textContent = `보유 발음 힌트 ${getTotalHints(currentUser)}회`;
+          }
+        } else if (adFree) {
+          adBtn.disabled = false;
+          adBtn.classList.add('ad-free-instant');
+          if (adMain) adMain.innerHTML = `${uiIcon('sparkle', 'ui-ic-sm')} 광고 없이 총 ${totalGold.toLocaleString()}G 즉시 받기 (${mult}배)`;
+          if (adSub) adSub.textContent = `영구권 혜택 · 1탭 즉시 ${mult}배 수령 · 힌트 ∞`;
         } else {
           adBtn.disabled = false;
-          if (adMain) adMain.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" class="inline-block mr-1 -mt-0.5 shrink-0" fill="#fef08a" stroke="#4a2c15" stroke-width="2.2"><path d="M3 18h18v2H3zM4 16L2 7l5 4 5-6 5 6 5-4-2 9z"/></svg><span>광고 보고 ${mult}배 받기 (+${totalGold.toLocaleString()}G)</span>`;
-          if (adSub) adSub.textContent = `오늘 ${st.remaining}/${st.cap} 남음`;
+          if (adMain) adMain.innerHTML = `${uiIcon('ad', 'ui-ic-sm')} 광고 보고 총 ${totalGold.toLocaleString()}G 받기 (${mult}배) · 힌트 +${hintBonus}`;
+          if (adSub) adSub.textContent = `무제한 시청 · 골드 ${mult}배 + 힌트 +${hintBonus}회`;
         }
       };
       renderAdBtnState();
       adBtn.onclick = () => {
         if (b.rewardAdClaimed || b._rewardAdPending) return;
-        const st = window.WordsQuestAds.getDailyStatus(uid);
-        if (st.remaining <= 0) { renderAdBtnState(); return; }
         b._rewardAdPending = true;
-        window.WordsQuestAds.showRewardedAd({
+        window.showClearRewardAd({
           stageLv: b.st.lv,
           baseGold,
           onReward: () => {
             b._rewardAdPending = false;
             if (b.rewardAdClaimed) return;
             b.rewardAdClaimed = true;
-            window.WordsQuestAds.recordDailyUse(uid);
             b.earnedGold = (b.earnedGold || 0) + extraGold;
             if (currentUser) currentUser.gold = (currentUser.gold || 0) + extraGold;
+            addBonusHints(currentUser, hintBonus);
             document.getElementById('resGold').textContent = `+${b.earnedGold.toLocaleString()}G (${mult}배!)`;
             updateHUD();
-            saveCurrentUser(`reward_ad_${mult}x`);
+            saveCurrentUser(`reward_ad_${mult}x_hint${hintBonus}`);
             if (typeof showToast === 'function') {
-              showToast(`🎉 ${mult}배 보상 수령 완료! 총 +${totalGold.toLocaleString()}G 획득!`, 2400);
+              showToast(`보상 수령 완료! +${totalGold.toLocaleString()}G · 발음 힌트 +${hintBonus}회 획득!`, 2600);
             }
             renderAdBtnState();
           },
@@ -2158,7 +2706,7 @@ function showBattleResultModal(isVictory) {
             }
           }
         });
-        if (window.WordsQuestAds.mode === 'PLACEHOLDER') {
+        if (window.WordsQuestAds.mode === 'PLACEHOLDER' && !(currentUser && currentUser.ad_free_pass)) {
           b._rewardAdPending = false;
         }
       };
@@ -2198,7 +2746,7 @@ function showBattleResultModal(isVictory) {
       pBtn.disabled = true;
       pBtn.classList.remove('fantasy-btn-gold');
       pBtn.classList.add('res-btn-disabled', 'opacity-60', 'cursor-not-allowed');
-      pBtn.textContent = `🔒 다음 스테이지 (${remainClears}회 더 클리어 필요)`;
+      pBtn.innerHTML = `${uiIcon('lock', 'ui-ic-xs')} 다음 스테이지 (${remainClears}회 더 클리어 필요)`;
       pBtn.onclick = null;
       if (retryBtn) {
         retryBtn.classList.remove('hidden');
@@ -2281,4 +2829,406 @@ function shuffle(arr) {
   }
   return a;
 }
+// =========================================================================
+// PHASE 3: NON-CONSUMABLE PAID IAP PRODUCTS (ad_free_pass & starter_pack)
+// =========================================================================
+const IAP_CATALOG = {
+  ad_free_pass: {
+    sku: 'ad_free_pass',
+    title: '광고 제거 영구권',
+    badge: '출시 특가',
+    originalPrice: 11900,
+    salePrice: 9900,
+    discountActive: true,
+    instantGold: 5000,
+    limitText: '계정당 1회 · 영구 적용'
+  },
+  starter_pack: {
+    sku: 'starter_pack',
+    title: '성장형 스타터 패키지',
+    badge: '총 100,000G',
+    originalPrice: null,
+    salePrice: 2900,
+    discountActive: false,
+    instantGold: 5000,
+    instantBonusHints: 100,
+    totalGold: 100000,
+    limitText: '계정당 1회 · 5단계 마일스톤'
+  }
+};
 
+const STARTER_MILESTONES = [
+  { key: 'lv1',  reqLv: 1,  label: '구매 즉시 (Lv.1)',   gold: 5000,  bonusHints: 100, autoClaim: true },
+  { key: 'lv3',  reqLv: 3,  label: '초3 (Lv.3) 클리어',  gold: 10000, bonusHints: 0,   autoClaim: false },
+  { key: 'lv6',  reqLv: 6,  label: '초6 (Lv.6) 클리어',  gold: 20000, bonusHints: 0,   autoClaim: false },
+  { key: 'lv8',  reqLv: 8,  label: '중2 (Lv.8) 클리어',  gold: 25000, bonusHints: 0,   autoClaim: false },
+  { key: 'lv10', reqLv: 10, label: '고1 (Lv.10) 클리어', gold: 40000, bonusHints: 0,   autoClaim: false }
+];
+
+function normalizeStarterMilestones(raw) {
+  let arr = [];
+  if (Array.isArray(raw)) arr = raw;
+  else if (typeof raw === 'string' && raw.trim()) {
+    try {
+      const p = JSON.parse(raw);
+      if (Array.isArray(p)) arr = p;
+    } catch {}
+  }
+  const valid = new Set(STARTER_MILESTONES.map(m => m.key));
+  const out = [];
+  arr.forEach(k => {
+    const sk = String(k || '').trim();
+    if (valid.has(sk) && !out.includes(sk)) out.push(sk);
+  });
+  return out;
+}
+
+function isAdFreePassActive(user) {
+  const u = user || (typeof currentUser !== 'undefined' ? currentUser : null);
+  return !!(u && u.ad_free_pass === true);
+}
+
+function hasStarterPack(user) {
+  const u = user || (typeof currentUser !== 'undefined' ? currentUser : null);
+  return !!(u && u.starter_pack === true);
+}
+
+function _isStageClearedForMilestone(user, reqLv) {
+  if (!user) return false;
+  if (reqLv <= 1) return true;
+  if (typeof getStageClearCount === 'function' && getStageClearCount(user, reqLv) >= 1) return true;
+  if (Array.isArray(user.cleared_levels) && user.cleared_levels.includes(reqLv)) return true;
+  if ((Number(user.unlocked_level) || 1) > reqLv) return true;
+  return false;
+}
+
+function getStarterMilestoneStatus(user) {
+  const u = user || (typeof currentUser !== 'undefined' ? currentUser : null);
+  const owned = hasStarterPack(u);
+  const claimed = normalizeStarterMilestones(u && u.starter_milestones_json);
+  return STARTER_MILESTONES.map(m => {
+    const isClaimed = owned && claimed.includes(m.key);
+    const isCleared = _isStageClearedForMilestone(u, m.reqLv);
+    let state = 'locked';
+    if (isClaimed) state = 'claimed';
+    else if (owned && isCleared) state = 'claimable';
+    return { ...m, owned, isCleared, state };
+  });
+}
+
+function getClaimableStarterMilestoneCount(user) {
+  return getStarterMilestoneStatus(user).filter(m => m.state === 'claimable').length;
+}
+
+function applyAdFreeLayout(user) {
+  const u = user || (typeof currentUser !== 'undefined' ? currentUser : null);
+  const active = isAdFreePassActive(u);
+  if (document.body) {
+    document.body.classList.toggle('ad-free-active', active);
+  }
+  const banner = document.getElementById('ad-banner-top');
+  if (banner) {
+    banner.setAttribute('aria-hidden', active ? 'true' : 'false');
+  }
+}
+
+function updateIapBadge(user) {
+  const dot = document.getElementById('iapRedDot');
+  if (!dot) return;
+  const u = user || (typeof currentUser !== 'undefined' ? currentUser : null);
+  const cnt = getClaimableStarterMilestoneCount(u);
+  dot.classList.toggle('hidden', cnt <= 0);
+}
+
+function _persistIapUserLocal(u) {
+  if (!u || !u.user_id) return;
+  try {
+    const db = getUsersDB();
+    db[u.user_id] = u;
+    saveUsersDB(db);
+  } catch {}
+}
+
+function _grantSkuLocally(sku, opts = {}) {
+  const u = currentUser;
+  if (!u) return { ok: false, reason: 'NO_USER' };
+  const item = IAP_CATALOG[sku];
+  if (!item) return { ok: false, reason: 'UNKNOWN_SKU' };
+
+  if (sku === 'ad_free_pass') {
+    if (u.ad_free_pass) return { ok: false, reason: 'ALREADY_OWNED' };
+    u.ad_free_pass = true;
+    u.gold = (Number(u.gold) || 0) + item.instantGold;
+    _persistIapUserLocal(u);
+    applyAdFreeLayout(u);
+    if (typeof updateHUD === 'function') updateHUD();
+    if (typeof updateTtsHintButton === 'function') updateTtsHintButton();
+    if (typeof saveCurrentUser === 'function') saveCurrentUser('iap_purchase_ad_free_pass');
+    if (!opts.silent && typeof showToast === 'function') {
+      showToast(`광고 제거 영구권 적용 완료! 배너 제거 · 힌트 ∞ · +${item.instantGold.toLocaleString()}G 지급`, 3200);
+    }
+    renderIapStoreModal();
+    return { ok: true, sku, goldAdded: item.instantGold };
+  }
+
+  if (sku === 'starter_pack') {
+    if (u.starter_pack) return { ok: false, reason: 'ALREADY_OWNED' };
+    u.starter_pack = true;
+    const ms = normalizeStarterMilestones(u.starter_milestones_json);
+    let goldAdded = 0;
+    let hintsAdded = 0;
+    if (!ms.includes('lv1')) {
+      ms.push('lv1');
+      goldAdded = item.instantGold;
+      hintsAdded = item.instantBonusHints;
+      u.gold = (Number(u.gold) || 0) + goldAdded;
+      ensureDailyHints(u);
+      u.bonus_hint_count = (u.bonus_hint_count || 0) + hintsAdded;
+    }
+    u.starter_milestones_json = ms;
+    _persistIapUserLocal(u);
+    // Starter pack MUST NOT remove ads — re-assert ad layout explicitly
+    applyAdFreeLayout(u);
+    if (typeof updateHUD === 'function') updateHUD();
+    if (typeof updateIapBadge === 'function') updateIapBadge(u);
+    if (typeof saveCurrentUser === 'function') saveCurrentUser('iap_purchase_starter_pack');
+    if (!opts.silent && typeof showToast === 'function') {
+      showToast(`스타터 패키지 구매 완료! +${goldAdded.toLocaleString()}G · 보너스 힌트 +${hintsAdded}회 지급`, 3200);
+    }
+    renderIapStoreModal();
+    return { ok: true, sku, goldAdded, hintsAdded };
+  }
+
+  return { ok: false, reason: 'UNHANDLED_SKU' };
+}
+
+function claimStarterMilestone(key) {
+  const u = currentUser;
+  if (!u || !hasStarterPack(u)) return { ok: false, reason: 'NOT_OWNED' };
+  const target = STARTER_MILESTONES.find(m => m.key === key);
+  if (!target) return { ok: false, reason: 'INVALID_MILESTONE' };
+  const ms = normalizeStarterMilestones(u.starter_milestones_json);
+  if (ms.includes(key)) {
+    if (typeof showToast === 'function') showToast('이미 수령 완료한 마일스톤 보상입니다.');
+    return { ok: false, reason: 'ALREADY_CLAIMED' };
+  }
+  if (!_isStageClearedForMilestone(u, target.reqLv)) {
+    if (typeof showToast === 'function') showToast(`${target.label} 달성 후 수령할 수 있습니다.`);
+    return { ok: false, reason: 'NOT_UNLOCKED' };
+  }
+  ms.push(key);
+  u.starter_milestones_json = ms;
+  u.gold = (Number(u.gold) || 0) + target.gold;
+  if (target.bonusHints > 0) {
+    ensureDailyHints(u);
+    u.bonus_hint_count = (u.bonus_hint_count || 0) + target.bonusHints;
+  }
+  _persistIapUserLocal(u);
+  if (typeof updateHUD === 'function') updateHUD();
+  if (typeof updateIapBadge === 'function') updateIapBadge(u);
+  if (typeof saveCurrentUser === 'function') saveCurrentUser(`starter_milestone_${key}`);
+  if (typeof showToast === 'function') {
+    showToast(`${target.label} 보상 수령! +${target.gold.toLocaleString()}G`, 2800);
+  }
+  renderIapStoreModal();
+  return { ok: true, key, goldAdded: target.gold, hintsAdded: target.bonusHints };
+}
+
+window.IAPBridge = (() => {
+  const isQaMode = () => {
+    try {
+      const qs = new URLSearchParams(window.location.search || '');
+      if (qs.get('qa') === '1') return true;
+      if (localStorage.getItem('wc_qa_mode') === '1') return true;
+    } catch {}
+    return false;
+  };
+
+  const purchaseProduct = async (sku) => {
+    if (!IAP_CATALOG[sku]) return { ok: false, reason: 'UNKNOWN_SKU' };
+    if (sku === 'ad_free_pass' && isAdFreePassActive(currentUser)) return { ok: false, reason: 'ALREADY_OWNED' };
+    if (sku === 'starter_pack' && hasStarterPack(currentUser)) return { ok: false, reason: 'ALREADY_OWNED' };
+
+    // 1. Native Android/iOS billing bridge if running inside wrapper
+    if (window.AndroidBilling && typeof window.AndroidBilling.purchase === 'function') {
+      try {
+        window.AndroidBilling.purchase(sku);
+        return { ok: true, pending: true, bridge: 'android' };
+      } catch (e) {
+        return { ok: false, reason: 'BRIDGE_ERROR', error: String(e) };
+      }
+    }
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.iapPurchase) {
+      try {
+        window.webkit.messageHandlers.iapPurchase.postMessage({ sku });
+        return { ok: true, pending: true, bridge: 'ios' };
+      } catch (e) {
+        return { ok: false, reason: 'BRIDGE_ERROR', error: String(e) };
+      }
+    }
+
+    // 2. QA verification mode (?qa=1 or localStorage.wc_qa_mode='1')
+    if (isQaMode()) {
+      return _grantSkuLocally(sku);
+    }
+
+    // 3. Production default when store billing SDK is not yet linked
+    if (typeof showToast === 'function') {
+      showToast('스토어 결제 연동 준비 중입니다. 정식 출시 후 Google Play / App Store에서 구매할 수 있습니다.', 3000);
+    }
+    return { ok: false, reason: 'STORE_NOT_LINKED' };
+  };
+
+  const restorePurchases = async () => {
+    if (!currentUser) return { ok: false, reason: 'NO_USER' };
+    if (typeof pullUserFromCloud === 'function' && currentUser.auth_provider !== 'guest') {
+      await pullUserFromCloud(currentUser.user_id);
+    }
+    applyAdFreeLayout(currentUser);
+    updateIapBadge(currentUser);
+    renderIapStoreModal();
+    const ownedList = [];
+    if (isAdFreePassActive(currentUser)) ownedList.push('광고 제거 영구권');
+    if (hasStarterPack(currentUser)) ownedList.push('성장형 스타터 패키지');
+    if (typeof showToast === 'function') {
+      showToast(ownedList.length
+        ? `구매 복원 완료: ${ownedList.join(', ')}`
+        : '복원할 구매 내역이 없습니다.', 2600);
+    }
+    return { ok: true, owned: ownedList };
+  };
+
+  const qaGrant = (sku) => _grantSkuLocally(sku);
+
+  const qaReset = () => {
+    if (!currentUser) return { ok: false, reason: 'NO_USER' };
+    currentUser.ad_free_pass = false;
+    currentUser.starter_pack = false;
+    currentUser.starter_milestones_json = [];
+    _persistIapUserLocal(currentUser);
+    applyAdFreeLayout(currentUser);
+    if (typeof updateHUD === 'function') updateHUD();
+    if (typeof updateTtsHintButton === 'function') updateTtsHintButton();
+    if (typeof saveCurrentUser === 'function') saveCurrentUser('qa_iap_reset');
+    renderIapStoreModal();
+    return { ok: true };
+  };
+
+  return {
+    catalog: IAP_CATALOG,
+    milestones: STARTER_MILESTONES,
+    isQaMode,
+    purchaseProduct,
+    restorePurchases,
+    qaGrant,
+    qaReset
+  };
+})();
+
+function renderIapStoreModal() {
+  const modal = document.getElementById('iapStoreModal');
+  if (!modal || !currentUser) return;
+  const qaBadge = document.getElementById('iapQaBadge');
+  const qaResetBtn = document.getElementById('btnQaResetIap');
+  const isQa = window.IAPBridge && window.IAPBridge.isQaMode();
+  if (qaBadge) qaBadge.classList.toggle('hidden', !isQa);
+  if (qaResetBtn) qaResetBtn.classList.toggle('hidden', !isQa);
+
+  // 1. Ad-Free Pass card
+  const adCfg = IAP_CATALOG.ad_free_pass;
+  const adOwned = isAdFreePassActive(currentUser);
+  const adPriceEl = document.getElementById('iapAdFreePrice');
+  if (adPriceEl) {
+    adPriceEl.innerHTML = adCfg.discountActive
+      ? `<span class="iap-price-orig">${adCfg.originalPrice.toLocaleString()}원</span> <span class="iap-price-sale">${adCfg.salePrice.toLocaleString()}원</span>`
+      : `<span class="iap-price-sale">${adCfg.originalPrice.toLocaleString()}원</span>`;
+  }
+  const adBtn = document.getElementById('btnBuyAdFree');
+  if (adBtn) {
+    adBtn.disabled = adOwned;
+    adBtn.classList.toggle('is-owned', adOwned);
+    adBtn.innerHTML = adOwned ? `${uiIcon('check', 'ui-ic-sm')} 보유 중 (영구 적용)` : `${(adCfg.discountActive ? adCfg.salePrice : adCfg.originalPrice).toLocaleString()}원 구매하기`;
+  }
+
+  // 2. Starter Pack card & 5-stage milestones
+  const stCfg = IAP_CATALOG.starter_pack;
+  const stOwned = hasStarterPack(currentUser);
+  const stPriceEl = document.getElementById('iapStarterPrice');
+  if (stPriceEl) {
+    stPriceEl.innerHTML = `<span class="iap-price-sale">${stCfg.salePrice.toLocaleString()}원</span>`;
+  }
+  const stBtn = document.getElementById('btnBuyStarter');
+  if (stBtn) {
+    stBtn.disabled = stOwned;
+    stBtn.classList.toggle('is-owned', stOwned);
+    stBtn.innerHTML = stOwned ? `${uiIcon('check', 'ui-ic-sm')} 보유 중 (마일스톤 해금됨)` : `${stCfg.salePrice.toLocaleString()}원 구매하기`;
+  }
+
+  const msList = document.getElementById('starterMilestoneList');
+  const msSummary = document.getElementById('starterMilestoneSummary');
+  const statuses = getStarterMilestoneStatus(currentUser);
+  const claimedGold = statuses.filter(s => s.state === 'claimed').reduce((acc, s) => acc + s.gold, 0);
+  if (msSummary) {
+    msSummary.textContent = `누적 수령 ${claimedGold.toLocaleString()}G / ${stCfg.totalGold.toLocaleString()}G`;
+  }
+  if (msList) {
+    msList.innerHTML = statuses.map(m => {
+      const rewardTxt = m.bonusHints > 0
+        ? `+${m.gold.toLocaleString()}G · 힌트 +${m.bonusHints}`
+        : `+${m.gold.toLocaleString()}G`;
+      let btnHtml = '';
+      if (m.state === 'claimed') {
+        btnHtml = `<span class="iap-ms-pill is-claimed">수령 완료</span>`;
+      } else if (m.state === 'claimable') {
+        btnHtml = `<button type="button" data-claim-ms="${m.key}" class="iap-ms-claim-btn">수령하기</button>`;
+      } else {
+        btnHtml = `<span class="iap-ms-pill is-locked">잠김</span>`;
+      }
+      return `<div class="iap-milestone-row state-${m.state}">
+        <div class="min-w-0">
+          <div class="text-[11px] font-black text-amber-950 leading-tight">${m.label}</div>
+          <div class="text-[10px] font-extrabold text-amber-800 leading-tight mt-0.5">${rewardTxt}</div>
+        </div>
+        ${btnHtml}
+      </div>`;
+    }).join('');
+    msList.querySelectorAll('[data-claim-ms]').forEach(btn => {
+      btn.addEventListener('click', () => claimStarterMilestone(btn.dataset.claimMs));
+    });
+  }
+  updateIapBadge(currentUser);
+}
+
+function openIapStoreModal() {
+  const modal = document.getElementById('iapStoreModal');
+  if (!modal || !currentUser) return;
+  renderIapStoreModal();
+  modal.classList.remove('hidden');
+}
+
+function closeIapStoreModal() {
+  const modal = document.getElementById('iapStoreModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+(function bindIapModalEvents() {
+  const openBtn = document.getElementById('openIapBtn');
+  if (openBtn) openBtn.addEventListener('click', openIapStoreModal);
+  const closeBtn = document.getElementById('closeIapStoreModalBtn');
+  if (closeBtn) closeBtn.addEventListener('click', closeIapStoreModal);
+  const modal = document.getElementById('iapStoreModal');
+  if (modal) {
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeIapStoreModal(); });
+  }
+  const buyAdBtn = document.getElementById('btnBuyAdFree');
+  if (buyAdBtn) buyAdBtn.addEventListener('click', () => window.IAPBridge.purchaseProduct('ad_free_pass'));
+  const buyStBtn = document.getElementById('btnBuyStarter');
+  if (buyStBtn) buyStBtn.addEventListener('click', () => window.IAPBridge.purchaseProduct('starter_pack'));
+  const restoreBtn = document.getElementById('btnRestoreIap');
+  if (restoreBtn) restoreBtn.addEventListener('click', () => window.IAPBridge.restorePurchases());
+  const qaResetBtn = document.getElementById('btnQaResetIap');
+  if (qaResetBtn) qaResetBtn.addEventListener('click', () => {
+    window.IAPBridge.qaReset();
+    if (typeof showToast === 'function') showToast('QA: 유료 상품 구매 상태 초기화 완료');
+  });
+})();
