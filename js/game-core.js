@@ -1011,9 +1011,9 @@ function renderFullHeroSelect() {
   const cBtn = document.getElementById('confirmHeroSelectBtn');
   if (cBtn) {
     cBtn.classList.toggle('is-already-active', !!isAlreadyActive);
-    if (currentUser && currentUser.needs_hero_select) cBtn.textContent = '✦ 이 영웅으로 모험 시작! ✦';
-    else if (isAlreadyActive) cBtn.textContent = '✓ 현재 출전 중 · 로비로';
-    else cBtn.textContent = `✦ ${m.name}(으)로 영웅 변경! ✦`;
+    if (currentUser && currentUser.needs_hero_select) cBtn.textContent = '✦ 모험 시작 ✦';
+    else if (isAlreadyActive) cBtn.textContent = '✦ 현재 출전중 ✦';
+    else cBtn.textContent = '✦ 영웅 변경 ✦';
   }
   document.querySelectorAll('#fullSelectTabs .fs-tab').forEach(btn => {
     const on = btn.dataset.pick === hc;
@@ -1550,7 +1550,7 @@ function renderAttendanceModal(dateObj) {
       const isGrand = r.day === 7;
       return `
         <div class="att-day-card ${claimed ? 'is-claimed' : ''} ${isNext ? 'is-next' : ''} ${isGrand ? 'is-grand col-span-3' : ''}">
-          <div class="att-day-hdr">${isGrand ? `${uiIcon('crown', 'ui-ic-sm')} 7일차 주간 개근 대보상` : `${r.day}일차`}</div>
+          <div class="att-day-hdr">${isGrand ? `${uiIcon('crown', 'ui-ic-sm')} 7일차 주간 개근 보상` : `${r.day}일차`}</div>
           <div class="att-day-reward"><span class="att-rew-part">${uiIcon('hint', 'ui-ic-xs')}+${r.hints}</span>${isGrand ? ' · ' : ''}<span class="att-rew-part">${uiIcon('coin', 'ui-ic-xs')}${r.gold.toLocaleString()}G</span></div>
           <div class="att-day-state">${claimed ? `${uiIcon('check', 'ui-ic-xs')} 수령 완료` : isNext ? '오늘 수령 가능' : '예정'}</div>
         </div>`;
@@ -2067,15 +2067,15 @@ function renderShopModal(dialogueMsg = null) {
     const canAfford = currentUser.gold >= it.price;
     let btnHtml = '';
     if (isLocked) {
-      btnHtml = `<button type="button" disabled data-shopact="locked" data-id="${it.id}" class="shop-direct-btn shop-locked-btn mt-2 w-full py-1.5 rounded-lg text-[10.5px] font-black whitespace-nowrap cursor-not-allowed">🔒 ${lockInfo.label}</button>`;
+      btnHtml = `<button type="button" disabled data-shopact="locked" data-id="${it.id}" class="shop-direct-btn shop-btn-done mt-2 w-full text-[10.5px] font-black whitespace-nowrap cursor-not-allowed">🔒 ${lockInfo.label}</button>`;
     } else if (isEq) {
-      btnHtml = `<button data-shopact="noop" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 fantasy-btn-gold opacity-90 text-[11px] font-black whitespace-nowrap">✓ 장착 중</button>`;
+      btnHtml = `<button data-shopact="noop" data-id="${it.id}" class="shop-direct-btn shop-btn-done mt-2 w-full text-[11px] font-black whitespace-nowrap">✓ 장착 중</button>`;
     } else if (isOwned) {
-      btnHtml = `<button data-shopact="equip" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 f-btn-sky text-[11px] font-black whitespace-nowrap">바로 장착</button>`;
+      btnHtml = `<button data-shopact="equip" data-id="${it.id}" class="shop-direct-btn shop-btn-blue mt-2 w-full text-[11px] font-black whitespace-nowrap">바로 장착</button>`;
     } else if (canAfford) {
-      btnHtml = `<button data-shopact="buy" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 fantasy-btn-gold text-[11px] font-black whitespace-nowrap">${it.price.toLocaleString()}G 구매</button>`;
+      btnHtml = `<button data-shopact="buy" data-id="${it.id}" class="shop-direct-btn shop-btn-emerald mt-2 w-full text-[11px] font-black whitespace-nowrap">${it.price.toLocaleString()}G 구매</button>`;
     } else {
-      btnHtml = `<button data-shopact="short" data-id="${it.id}" class="shop-direct-btn mt-2 w-full py-1.5 f-btn-wood text-[11px] font-black whitespace-nowrap opacity-80">${it.price.toLocaleString()}G</button>`;
+      btnHtml = `<button data-shopact="short" data-id="${it.id}" class="shop-direct-btn shop-btn-ruby mt-2 w-full text-[11px] font-black whitespace-nowrap">${it.price.toLocaleString()}G</button>`;
     }
     return `
       <div class="f-card-item rar-${it.rarity} ${isLocked ? 'shop-card-locked' : ''} px-2.5 pt-3 pb-3 text-left flex flex-col justify-between relative">
@@ -2757,7 +2757,12 @@ function showBattleResultModal(isVictory) {
       if (navRow) navRow.classList.add('res-nav-locked');
     }
   } else {
+    if (retryBtn) retryBtn.classList.add('hidden');
+    if (navRow) navRow.classList.remove('res-nav-locked');
+    pBtn.disabled = false;
     pBtn.textContent = '다시 도전';
+    pBtn.classList.remove('fantasy-btn-gold', 'res-btn-disabled', 'opacity-60', 'cursor-not-allowed');
+    pBtn.classList.add('btn-prem-emerald');
     pBtn.onclick = () => {
       modal.classList.add('hidden');
       if (b.mode === 'idiom' && typeof startIdiomStage === 'function') startIdiomStage(b.st.id);

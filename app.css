@@ -7449,3 +7449,608 @@ body.battle-mode #choicesGrid.choices-vertical .choice-btn {
   min-height: 320px !important;
   max-height: 520px !important;
 }
+
+
+/* ============================================================================
+   RC34 REAL-DEVICE UI/UX QA FIXES (ALL 12 ITEMS)
+   Preserves: #btn-ult-charge, #stageTierTabs, IAP 9,900/2,900 button sizing
+   ============================================================================ */
+
+/* #1, #2, #3 Attendance Modal: header safe inset, 1-6 day card breathing room, 7-day text fit */
+#attendanceModal .iap-frame-modal > div:first-child {
+  padding-left: 16px !important;
+  padding-right: 12px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+#attendanceModal .iap-frame-modal h3 {
+  font-size: 14.5px !important;
+  line-height: 1.25 !important;
+}
+#attendanceModal .iap-frame-modal p {
+  font-size: 9.8px !important;
+  line-height: 1.28 !important;
+  padding-left: 2px !important;
+}
+#attendanceModal .att-day-card {
+  padding: 9px 6px 8px 6px !important;
+  gap: 2px !important;
+  box-sizing: border-box !important;
+}
+#attendanceModal .att-day-card .att-day-hdr {
+  margin-top: 1px !important;
+  font-size: 9.8px !important;
+  line-height: 1.2 !important;
+}
+#attendanceModal .att-day-card .att-day-reward {
+  font-size: 9.6px !important;
+  line-height: 1.2 !important;
+  margin: 1px 0 !important;
+}
+#attendanceModal .att-day-card .att-day-state {
+  font-size: 9.2px !important;
+  line-height: 1.2 !important;
+  margin-bottom: 1px !important;
+}
+#attendanceModal .att-day-card.is-grand {
+  padding: 10px 20px 10px 20px !important;
+  gap: 3px !important;
+}
+#attendanceModal .att-day-card.is-grand .att-day-hdr {
+  font-size: 10.5px !important;
+  padding: 0 12px !important;
+}
+
+/* #4 Stage Map: 정복 완료 badge safe padding & no border clipping */
+.f-badge-cleared,
+#stageGrid .wq-ok-badge,
+#diabloGrid .f-badge-cleared {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 88px !important;
+  height: 24px !important;
+  padding: 0 16px !important;
+  font-size: 10px !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+
+/* #5 & #6 Sort Modal: active option normal height non-gold emerald + distinct ruby Close button */
+#shopSortModal .shop-sort-opt {
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 18px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  font-size: 12px !important;
+  line-height: 1.1 !important;
+}
+#shopSortModal .shop-sort-opt.fantasy-btn-gold {
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_emerald_premium.webp?v=rc34') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88) !important;
+}
+#shopSortModal #shopSortCloseBtn {
+  height: 44px !important;
+  min-height: 44px !important;
+  margin-top: 6px !important;
+  padding: 0 18px !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_ruby_premium.webp?v=rc34') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+
+/* #7 Equipment Shop buy/equip/done buttons: crisp height & ornate non-gold crystal frames */
+.shop-direct-btn {
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding: 0 12px !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1.1 !important;
+  font-size: 10.5px !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+}
+.shop-direct-btn.shop-btn-emerald {
+  background-image: url('./assets/ui/btn_emerald_premium.webp?v=rc34') !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88) !important;
+}
+.shop-direct-btn.shop-btn-blue {
+  background-image: url('./assets/ui/btn_blue_premium.webp?v=rc34') !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88) !important;
+}
+.shop-direct-btn.shop-btn-ruby {
+  background-image: url('./assets/ui/btn_ruby_premium.webp?v=rc34') !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88) !important;
+}
+.shop-direct-btn.shop-btn-done {
+  background-image: url('./assets/ui/btn_status_done.webp?v=rc34') !important;
+  color: #3a2414 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 224, 0.85) !important;
+}
+
+/* #8 Hero Select: stop vertical jitter + compact bottom CTA sized to short text */
+#viewHeroSelect {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+#viewHeroSelect > div {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+#fullHeroStage {
+  height: calc(100svh - 246px) !important;
+  min-height: 310px !important;
+  max-height: 500px !important;
+  flex: 0 0 auto !important;
+  overflow: hidden !important;
+}
+#fullSelectTabs {
+  height: 36px !important;
+  min-height: 36px !important;
+  align-items: center !important;
+}
+#fullSelectTabs .fs-tab {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  line-height: 1.1 !important;
+}
+#confirmHeroSelectBtn,
+#confirmHeroSelectBtn.fantasy-btn-gold {
+  width: auto !important;
+  min-width: 176px !important;
+  max-width: 230px !important;
+  margin: 0 auto !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  max-height: 46px !important;
+  padding: 0 28px !important;
+  font-size: 13px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_emerald_premium.webp?v=rc34') !important;
+  background-size: 100% 100% !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88) !important;
+  box-sizing: border-box !important;
+}
+#confirmHeroSelectBtn.is-already-active {
+  background-image: url('./assets/ui/btn_blue_premium.webp?v=rc34') !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88) !important;
+}
+
+/* #9 Battle Bottom Parchment Leak: seamless parchment ground under #quizCard, zero meadow gap */
+html.battle-mode,
+body.battle-mode {
+  background-color: #f3e4c3 !important;
+  background-image: none !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+body.battle-mode #appRoot,
+body.battle-mode #appShell,
+body.battle-mode main {
+  background-color: #f3e4c3 !important;
+  background-image: none !important;
+}
+#viewBattle,
+#viewBattle.battle-flex-root {
+  background-color: #f3e4c3 !important;
+  background-image: none !important;
+  gap: 0 !important;
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+#viewBattle #quizCard {
+  flex: 1 0 auto !important;
+  background-color: #f3e4c3 !important;
+  border-radius: 0 !important;
+  margin-bottom: 0 !important;
+  padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
+}
+
+/* #10 Boss HP Bar: clean separation between boss name/crown header and HP bar frame */
+#bossTopHpBar {
+  top: 8px !important;
+  left: 10px !important;
+  right: 92px !important;
+  width: auto !important;
+  max-width: none !important;
+  z-index: 12 !important;
+}
+#bossTopHpBar .boss-hp-head {
+  padding: 3px 12px !important;
+  margin: 0 2px 7px 2px !important;
+  gap: 8px !important;
+  min-height: 22px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+#bossTopHpBar .boss-hp-name {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#bossTopHpBar .boss-hp-val {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+/* #11 Result Wrong-Word Pronounce Button: fixed width, no wrapping or overflow */
+#resWrongList .res-speak-btn,
+.res-speak-btn {
+  flex: 0 0 96px !important;
+  width: 96px !important;
+  min-width: 96px !important;
+  max-width: 96px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 8px !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  font-size: 10.5px !important;
+  line-height: 1.1 !important;
+  box-sizing: border-box !important;
+}
+#resWrongList > div > span:first-child {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  word-break: keep-all !important;
+}
+
+/* #12 Result Bottom Buttons: unified shape/height, non-gold crystal interiors (emerald vs blue) */
+#resNavRow #resPrimaryBtn.btn-prem-emerald,
+#resNavRow #resRetryBtn.btn-prem-emerald,
+#resNavRow #resLobbyBtn.btn-prem-blue,
+#resNavRow #resPrimaryBtn:not(:disabled),
+#resNavRow #resRetryBtn,
+#resNavRow #resLobbyBtn {
+  height: 46px !important;
+  min-height: 46px !important;
+  max-height: 46px !important;
+  padding: 0 14px !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88) !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  line-height: 1.1 !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+}
+#resNavRow #resPrimaryBtn:not(:disabled),
+#resNavRow #resRetryBtn {
+  background-image: url('./assets/ui/btn_emerald_premium.webp?v=rc34') !important;
+}
+#resNavRow #resLobbyBtn {
+  background-image: url('./assets/ui/btn_blue_premium.webp?v=rc34') !important;
+}
+#resNavRow #resPrimaryBtn:disabled {
+  background-image: url('./assets/ui/btn_status_done.webp?v=rc34') !important;
+  color: #4b3621 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 224, 0.85) !important;
+}
+
+/* RC34 Final Polish: Sort modal side padding + Boss battle gapless header edge + Result defeat 50/50 row */
+#shopSortModal .shop-sort-opt {
+  padding: 0 28px !important;
+}
+#resNavRow:not(.res-nav-locked) #resPrimaryBtn {
+  grid-column: auto !important;
+}
+#battleStage,
+#battleArena {
+  border-top: none !important;
+  background-color: #161024 !important;
+}
+
+/* RC34 Final Specificity Fix: Hide .hidden #resRetryBtn + extra inner padding on sort modal emerald button */
+#resNavRow #resRetryBtn.hidden,
+#resRetryBtn.hidden {
+  display: none !important;
+}
+#shopSortModal .shop-sort-opt {
+  padding: 0 40px !important;
+}
+
+
+/* ============================================================================
+   RC35 UNIVERSAL FULL-APP UI/UX QA POLISH
+   Preserves: #btn-ult-charge, #stageTierTabs, IAP 9,900/2,900 button parity
+   ============================================================================ */
+
+/* 1. Auth / Login Screen: fix broken yellow #tabLogin + unify non-gold crystal CTAs */
+#tabLogin,
+#tabRegister {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  font-size: 11.5px !important;
+  line-height: 1.1 !important;
+}
+#tabLogin.fantasy-btn-gold,
+#tabRegister.fantasy-btn-gold {
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_emerald_premium.webp?v=rc35') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88) !important;
+}
+#authSubmitBtn,
+#authSubmitBtn.fantasy-btn-gold,
+#regSubmitBtn,
+#regSubmitBtn.fantasy-btn-gold,
+#confirmGoogleEmailBtn,
+#confirmGoogleEmailBtn.fantasy-btn-gold {
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  padding: 0 20px !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_emerald_premium.webp?v=rc35') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12.5px !important;
+  box-sizing: border-box !important;
+}
+#googleLoginBtn,
+#guestPlayBtn {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 14px !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 11.5px !important;
+  box-sizing: border-box !important;
+}
+#googleLoginBtn {
+  background-image: url('./assets/ui/btn_blue_premium.webp?v=rc35') !important;
+}
+#guestPlayBtn {
+  background-image: url('./assets/ui/btn_violet_premium.webp?v=rc35') !important;
+}
+#togglePwBtn {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* 2. Register & Email Modals safe frame padding */
+#registerModal > div,
+#googleModal > div {
+  padding: 28px 26px 28px 26px !important;
+}
+#registerModal h3,
+#googleModal h3 {
+  padding-left: 4px !important;
+}
+
+/* 3. Buy Confirm Modal: safe top title padding + 1:1 unified non-gold Cancel/Buy buttons */
+#buyConfirmModal > div {
+  padding: 28px 24px 26px 24px !important;
+}
+#buyCancelBtn,
+#buyConfirmOkBtn {
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  padding: 0 14px !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12px !important;
+  box-sizing: border-box !important;
+}
+#buyCancelBtn {
+  background-image: url('./assets/ui/btn_ruby_premium.webp?v=rc35') !important;
+}
+#buyConfirmOkBtn {
+  background-image: url('./assets/ui/btn_emerald_premium.webp?v=rc35') !important;
+}
+
+/* 4. Monster Codex Modal: safe inset header, non-overlapping bottom scroll, non-overflowing word pills */
+#codexModal > div {
+  padding: 22px 22px 26px 22px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+#codexModal > div > div:first-child {
+  position: static !important;
+  padding: 6px 6px 10px 8px !important;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
+  background: transparent !important;
+}
+#codexGrid {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding: 4px 2px 8px 2px !important;
+}
+#codexGrid button {
+  min-height: 32px !important;
+  height: auto !important;
+  padding: 5px 12px !important;
+  font-size: 9.8px !important;
+  line-height: 1.25 !important;
+  white-space: normal !important;
+  word-break: keep-all !important;
+  overflow: hidden !important;
+}
+
+/* 5. Remove remaining gold fill on Stage Map 출전, Idiom Dungeon 입장, Inventory equip, Install Guide OK */
+.start-lv-btn.fantasy-btn-gold,
+#diabloGrid .fantasy-btn-gold {
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_emerald_premium.webp?v=rc35') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88) !important;
+  height: 46px !important;
+  min-height: 46px !important;
+}
+#diabloGrid .idiom-enter-btn,
+#diabloGrid button[data-idiom].fantasy-btn-gold {
+  background-image: url('./assets/ui/btn_violet_premium.webp?v=rc35') !important;
+}
+.inv-direct-btn.fantasy-btn-gold,
+#okInstallGuideBtn {
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-image: url('./assets/ui/btn_emerald_premium.webp?v=rc35') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88) !important;
+  min-height: 38px !important;
+  padding: 0 18px !important;
+}
+
+/* 6. Victory Result Modal: safe horizontal padding on Reward Ad Banner + Next Stage button */
+#btn-reward-ad-claim {
+  padding-left: 26px !important;
+  padding-right: 26px !important;
+}
+#rewardAdMainTxt {
+  font-size: 10.8px !important;
+  line-height: 1.2 !important;
+}
+#rewardAdSubTxt {
+  font-size: 9.2px !important;
+  padding: 0 6px !important;
+}
+#resNavRow #resPrimaryBtn,
+#resNavRow #resRetryBtn,
+#resNavRow #resLobbyBtn {
+  padding: 0 18px !important;
+  font-size: 11.5px !important;
+}
+
+/* 7. IAP Store Modal header safe left inset */
+#iapStoreModal .iap-frame-modal > div:first-child {
+  padding-left: 14px !important;
+  padding-right: 10px !important;
+  padding-top: 6px !important;
+}
+
+/* 8. Shield menu icon button: prevent 4px horizontal text overflow */
+#shieldMenuBtn {
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+
+/* RC35 Micro-Polish: Top/Bottom gold frame clearance for Buy Confirm & Codex Modals */
+#buyConfirmModal > div {
+  padding: 36px 24px 28px 24px !important;
+}
+#codexModal > div {
+  padding: 34px 24px 38px 24px !important;
+}

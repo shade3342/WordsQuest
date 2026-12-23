@@ -1,23 +1,23 @@
-const CACHE_NAME = 'word-chronicle-rc33-v1';
-const HERO_CACHE_NAME = 'word-chronicle-rc33-heroes-v1';
+const CACHE_NAME = 'word-chronicle-rc35-v1';
+const HERO_CACHE_NAME = 'word-chronicle-rc35-heroes-v1';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './manifest.json?v=rc33',
-  './app.css?v=rc33',
-  './js/data-world.js?v=rc33',
-  './js/pack-ui.js?v=rc33',
-  './js/pack-bg.js?v=rc33',
-  './js/pack-monsters-1.js?v=rc33',
-  './js/pack-monsters-2.js?v=rc33',
-  './js/pack-monsters-3.js?v=rc33',
-  './js/pack-equip-pal.js?v=rc33',
-  './js/pack-equip-arc.js?v=rc33',
-  './js/pack-equip-mag.js?v=rc33',
-  './js/pack-audio.js?v=rc33',
-  './js/data-items.js?v=rc33',
-  './js/game-core.js?v=rc33',
-  './js/game-battle.js?v=rc33'
+  './manifest.json?v=rc35',
+  './app.css?v=rc35',
+  './js/data-world.js?v=rc35',
+  './js/pack-ui.js?v=rc35',
+  './js/pack-bg.js?v=rc35',
+  './js/pack-monsters-1.js?v=rc35',
+  './js/pack-monsters-2.js?v=rc35',
+  './js/pack-monsters-3.js?v=rc35',
+  './js/pack-equip-pal.js?v=rc35',
+  './js/pack-equip-arc.js?v=rc35',
+  './js/pack-equip-mag.js?v=rc35',
+  './js/pack-audio.js?v=rc35',
+  './js/data-items.js?v=rc35',
+  './js/game-core.js?v=rc35',
+  './js/game-battle.js?v=rc35'
 ];
 
 self.addEventListener('install', (event) => {
