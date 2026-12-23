@@ -1083,8 +1083,11 @@ function gameLoop(ts) {
     }
 
     if (b.phase === 'approach') {
-      b.scrollX += dt * 210;
-      b.enemyX -= dt * 360;
+      const isRun = b.heroAnim === 'run';
+      const scrollSpeed = isRun ? 320 : 110;
+      const enemySpeed = isRun ? 450 : 210;
+      b.scrollX += dt * scrollSpeed;
+      b.enemyX -= dt * enemySpeed;
       if (b.enemyX <= b.targetEnemyX) {
         b.enemyX = b.targetEnemyX;
         b.phase = 'fight';
@@ -1180,16 +1183,16 @@ function gameLoop(ts) {
       const tileW = Math.max(W, Math.round(bg.naturalWidth * bgScale));
       const tileH = Math.max(H, Math.round(bg.naturalHeight * bgScale));
       const bgY = H - tileH; // Anchor bottom of background image to bottom of battle canvas
-      const maxPan = Math.max(0, tileW - W);
       const rawScroll = Number.isFinite(b.scrollX) ? b.scrollX : 0;
-      // RC30: Smooth bounded parallax inside single wide tile so mirror seam NEVER appears on screen!
-      const shift = maxPan > 4 ? Math.round(((Math.sin(rawScroll * 0.0022) + 1) * 0.5) * maxPan) : 0;
+      // RC33: Continuous forward-only mirrored wrap so the hero never walks backwards!
       const period = tileW * 2;
-      for (let k = 0; ; k++) {
+      const shift = ((rawScroll % period) + period) % period;
+      const startK = Math.floor(shift / tileW);
+      for (let k = startK; ; k++) {
         const tx = -shift + k * tileW;
         if (tx >= W) break;
         if (tx + tileW <= 0) continue;
-        if (k % 2 === 0) {
+        if (((k % 2) + 2) % 2 === 0) {
           gCtx.drawImage(bg, tx, bgY, tileW, tileH);
         } else {
           gCtx.save();

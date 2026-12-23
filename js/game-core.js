@@ -1010,6 +1010,7 @@ function renderFullHeroSelect() {
   // v64: left active pill removed; bottom CTA suffices
   const cBtn = document.getElementById('confirmHeroSelectBtn');
   if (cBtn) {
+    cBtn.classList.toggle('is-already-active', !!isAlreadyActive);
     if (currentUser && currentUser.needs_hero_select) cBtn.textContent = '✦ 이 영웅으로 모험 시작! ✦';
     else if (isAlreadyActive) cBtn.textContent = '✓ 현재 출전 중 · 로비로';
     else cBtn.textContent = `✦ ${m.name}(으)로 영웅 변경! ✦`;
@@ -1561,11 +1562,11 @@ function renderAttendanceModal(dateObj) {
       const nextR = WEEKLY_ATTENDANCE_REWARDS[Math.min(6, att.weeklyDaysClaimed)];
       claimBtn.disabled = false;
       claimBtn.innerHTML = `${uiIcon('gift', 'ui-ic-sm')} 오늘 출석 받기 (힌트 +${nextR.hints} · +${nextR.gold.toLocaleString()}G)`;
-      claimBtn.className = 'w-full py-2.5 fantasy-btn-gold text-xs font-black flex items-center justify-center gap-1.5';
+      claimBtn.className = 'w-full btn-prem-emerald text-xs font-black flex items-center justify-center gap-1.5';
     } else {
       claimBtn.disabled = true;
       claimBtn.innerHTML = att.weeklyDaysClaimed >= 7 ? `${uiIcon('crown', 'ui-ic-sm')} 이번 주 7일 출석 개근 완료!` : `${uiIcon('check', 'ui-ic-sm')} 오늘 출석 보상 수령 완료`;
-      claimBtn.className = 'w-full py-2.5 f-btn-status-done text-xs font-black cursor-not-allowed flex items-center justify-center gap-1.5';
+      claimBtn.className = 'w-full f-btn-status-done att-done-btn text-xs font-black cursor-not-allowed flex items-center justify-center gap-1.5';
     }
   }
   const graceBtn = document.getElementById('btnUseGracePass');
@@ -1664,7 +1665,7 @@ function renderStageMap() {
   if (cxBadge) { const ic = new Set(currentUser.cleared_idioms || []); const idiomDone = IDIOM_STAGES.filter(s => ic.has(s.id)).length; cxBadge.textContent = `${cleared.size + idiomDone}/${STAGES.length + IDIOM_STAGES.length}`; }
   const contBtn = document.getElementById('continueStageBtn');
   if (contBtn) {
-    contBtn.textContent = `${getShortGradeLabel(curLv)} 이어서 도전`;
+    contBtn.innerHTML = `${uiIcon('sword', 'ui-ic-xs')} <span>${getShortGradeLabel(curLv)} 이어서 도전</span>`;
     contBtn.dataset.startlv = String(curLv);
   }
 

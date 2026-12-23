@@ -10,12 +10,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="워드 크로니클" />
-  <link rel="manifest" href="./manifest.json?v=rc32" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=rc32" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=rc32" />
+  <link rel="manifest" href="./manifest.json?v=rc33" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=rc33" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=rc33" />
   <title>워드 크로니클 — 밝은 2D 판타지 리뉴얼 &amp; 신규 성기사 풀 모션</title>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./app.css?v=rc32" />
+  <link rel="stylesheet" href="./app.css?v=rc33" />
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -206,9 +206,9 @@
           <button id="heroNextBtn" aria-label="다음 영웅" class="flex items-center justify-center"></button>
 
           <!-- Pre-mounted 3-Hero Full-Body Layers (0ms zero-flicker switch) -->
-          <img id="fullHeroImg_knight" data-hero="knight" src="./assets/heroes/knight/full.webp?v=rc32" alt="성기사" class="full-hero-layer select-none" />
-          <img id="fullHeroImg_archer" data-hero="archer" src="./assets/heroes/archer/full.webp?v=rc32" alt="레인저" class="full-hero-layer select-none" />
-          <img id="fullHeroImg_mage" data-hero="mage" src="./assets/heroes/mage/full.webp?v=rc32" alt="빛의 마법사" class="full-hero-layer select-none" />
+          <img id="fullHeroImg_knight" data-hero="knight" src="./assets/heroes/knight/full.webp?v=rc33" alt="성기사" class="full-hero-layer select-none" />
+          <img id="fullHeroImg_archer" data-hero="archer" src="./assets/heroes/archer/full.webp?v=rc33" alt="레인저" class="full-hero-layer select-none" />
+          <img id="fullHeroImg_mage" data-hero="mage" src="./assets/heroes/mage/full.webp?v=rc33" alt="빛의 마법사" class="full-hero-layer select-none" />
 
           <!-- Bottom Nameplate Overlay (Hero Name + Short Role) -->
           <div class="hero-stage-nameplate">
@@ -252,14 +252,14 @@
             <div class="stage-mastery-track"><div id="globalMasteryFill" class="stage-mastery-fill" style="width:0%"></div></div>
           </div>
           <div class="grid grid-cols-2 gap-2 w-full lobby-action-grid">
-            <button id="continueStageBtn" class="lobby-grid-btn fantasy-btn-gold text-[11.5px] font-black whitespace-nowrap"><img src="./assets/ui/ic_sword.webp?v=rc32" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"> 현재 스테이지</button>
-            <button id="openCodexBtn" class="lobby-grid-btn f-btn-wood text-[11.5px] font-black whitespace-nowrap"><img src="./assets/ui/ic_trophy.webp?v=rc32" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"> <span>도감 (<span id="codexCountBadge">0/21</span>)</span></button>
-            <button id="openAttendanceBtn" type="button" aria-label="출석 보상 캘린더" title="일일 출석 보상" class="relative lobby-grid-btn f-btn-wood text-[11.5px] font-black whitespace-nowrap">
-              <img src="./assets/ui/ic_calendar.webp?v=rc32" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"> 출석 보상
+            <button id="continueStageBtn" class="lobby-grid-btn btn-prem-emerald text-[11.5px] font-black whitespace-nowrap"><img src="./assets/ui/ic_sword.webp?v=rc33" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"> 현재 스테이지</button>
+            <button id="openCodexBtn" class="lobby-grid-btn btn-prem-violet text-[11.5px] font-black whitespace-nowrap"><img src="./assets/ui/ic_trophy.webp?v=rc33" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"> <span>도감 (<span id="codexCountBadge">0/21</span>)</span></button>
+            <button id="openAttendanceBtn" type="button" aria-label="출석 보상 캘린더" title="일일 출석 보상" class="relative lobby-grid-btn btn-prem-ruby text-[11.5px] font-black whitespace-nowrap">
+              <img src="./assets/ui/ic_calendar.webp?v=rc33" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"> 출석 보상
               <span id="attendanceRedDot" class="hidden att-red-dot"></span>
             </button>
-            <button id="openIapBtn" type="button" aria-label="패키지 상점" title="패키지 상점" class="relative lobby-grid-btn f-btn-blue-premium text-[11.5px] font-black whitespace-nowrap">
-              <img src="./assets/ui/ic_gem.webp?v=rc32" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"> 패키지 상점
+            <button id="openIapBtn" type="button" aria-label="패키지 상점" title="패키지 상점" class="relative lobby-grid-btn btn-prem-blue text-[11.5px] font-black whitespace-nowrap">
+              <img src="./assets/ui/ic_gem.webp?v=rc33" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"> 패키지 상점
               <span id="iapRedDot" class="hidden att-red-dot"></span>
             </button>
           </div>
@@ -269,7 +269,7 @@
       <div id="specialDungeonBar" class="grid grid-cols-1 gap-2">
         <button id="openRevengeBossBtn" type="button" class="special-mode-btn revenge-entry-btn px-3 py-2 text-left flex items-center justify-between gap-1.5" disabled>
           <div class="min-w-0">
-            <div class="text-[11.5px] font-black text-amber-950 leading-tight flex items-center gap-1"><img src="./assets/ui/ic_sword.webp?v=rc32" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>오답 복수전</span><span class="revenge-lock-ic"><img src="./assets/ui/ic_lock.webp?v=rc32" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"></span></div>
+            <div class="text-[11.5px] font-black text-amber-950 leading-tight flex items-center gap-1"><img src="./assets/ui/ic_sword.webp?v=rc33" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>오답 복수전</span><span class="revenge-lock-ic"><img src="./assets/ui/ic_lock.webp?v=rc33" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"></span></div>
             <div class="text-[10px] font-bold text-rose-900 leading-tight mt-0.5 truncate">오답 3개 이상 시 보스전 · 클리어 +200G</div>
           </div>
           <span id="revengeCountBadge" class="px-2 py-0.5 rounded-full f-badge-parch text-[10px] font-black whitespace-nowrap shrink-0">0개</span>
@@ -314,7 +314,7 @@
         </div>
         <div id="bossTopHpBar" class="hidden" aria-label="보스 체력">
           <div class="boss-hp-head">
-            <span id="bossTopName" class="boss-hp-name"><img src="./assets/ui/ic_crown.webp?v=rc32" alt="" class="ui-ic ui-ic-sm" aria-hidden="true"> BOSS</span>
+            <span id="bossTopName" class="boss-hp-name"><img src="./assets/ui/ic_crown.webp?v=rc33" alt="" class="ui-ic ui-ic-sm" aria-hidden="true"> BOSS</span>
             <span id="bossTopVal" class="boss-hp-val">250 / 250</span>
           </div>
           <div class="boss-hp-track">
@@ -330,7 +330,7 @@
         <div id="thumbActionBar" class="hidden floating-wrong-overlay">
           <div id="wrongFeedbackBar" class="hidden wrong-feedback-inline"></div>
         </div>
-        <div id="bossClearedMsg" class="hidden floating-boss-cleared"><img src="./assets/ui/ic_trophy.webp?v=rc32" alt="" class="ui-ic ui-ic-sm" aria-hidden="true"> 보스 격파! 전투 결과를 집계하고 있습니다...</div>
+        <div id="bossClearedMsg" class="hidden floating-boss-cleared"><img src="./assets/ui/ic_trophy.webp?v=rc33" alt="" class="ui-ic ui-ic-sm" aria-hidden="true"> 보스 격파! 전투 결과를 집계하고 있습니다...</div>
       </div>
 
       <!-- Tier 6: Compact Bottom Quiz Card + Circular Charge Ultimate Button -->
@@ -339,7 +339,7 @@
           <span id="enemyTypeBadge" class="hidden" style="display:none!important"></span>
           <div id="questionPromptBox" class="wq-prompt-box">
             <div id="questionPrompt" class="fantasy-title font-black text-amber-950 leading-tight flex flex-wrap items-center justify-center gap-1.5"></div>
-            <button id="btn-tts-inline" type="button" aria-label="영단어 발음 듣기" class="tts-pill-btn"><img src="./assets/ui/ic_sound.webp?v=rc32" alt="" class="ui-ic ui-ic-sm" aria-hidden="true"><span>발음</span></button>
+            <button id="btn-tts-inline" type="button" aria-label="영단어 발음 듣기" class="tts-pill-btn"><img src="./assets/ui/ic_sound.webp?v=rc33" alt="" class="ui-ic ui-ic-sm" aria-hidden="true"><span>발음</span></button>
           </div>
         </div>
         <div id="quizActionRow">
@@ -571,7 +571,7 @@
       <!-- Opt-in Rewarded Ad Slot (Victory Only, Clearly Separated From Navigation Buttons) -->
       <div id="rewardAdSlot" class="hidden reward-ad-slot">
         <button id="btn-reward-ad-claim" type="button" class="reward-ad-btn w-full">
-          <span id="rewardAdMainTxt" class="reward-ad-main-txt"><img src="./assets/ui/ic_ad.webp?v=rc32" alt="" class="ui-ic ui-ic-sm" aria-hidden="true"> 광고 보고 총 0G 받기 (3배) · 힌트 +20</span>
+          <span id="rewardAdMainTxt" class="reward-ad-main-txt"><img src="./assets/ui/ic_ad.webp?v=rc33" alt="" class="ui-ic ui-ic-sm" aria-hidden="true"> 광고 보고 총 0G 받기 (3배) · 힌트 +20</span>
           <span class="reward-ad-sub-row">
             <span id="rewardAdSubTxt" class="reward-ad-sub-txt">시청 횟수 무제한 · 골드 3배 + 발음 힌트 +20회</span>
             <span id="rewardAdPrepBadge" class="hidden"></span>
@@ -593,7 +593,7 @@
       <div class="flex items-center justify-between gap-2 pb-2 shrink-0 border-b border-amber-700/25">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h3 class="fantasy-title text-[15px] font-black text-amber-950 flex items-center gap-1"><img src="./assets/ui/ic_gem.webp?v=rc32" alt="" class="ui-ic ui-ic-md" aria-hidden="true"><span>패키지 상점</span></h3>
+            <h3 class="fantasy-title text-[15px] font-black text-amber-950 flex items-center gap-1"><img src="./assets/ui/ic_gem.webp?v=rc33" alt="" class="ui-ic ui-ic-md" aria-hidden="true"><span>패키지 상점</span></h3>
             <span id="iapQaBadge" class="hidden px-2 py-0.5 f-btn-wood text-[9px] font-black">QA MODE</span>
           </div>
           <p class="text-[10px] font-bold text-amber-900 mt-0.5">계정당 1회 구매 · 비소모성 영구 상품</p>
@@ -617,10 +617,10 @@
           </div>
         </div>
         <ul class="iap-benefit-list">
-          <li><img src="./assets/ui/ic_check.webp?v=rc32" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>상단 배너 광고 <b>영구 제거</b> (전투 화면 자동 확장)</span></li>
-          <li><img src="./assets/ui/ic_check.webp?v=rc32" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>스테이지 클리어 3배 보상 <b>광고 없이 1탭 즉시 수령</b></span></li>
-          <li><img src="./assets/ui/ic_check.webp?v=rc32" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>발음 힌트 <b>완전 무제한 (∞)</b></span></li>
-          <li><img src="./assets/ui/ic_check.webp?v=rc32" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>구매 즉시 정착 골드 <b>+5,000G</b> 지급</span></li>
+          <li><img src="./assets/ui/ic_check.webp?v=rc33" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>상단 배너 광고 <b>영구 제거</b> (전투 화면 자동 확장)</span></li>
+          <li><img src="./assets/ui/ic_check.webp?v=rc33" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>스테이지 클리어 3배 보상 <b>광고 없이 1탭 즉시 수령</b></span></li>
+          <li><img src="./assets/ui/ic_check.webp?v=rc33" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>발음 힌트 <b>완전 무제한 (∞)</b></span></li>
+          <li><img src="./assets/ui/ic_check.webp?v=rc33" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>구매 즉시 정착 골드 <b>+5,000G</b> 지급</span></li>
         </ul>
         <button id="btnBuyAdFree" type="button" class="w-full py-2.5 fantasy-btn-gold text-[12.5px] font-black flex items-center justify-center gap-1.5">9,900원 구매하기</button>
       </div>
@@ -639,14 +639,14 @@
         </div>
         <div class="iap-ad-notice">※ 광고 제거 효과 미포함 (상단 배너·클리어 보상형 광고 정상 유지)</div>
         <ul class="iap-benefit-list">
-          <li><img src="./assets/ui/ic_check.webp?v=rc32" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>구매 즉시 <b>+5,000G</b> + 영구 보너스 발음 힌트 <b>+100회</b></span></li>
-          <li><img src="./assets/ui/ic_check.webp?v=rc32" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>학년 돌파 시 <b>총 100,000G</b> 누적 지급 (이미 클리어한 학년 소급 수령)</span></li>
+          <li><img src="./assets/ui/ic_check.webp?v=rc33" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>구매 즉시 <b>+5,000G</b> + 영구 보너스 발음 힌트 <b>+100회</b></span></li>
+          <li><img src="./assets/ui/ic_check.webp?v=rc33" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>학년 돌파 시 <b>총 100,000G</b> 누적 지급 (이미 클리어한 학년 소급 수령)</span></li>
         </ul>
         <button id="btnBuyStarter" type="button" class="w-full py-2.5 f-btn-blue-premium text-[12.5px] font-black flex items-center justify-center gap-1.5">2,900원 구매하기</button>
 
         <div class="mt-2.5 pt-2 border-t border-amber-700/25">
           <div class="flex items-center justify-between gap-1 flex-nowrap mb-1.5">
-            <span class="text-[10.5px] font-black text-amber-950 whitespace-nowrap flex items-center gap-1 shrink-0"><img src="./assets/ui/ic_trophy.webp?v=rc32" alt="" class="ui-ic ui-ic-xs" aria-hidden="true">학년 돌파 마일스톤 (5단계)</span>
+            <span class="text-[10.5px] font-black text-amber-950 whitespace-nowrap flex items-center gap-1 shrink-0"><img src="./assets/ui/ic_trophy.webp?v=rc33" alt="" class="ui-ic ui-ic-xs" aria-hidden="true">학년 돌파 마일스톤 (5단계)</span>
             <span id="starterMilestoneSummary" class="text-[9.5px] font-black text-amber-900 whitespace-nowrap shrink-0">누적 수령 0G / 100,000G</span>
           </div>
           <div id="starterMilestoneList" class="space-y-1.5"></div>
@@ -656,7 +656,7 @@
       </div>
       </div>
       <div class="iap-fixed-footer flex items-center justify-between gap-2 pt-2 mt-1 shrink-0 border-t border-amber-700/25">
-        <button id="btnRestoreIap" type="button" class="flex-1 py-2 f-btn-wood text-[11px] font-black flex items-center justify-center gap-1"><img src="./assets/ui/ic_refresh.webp?v=rc32" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"> 구매 복원</button>
+        <button id="btnRestoreIap" type="button" class="flex-1 py-2 f-btn-wood text-[11px] font-black flex items-center justify-center gap-1"><img src="./assets/ui/ic_refresh.webp?v=rc33" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"> 구매 복원</button>
         <button id="btnQaResetIap" type="button" class="hidden px-3 py-2 f-btn-crimson text-[11px] font-black">QA 초기화</button>
       </div>
     </div>
@@ -667,7 +667,7 @@
     <div class="w-full max-w-md max-h-[88vh] diablo-panel iap-frame-modal rounded-2xl shadow-2xl flex flex-col">
       <div class="flex items-center justify-between gap-2 pb-2 shrink-0 border-b border-amber-700/25">
         <div class="min-w-0">
-          <h3 class="fantasy-title text-[15px] font-black text-amber-950 flex items-center gap-1"><img src="./assets/ui/ic_calendar.webp?v=rc32" alt="" class="ui-ic ui-ic-md" aria-hidden="true"><span>일일 출석 보상</span></h3>
+          <h3 class="fantasy-title text-[15px] font-black text-amber-950 flex items-center gap-1"><img src="./assets/ui/ic_calendar.webp?v=rc33" alt="" class="ui-ic ui-ic-md" aria-hidden="true"><span>일일 출석 보상</span></h3>
           <p class="text-[10px] font-bold text-amber-900 mt-0.5">매주 월요일 00:00 주간 리셋 · 힌트는 보너스에 영구 누적</p>
         </div>
         <button id="closeAttendanceModalBtn" type="button" aria-label="닫기" class="btn-close-round shrink-0"></button>
@@ -680,15 +680,15 @@
         <div id="attWeeklyGrid" class="grid grid-cols-3 gap-1.5"></div>
       </div>
       <div class="space-y-1.5">
-        <button id="btnClaimAttendance" type="button" class="w-full py-2.5 fantasy-btn-gold text-xs font-black flex items-center justify-center gap-1.5"><img src="./assets/ui/ic_gift.webp?v=rc32" alt="" class="ui-ic ui-ic-sm" aria-hidden="true"> 오늘 출석 받기</button>
+        <button id="btnClaimAttendance" type="button" class="w-full btn-prem-emerald text-xs font-black flex items-center justify-center gap-1.5"><img src="./assets/ui/ic_gift.webp?v=rc33" alt="" class="ui-ic ui-ic-sm" aria-hidden="true"> 오늘 출석 받기</button>
         <div class="att-grace-box space-y-1.5 text-center">
           <div id="attGraceStatusTxt" class="text-[10.5px] font-bold text-amber-900">주 1회 무료 복습 패스 보유 중</div>
-          <button id="btnUseGracePass" type="button" class="hidden w-full py-2 f-btn-blue-premium text-[11px] font-black flex items-center justify-center gap-1"><img src="./assets/ui/ic_sparkle.webp?v=rc32" alt="" class="ui-ic ui-ic-sm" aria-hidden="true"> 무료 복습 패스 사용 (놓친 1일 보완)</button>
+          <button id="btnUseGracePass" type="button" class="hidden w-full py-2 f-btn-blue-premium text-[11px] font-black flex items-center justify-center gap-1"><img src="./assets/ui/ic_sparkle.webp?v=rc33" alt="" class="ui-ic ui-ic-sm" aria-hidden="true"> 무료 복습 패스 사용 (놓친 1일 보완)</button>
         </div>
       </div>
       <div class="f-subbox p-2.5 rounded-xl space-y-2">
         <div class="flex items-center justify-between text-xs font-black text-amber-950">
-          <span class="flex items-center gap-1"><img src="./assets/ui/ic_trophy.webp?v=rc32" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>월간 28일 누적 마일스톤</span></span>
+          <span class="flex items-center gap-1"><img src="./assets/ui/ic_trophy.webp?v=rc33" alt="" class="ui-ic ui-ic-xs" aria-hidden="true"><span>월간 28일 누적 마일스톤</span></span>
           <span id="attMonthlyCountTxt" class="text-amber-800">0 / 28일 누적</span>
         </div>
         <div class="stage-mastery-track h-2.5"><div id="attMonthlyFill" class="stage-mastery-fill" style="width:0%"></div></div>
@@ -704,7 +704,7 @@
     <div class="w-full max-w-md max-h-[88vh] overflow-y-auto diablo-panel parchment-safe rc-modal-safe rounded-2xl shadow-2xl space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="fantasy-title text-base font-black text-amber-950"><img src="./assets/ui/ic_sword.webp?v=rc32" alt="" class="ui-ic ui-ic-md" aria-hidden="true"> 숙어 던전 (Idiom Dungeon)</h3>
+          <h3 class="fantasy-title text-base font-black text-amber-950"><img src="./assets/ui/ic_sword.webp?v=rc33" alt="" class="ui-ic ui-ic-md" aria-hidden="true"> 숙어 던전 (Idiom Dungeon)</h3>
           <p class="text-[10.5px] font-bold text-amber-900">세로 4선지 · 클리어 골드 1.5배 · 무제한 자유 입장</p>
         </div>
         <button id="closeIdiomModalBtn" type="button" aria-label="닫기" class="btn-close-round shrink-0"></button>
@@ -747,19 +747,19 @@
   </div>
 
     <!-- Data Modules -->
-  <script src="./js/data-world.js?v=rc32"></script>
-  <script src="./js/pack-ui.js?v=rc32"></script>
-  <script src="./js/pack-bg.js?v=rc32"></script>
-  <script src="./js/pack-monsters-1.js?v=rc32"></script>
-  <script src="./js/pack-monsters-2.js?v=rc32"></script>
-  <script src="./js/pack-monsters-3.js?v=rc32"></script>
-  <script src="./js/pack-equip-pal.js?v=rc32"></script>
-  <script src="./js/pack-equip-arc.js?v=rc32"></script>
-  <script src="./js/pack-equip-mag.js?v=rc32"></script>
-  <script src="./js/pack-audio.js?v=rc32"></script>
-  <script src="./js/data-items.js?v=rc32"></script>
-  <script src="./js/game-core.js?v=rc32"></script>
-  <script src="./js/game-battle.js?v=rc32"></script>
+  <script src="./js/data-world.js?v=rc33"></script>
+  <script src="./js/pack-ui.js?v=rc33"></script>
+  <script src="./js/pack-bg.js?v=rc33"></script>
+  <script src="./js/pack-monsters-1.js?v=rc33"></script>
+  <script src="./js/pack-monsters-2.js?v=rc33"></script>
+  <script src="./js/pack-monsters-3.js?v=rc33"></script>
+  <script src="./js/pack-equip-pal.js?v=rc33"></script>
+  <script src="./js/pack-equip-arc.js?v=rc33"></script>
+  <script src="./js/pack-equip-mag.js?v=rc33"></script>
+  <script src="./js/pack-audio.js?v=rc33"></script>
+  <script src="./js/data-items.js?v=rc33"></script>
+  <script src="./js/game-core.js?v=rc33"></script>
+  <script src="./js/game-battle.js?v=rc33"></script>
 
   <!-- RC26: Samsung Internet Force Dark Mode Smart Guard (shown ONLY on SamsungBrowser + Dark Mode) -->
   <div id="samsungDarkNotice" style="display:none;position:fixed;left:10px;right:10px;top:8px;z-index:99999;background:#2b180a;color:#fef3c7;border:2px solid #d9972e;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,0.45);align-items:center;justify-content:space-between;gap:10px;">
